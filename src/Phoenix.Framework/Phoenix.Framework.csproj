@@ -58,6 +58,12 @@
     <Compile Include="Collections\ICircularBuffer.cs" />
     <Compile Include="Database\IAsyncQuery.cs" />
     <Compile Include="Database\IDatabaseConnection.cs" />
+    <Compile Include="Network\INetworkConnection.cs" />
+    <Compile Include="Network\INetworkService.cs" />
+    <Compile Include="Network\INetworkSessionManager.cs" />
+    <Compile Include="Network\IPacketSerializer.cs" />
+    <Compile Include="Network\IPacketStream.cs" />
+    <Compile Include="Network\ISocketListener.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

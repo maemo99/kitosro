@@ -32,13 +32,13 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Reads an unicode string from the stream.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The string.</returns>
         string ReadStringUnicode();
 
         /// <summary>
         /// Writes an unicode string to the stream.
         /// </summary>
-        /// <param name="str"></param>
+        /// <param name="str">The string.</param>
         void WriteStringUnicode(string str);
 
         /// <summary>

@@ -7,10 +7,25 @@ namespace Phoenix.Framework.Database
     /// </summary>
     public enum DatabaseConnectionResult
     {
+        /// <summary>
+        /// The connection string is invalid.
+        /// </summary>
         InvalidConnectionString,
+
+        /// <summary>
+        /// Could not authenticate. Invalid credentials or the connection is not trusted (MSSQL).
+        /// </summary>
         AuthenticationFailure,
+
+        /// <summary>
+        /// Failed due to connection timeout.
+        /// </summary>
         ConnectionTimeout,
-        Success
+
+        /// <summary>
+        /// Connection successfully established.
+        /// </summary>
+        Success,
     }
 
     /// <summary>
@@ -55,7 +70,5 @@ namespace Phoenix.Framework.Database
         /// Drops the database server connection.
         /// </summary>
         void Disconnect();
-
-
     }
 }
