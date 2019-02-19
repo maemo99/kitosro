@@ -43,7 +43,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Binds and starts listening for incoming client connections.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>The startup result.</returns>
         SocketListenerStartupResult Start();
 
         /// <summary>
