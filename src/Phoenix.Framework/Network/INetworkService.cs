@@ -5,7 +5,7 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// The network service interface.
     /// </summary>
-    public interface INetworkService : IDisposable
+    public interface INetworkService
     {
         /// <summary>
         /// Gets the socket listener instance.

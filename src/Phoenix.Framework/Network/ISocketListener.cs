@@ -8,8 +8,19 @@ namespace Phoenix.Framework.Network
     /// </summary>
     public enum SocketListenerStartupResult
     {
+        /// <summary>
+        /// Failed to bind the server socket.
+        /// </summary>
         BindFailure,
+
+        /// <summary>
+        /// Failed to start listening the client socket.
+        /// </summary>
         ListenFailure,
+
+        /// <summary>
+        /// Listener socket started successfully.
+        /// </summary>
         Success
     }
 
@@ -22,7 +33,7 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// The socket listener interface.
     /// </summary>
-    public interface ISocketListener : IDisposable
+    public interface ISocketListener
     {
         /// <summary>
         /// Gets the flag indicating if the socket listener is running.
