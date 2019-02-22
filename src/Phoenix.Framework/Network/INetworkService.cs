@@ -1,6 +1,4 @@
-﻿using System;
-
-namespace Phoenix.Framework.Network
+﻿namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// The network service interface.
