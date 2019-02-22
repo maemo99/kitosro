@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Phoenix.DivisionManager")]
+[assembly: AssemblyTitle("Phoenix.GlobalManager")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("Phoenix.DivisionManager")]
+[assembly: AssemblyProduct("Phoenix.GlobalManager")]
 [assembly: AssemblyCopyright("Copyright ©  2019")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -20,7 +20,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("ed997b87-399a-4d97-9b2f-7d005370c777")]
+[assembly: Guid("9fd8d96b-cfd2-4cfc-9847-bae37a200d9f")]
 
 // Version information for an assembly consists of the following four values:
 //

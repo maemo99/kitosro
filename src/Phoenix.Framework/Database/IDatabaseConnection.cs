@@ -51,6 +51,11 @@ namespace Phoenix.Framework.Database
         int ExecutingQueryCount { get; }
 
         /// <summary>
+        /// Gets the database connection string.
+        /// </summary>
+        string ConnectionString { get; }
+
+        /// <summary>
         /// Fired once the database connection is established.
         /// </summary>
         event DatabaseConnectionStateChangedEventHandler Connected;

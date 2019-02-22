@@ -4,10 +4,10 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{ED997B87-399A-4D97-9B2F-7D005370C777}</ProjectGuid>
+    <ProjectGuid>{9FD8D96B-CFD2-4CFC-9847-BAE37A200D9F}</ProjectGuid>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Phoenix.DivisionManager</RootNamespace>
-    <AssemblyName>Phoenix.DivisionManager</AssemblyName>
+    <RootNamespace>Phoenix.GlobalManager</RootNamespace>
+    <AssemblyName>Phoenix.GlobalManager</AssemblyName>
     <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -22,7 +22,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <DocumentationFile>..\..\doc\Phoenix.DivisionManager.xml</DocumentationFile>
+    <DocumentationFile>..\..\doc\Phoenix.GlobalManager.xml</DocumentationFile>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -49,9 +49,6 @@
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Configuration\" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

@@ -26,8 +26,9 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// The socket accepted event handler delegate.
     /// </summary>
+    /// <param name="sender">The sender.</param>
     /// <param name="client">The client socket.</param>
-    public delegate void SocketAcceptedEventHandler(Socket client);
+    public delegate void SocketAcceptedEventHandler(ISocketListener sender, Socket client);
 
     /// <summary>
     /// The socket listener interface.

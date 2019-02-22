@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <doc>
     <assembly>
-        <name>Phoenix.DivisionManager</name>
+        <name>Phoenix.GlobalManager</name>
     </assembly>
     <members>
     </members>
