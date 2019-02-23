@@ -44,20 +44,12 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Manager\CommandManager.cs" />
-    <Compile Include="Manager\GuildManager.cs" />
-    <Compile Include="Manager\PartyManager.cs" />
-    <Compile Include="Manager\QuestManager.cs" />
-    <Compile Include="Manager\SiegeFortressManager.cs" />
-    <Compile Include="Manager\TrainingCampManager.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="Model\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
