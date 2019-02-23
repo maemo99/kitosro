@@ -4,10 +4,10 @@
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
-    <ProjectGuid>{C78126BB-6CE0-4DF7-918F-7DFDB4A5E877}</ProjectGuid>
+    <ProjectGuid>{036F8D3B-F228-442C-B586-283F3BA3686E}</ProjectGuid>
     <OutputType>Exe</OutputType>
-    <RootNamespace>Phoenix.PatchServer</RootNamespace>
-    <AssemblyName>Phoenix.PatchServer</AssemblyName>
+    <RootNamespace>Phoenix.DownloadServer</RootNamespace>
+    <AssemblyName>Phoenix.DownloadServer</AssemblyName>
     <TargetFrameworkVersion>v4.6.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <AutoGenerateBindingRedirects>true</AutoGenerateBindingRedirects>
@@ -22,7 +22,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
-    <DocumentationFile>..\..\doc\Phoenix.PatchServer.xml</DocumentationFile>
+    <DocumentationFile>..\..\doc\Phoenix.DownloadServer.xml</DocumentationFile>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <PlatformTarget>AnyCPU</PlatformTarget>

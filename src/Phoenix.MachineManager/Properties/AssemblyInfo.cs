@@ -5,11 +5,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("Phoenix.PatchServer")]
+[assembly: AssemblyTitle("Phoenix.MachineManager")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("")]
-[assembly: AssemblyProduct("Phoenix.PatchServer")]
+[assembly: AssemblyProduct("Phoenix.MachineManager")]
 [assembly: AssemblyCopyright("Copyright ©  2019")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
@@ -20,7 +20,7 @@ using System.Runtime.InteropServices;
 [assembly: ComVisible(false)]
 
 // The following GUID is for the ID of the typelib if this project is exposed to COM
-[assembly: Guid("c78126bb-6ce0-4df7-918f-7dfdb4a5e877")]
+[assembly: Guid("5fc94d09-4b4c-4237-9bc7-9acdee3c5f5a")]
 
 // Version information for an assembly consists of the following four values:
 //

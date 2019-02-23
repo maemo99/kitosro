@@ -40,21 +40,5 @@ namespace Phoenix.Framework.Network
         /// </summary>
         /// <param name="str">The string.</param>
         void WriteStringUnicode(string str);
-
-        /// <summary>
-        /// Reads an enumeration from the stream.
-        /// </summary>
-        /// <typeparam name="TEnum">The type of enum.</typeparam>
-        /// <returns>The enum.</returns>
-        TEnum ReadEnum<TEnum>() where
-            TEnum : IComparable, IFormattable, IConvertible;
-
-        /// <summary>
-        /// Writes an enumeration to the stream.
-        /// </summary>
-        /// <typeparam name="TEnum">The type of enum.</typeparam>
-        /// <param name="enum">The enum.</param>
-        void WriteEnum<TEnum>(TEnum @enum) where
-            TEnum : IComparable, IFormattable, IConvertible;
     }
 }
