@@ -62,7 +62,7 @@ namespace Phoenix.Framework.Network
                 throw new IndexOutOfRangeException("Strings longer than Int16.MaxValue are not supported.");
 
             if (strLength > (binStream.Length - binStream.Offset))
-                throw new IndexOutOfRangeException("String length out of binary stream bounds.");
+                throw new IndexOutOfRangeException("String byte length out of binary stream bounds.");
 
             var encoding = ASCIIEncoding.GetEncoding(codepage);
             ICollection<Byte> strBytes = binStream.Read<Byte>(strLength);
@@ -107,8 +107,8 @@ namespace Phoenix.Framework.Network
             if (strLength > Int16.MaxValue)
                 throw new IndexOutOfRangeException("Strings longer than Int16.MaxValue are not supported.");
 
-            if (strLength > (binStream.Length - binStream.Offset))
-                throw new IndexOutOfRangeException("String length out of binary stream bounds.");
+            if ((strLength * 2) > (binStream.Length - binStream.Offset))
+                throw new IndexOutOfRangeException("String byte length out of binary stream bounds.");
 
             var encoding = UnicodeEncoding.Default;
 
