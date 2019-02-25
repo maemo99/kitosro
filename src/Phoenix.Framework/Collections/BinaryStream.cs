@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 
@@ -7,13 +6,13 @@ namespace Phoenix.Framework.Collections
 {
     /// <summary>
     /// The simple binary stream implementation.
+    /// Thanks Daxter for the idea for this :).
     /// </summary>
     public class BinaryStream : IBinaryStream
     {
         #region BinaryStream private & static
 
         private delegate dynamic StreamReadHandler(BinaryReader reader);
-
         private delegate void StreamWriteHandler(BinaryWriter writer, dynamic value);
 
         private MemoryStream _memoryStream;
@@ -94,7 +93,7 @@ namespace Phoenix.Framework.Collections
         #region IBinaryStream
 
         /// <summary>
-        /// Gets the stream mode.
+        /// Gets or sets the stream mode.
         /// </summary>
         public BinaryStreamMode Mode { get; private set; }
 

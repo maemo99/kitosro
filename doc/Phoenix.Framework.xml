@@ -4,6 +4,108 @@
         <name>Phoenix.Framework</name>
     </assembly>
     <members>
+        <member name="T:Phoenix.Framework.Collections.BinaryStream">
+            <summary>
+            The simple binary stream implementation.
+            Thanks Daxter for the idea for this :).
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/>.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.#ctor(System.ReadOnlyMemory{System.Byte})">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/>.
+            </summary>
+            <param name="memory">The memory.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Finalize">
+            <summary>
+            Destructs an instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/>.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Collections.BinaryStream.Mode">
+            <summary>
+            Gets the stream mode.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Collections.BinaryStream.Length">
+            <summary>
+            Gets the current stream length.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Collections.BinaryStream.Offset">
+            <summary>
+            Gets the current stream offset (position).
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Read``1">
+            <summary>
+            Reads an value from the stream.
+            </summary>
+            <typeparam name="T">The type of value.</typeparam>
+            <returns>The value.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Read``1(System.Int32)">
+            <summary>
+            Reads an collection if items of given type.
+            </summary>
+            <typeparam name="T">The type of items.</typeparam>
+            <param name="count">The count of items.</param>
+            <returns>The collection.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0[])">
+            <summary>
+            Writes values to the stream.
+            </summary>
+            <typeparam name="T">The type of value.</typeparam>
+            <param name="items">The items.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(System.Int64,System.Int64,``0[])">
+            <summary>
+            Writes items to the stream.
+            </summary>
+            <typeparam name="T">The type of items.</typeparam>
+            <param name="offset">The starting offset.</param>
+            <param name="count">The count of items.</param>
+            <param name="items">The items.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(System.Collections.Generic.List{``0},System.Int32,System.Int32)">
+            <summary>
+            Writes an collection (list) of items to the stream. 
+            </summary>
+            <typeparam name="T">The type of items.</typeparam>
+            <param name="items">The list of items.</param>
+            <param name="offset">The starting offset.</param>
+            <param name="count">The count of items.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadEnum``1">
+            <summary>
+            Reads an enumeration from the stream.
+            </summary>
+            <typeparam name="TEnum">The type of enum.</typeparam>
+            <returns>The enum.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteEnum``1(``0)">
+            <summary>
+            Writes an enumeration to the stream.
+            </summary>
+            <typeparam name="TEnum">The type of enum.</typeparam>
+            <param name="enum">The enum.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Dispose">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Dispose(System.Boolean)">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+            <param name="disposing"></param>
+        </member>
         <member name="T:Phoenix.Framework.Collections.BinaryStreamMode">
             <summary>
             The binary stream mode.
@@ -70,12 +172,12 @@
             <param name="count">The count of items.</param>
             <param name="items">The items.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(System.Collections.Generic.ICollection{``0},System.Int64,System.Int64)">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(System.Collections.Generic.List{``0},System.Int32,System.Int32)">
             <summary>
-            Writes an collection of items to the stream. 
+            Writes an collection (list) of items to the stream. 
             </summary>
             <typeparam name="T">The type of items.</typeparam>
-            <param name="items">The items collection.</param>
+            <param name="items">The list of items.</param>
             <param name="offset">The starting offset.</param>
             <param name="count">The count of items.</param>
         </member>
