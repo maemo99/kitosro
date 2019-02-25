@@ -79,6 +79,20 @@
             <param name="offset">The starting offset.</param>
             <param name="count">The count of items.</param>
         </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadEnum``1">
+            <summary>
+            Reads an enumeration from the stream.
+            </summary>
+            <typeparam name="TEnum">The type of enum.</typeparam>
+            <returns>The enum.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteEnum``1(``0)">
+            <summary>
+            Writes an enumeration to the stream.
+            </summary>
+            <typeparam name="TEnum">The type of enum.</typeparam>
+            <param name="enum">The enum.</param>
+        </member>
         <member name="T:Phoenix.Framework.Collections.ICircularBuffer`1">
             <summary>
             The circular buffer interface.
@@ -334,20 +348,6 @@
             </summary>
             <param name="str">The string.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.ReadEnum``1">
-            <summary>
-            Reads an enumeration from the stream.
-            </summary>
-            <typeparam name="TEnum">The type of enum.</typeparam>
-            <returns>The enum.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.WriteEnum``1(``0)">
-            <summary>
-            Writes an enumeration to the stream.
-            </summary>
-            <typeparam name="TEnum">The type of enum.</typeparam>
-            <param name="enum">The enum.</param>
-        </member>
         <member name="T:Phoenix.Framework.Network.SocketListenerStartupResult">
             <summary>
             The socket listener startup result.
@@ -415,6 +415,11 @@
         <member name="T:Phoenix.Framework.Threading.IScheduledJobManager">
             <summary>
             The scheduled job manager interface.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ITaskManager">
+            <summary>
+            The task manager interface.
             </summary>
         </member>
     </members>

@@ -55,6 +55,7 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Collections\BinaryStream.cs" />
     <Compile Include="Collections\IBinaryStream.cs" />
     <Compile Include="Collections\ICircularBuffer.cs" />
     <Compile Include="Database\IAsyncQuery.cs" />

@@ -8,14 +8,14 @@ namespace Phoenix.Framework.Network
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="data">The data.</param>
-    public delegate void DataReceivedEventHandler(object sender, ReadOnlySequence<byte> data);
+    public delegate void DataReceivedEventHandler(INetworkConnection sender, ReadOnlySequence<byte> data);
 
     /// <summary>
     /// The network connection state changed event handler delegate.
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The event args instance.</param>
-    public delegate void ConnectionStateChangedEventHandler(object sender, EventArgs e);
+    public delegate void ConnectionStateChangedEventHandler(INetworkConnection sender, EventArgs e);
 
     /// <summary>
     /// The network connection interface.

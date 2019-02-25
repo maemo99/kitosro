@@ -71,13 +71,13 @@ namespace Phoenix.Framework.Collections
         void Write<T>(long offset, long count, params T[] items);
 
         /// <summary>
-        /// Writes an collection of items to the stream. 
+        /// Writes an collection (list) of items to the stream. 
         /// </summary>
         /// <typeparam name="T">The type of items.</typeparam>
-        /// <param name="items">The items collection.</param>
+        /// <param name="items">The list of items.</param>
         /// <param name="offset">The starting offset.</param>
         /// <param name="count">The count of items.</param>
-        void Write<T>(ICollection<T> items, long offset, long count);
+        void Write<T>(List<T> items, int offset, int count);
 
         /// <summary>
         /// Reads an enumeration from the stream.
