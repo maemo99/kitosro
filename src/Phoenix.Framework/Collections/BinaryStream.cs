@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.IO;
 
@@ -64,7 +65,7 @@ namespace Phoenix.Framework.Collections
             _reader = null;
             _writer = new BinaryWriter(_memoryStream);
 
-            this.Mode = BinaryStreamMode.Read;
+            this.Mode = BinaryStreamMode.Write;
         }
 
         /// <summary>
@@ -77,7 +78,7 @@ namespace Phoenix.Framework.Collections
             _reader = new BinaryReader(_memoryStream);
             _writer = null;
 
-            this.Mode = BinaryStreamMode.Write;
+            this.Mode = BinaryStreamMode.Read;
         }
 
         /// <summary>
