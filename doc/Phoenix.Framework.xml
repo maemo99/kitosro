@@ -28,7 +28,7 @@
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Mode">
             <summary>
-            Gets the stream mode.
+            Gets or sets the stream mode.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Length">
@@ -508,6 +508,56 @@
             <summary>
             Shuts down the server listener socket and stops accepting any incoming connections.
             </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.PacketStream">
+            <summary>
+            The packet stream.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/> for writing.
+            </summary>
+            <param name="opcode">The opcode.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.ReadOnlyMemory{System.Byte})">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/> for reading.
+            </summary>
+            <param name="opcode">The packet opcode.</param>
+            <param name="data">The packet content (no header). All that stuff should be
+            managed by the network serialization related code.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketStream.Opcode">
+            <summary>
+            Gets the packet opcode.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringASCII(System.Int32)">
+            <summary>
+            Reads an ASCII string from the stream.
+            </summary>
+            <param name="codepage">The codepage.</param>
+            <returns>The string.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringASCII(System.String,System.Int32)">
+            <summary>
+            Writes an ASCII string to the stream.
+            </summary>
+            <param name="str">The string.</param>
+            <param name="codepage">The codepage.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringUnicode">
+            <summary>
+            Reads an unicode string from the stream.
+            </summary>
+            <returns>The string.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringUnicode(System.String)">
+            <summary>
+            Writes an unicode string to the stream.
+            </summary>
+            <param name="str">The string.</param>
         </member>
         <member name="T:Phoenix.Framework.Threading.IScheduledJob">
             <summary>

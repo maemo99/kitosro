@@ -44,6 +44,16 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Managers\GameWorldManager.cs" />
+    <Compile Include="Managers\GuildManager.cs" />
+    <Compile Include="Managers\PartyManager.cs" />
+    <Compile Include="Managers\QuestManager.cs" />
+    <Compile Include="Managers\SkillManager.cs" />
+    <Compile Include="Managers\TrainingCampManager.cs" />
+    <Compile Include="Managers\UserManager.cs" />
+    <Compile Include="Model\Guild.cs" />
+    <Compile Include="Model\GuildMember.cs" />
+    <Compile Include="Model\Party.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
