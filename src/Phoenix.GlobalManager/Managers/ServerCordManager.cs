@@ -1,6 +1,9 @@
 ﻿namespace Phoenix.GlobalManager.Managers
 {
-    class ServerCordManager
+    /// <summary>
+    /// The server cord manager.
+    /// </summary>
+    sealed class ServerCordManager
     {
     }
 }

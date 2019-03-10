@@ -29,7 +29,7 @@ namespace Phoenix.Framework.Network
     /// <param name="sender">The sender.</param>
     /// <param name="client">The client socket.</param>
     public delegate void SocketAcceptedEventHandler(ISocketListener sender, Socket client);
-
+    
     /// <summary>
     /// The socket listener interface.
     /// </summary>
