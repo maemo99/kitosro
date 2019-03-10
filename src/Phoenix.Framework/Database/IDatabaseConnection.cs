@@ -41,7 +41,7 @@ namespace Phoenix.Framework.Database
     public interface IDatabaseConnection : IDisposable
     {
         /// <summary>
-        /// Gets the flag indicating the connection is established.
+        /// Gets the flag indicating the database connection is established.
         /// </summary>
         bool IsConnected { get; }
 
@@ -61,7 +61,7 @@ namespace Phoenix.Framework.Database
         event DatabaseConnectionStateChangedEventHandler Connected;
 
         /// <summary>
-        /// Fired once the database connection got dropped.
+        /// Fired once the database connection got dropped (for ex due to network conn drop).
         /// </summary>
         event DatabaseConnectionStateChangedEventHandler Disconnected;
 

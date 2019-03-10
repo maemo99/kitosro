@@ -141,7 +141,7 @@ namespace Phoenix.Framework.Collections
                 throw new InvalidOperationException("The stream is not in read mode.");
 
             ICollection<T> result = new List<T>(count);
-            for(int i = 0; i < count; i++)
+            for (int i = 0; i < count; i++)
                 result.Add(reader.Invoke(_reader));
 
             return result;
@@ -176,7 +176,7 @@ namespace Phoenix.Framework.Collections
             if (!ValueTypeWriters.TryGetValue(typeof(T), out StreamWriteHandler writer))
                 throw new ArgumentException($"Type [{typeof(T).Name}] is not writable.");
 
-            if((offset + count) > items.Length)
+            if ((offset + count) > items.Length)
                 throw new IndexOutOfRangeException("Invalid source offset / count.");
 
             if (this.Mode != BinaryStreamMode.Write)
@@ -217,7 +217,7 @@ namespace Phoenix.Framework.Collections
             TEnum : IComparable, IFormattable, IConvertible
         {
             //Filter out value types that are not supported by the enum impl itself.
-            if(!typeof(TEnum).IsEnum)
+            if (!typeof(TEnum).IsEnum)
                 throw new ArgumentException($"Type [{typeof(TEnum).Name}] is not enum.");
 
             var underlyingType = Enum.GetUnderlyingType(typeof(TEnum));
@@ -226,7 +226,7 @@ namespace Phoenix.Framework.Collections
 
             return (TEnum)reader.Invoke(_reader);
         }
-    
+
         /// <summary>
         /// Writes an enumeration to the stream.
         /// </summary>

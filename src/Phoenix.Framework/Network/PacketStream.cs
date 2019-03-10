@@ -17,7 +17,7 @@ namespace Phoenix.Framework.Network
         /// Initializes a new instance of <see cref="PacketStream"/> for writing.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
-        public PacketStream(ushort opcode) : 
+        public PacketStream(ushort opcode) :
             base()
         {
             this.Opcode = opcode;
@@ -87,7 +87,7 @@ namespace Phoenix.Framework.Network
             var encoding = ASCIIEncoding.GetEncoding(codepage);
             ICollection<byte> strBytes = encoding.GetBytes(str);
 
-            binStream.Write<UInt16>((UInt16) str.Length);
+            binStream.Write<UInt16>((UInt16)str.Length);
             binStream.Write<Byte>(encoding.GetBytes(str));
         }
 
