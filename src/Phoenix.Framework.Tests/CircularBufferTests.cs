@@ -18,7 +18,7 @@ namespace Phoenix.Framework.Tests
         }
 
         [TestMethod]
-        public void SnapshotShouldNotAffectBuffer()
+        public void SnapshottingShouldNotAffectBuffer()
         {
             const int itemCount = 5;
             var buffer = new CircularBuffer<int>(itemCount);
