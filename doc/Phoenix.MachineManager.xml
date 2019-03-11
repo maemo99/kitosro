@@ -4,5 +4,10 @@
         <name>Phoenix.MachineManager</name>
     </assembly>
     <members>
+        <member name="T:Phoenix.MachineManager.Managers.ServerProcessManager">
+            <summary>
+            The server process manager.
+            </summary>
+        </member>
     </members>
 </doc>

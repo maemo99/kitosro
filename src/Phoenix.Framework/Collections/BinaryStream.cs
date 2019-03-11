@@ -262,7 +262,7 @@ namespace Phoenix.Framework.Collections
         /// <summary>
         /// The <see cref="IDisposable.Dispose"/> implementation.
         /// </summary>
-        /// <param name="disposing"></param>
+        /// <param name="disposing">The disposal flag.</param>
         protected virtual void Dispose(bool disposing)
         {
             if (_isDisposed)
