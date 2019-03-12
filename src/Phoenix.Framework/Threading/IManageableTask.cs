@@ -24,8 +24,6 @@ namespace Phoenix.Framework.Threading
         Overlapped,
     }
 
-    public delegate void ManageableTaskEventHandler(object sender, EventArgs e);
-
     /// <summary>
     /// The interface for manageable task.
     /// </summary>

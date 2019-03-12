@@ -12,17 +12,41 @@ namespace Phoenix.Framework.Collections
     {
         #region Buffer actions queued for execution during snapshot operation
 
+        /// <summary>
+        /// The circular buffer action type.
+        /// </summary>
         private enum BufferActionType
         {
+            /// <summary>
+            /// Push object to the buffer.
+            /// </summary>
             PushObject,
+
+            /// <summary>
+            /// Reset the buffer.
+            /// </summary>
             Reset,
         }
 
+        /// <summary>
+        /// The buffer action class, used for scheduling during taking snapshot.
+        /// </summary>
         private class BufferAction
         {
+            /// <summary>
+            /// The buffer action type.
+            /// </summary>
             public BufferActionType ActionType { get; private set; }
+
+            /// <summary>
+            /// The object.
+            /// </summary>
             public T Obj { get; private set; }
 
+            /// <summary>
+            /// Initializes a new instance of <see cref="BufferAction"/>.
+            /// </summary>
+            /// <param name="actionType">The action type.</param>
             public BufferAction(BufferActionType actionType)
             {
                 if (actionType == BufferActionType.PushObject)
@@ -31,6 +55,11 @@ namespace Phoenix.Framework.Collections
                 this.ActionType = actionType;
             }
 
+            /// <summary>
+            /// Initializes a new instance of <see cref="BufferAction"/>.
+            /// </summary>
+            /// <param name="actionType">The action type.</param>
+            /// <param name="obj">The object.</param>
             public BufferAction(BufferActionType actionType, T obj)
             {
                 if (actionType == BufferActionType.Reset)
@@ -40,6 +69,9 @@ namespace Phoenix.Framework.Collections
                 this.Obj = obj;
             }
 
+            /// <summary>
+            /// Prevents initialization of <see cref="BufferAction"/> instance.
+            /// </summary>
             private BufferAction()
             {
 
