@@ -6,7 +6,6 @@
     public interface ITaskManager<TManageableTask> where 
         TManageableTask: IManageableTask
     {
-
         /// <summary>
         /// Registers a task.
         /// </summary>
@@ -24,5 +23,16 @@
         /// </summary>
         /// <param name="task">The task.</param>
         void RunTask(TManageableTask task);
+
+        /// <summary>
+        /// Terminates the given task.
+        /// </summary>
+        /// <param name="task">The task.</param>
+        void TerminateTask(IManageableTask task);
+
+        /// <summary>
+        /// Terminates all tasks.
+        /// </summary>
+        void TerminateAllTasks();
     }
 }

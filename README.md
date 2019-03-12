@@ -8,4 +8,5 @@ the release version is out). The only DBMS currently planned to be supported is 
 plans upgrading any time in near future... and I doubt there will be any good reason doing so).
 
 Official discord server: [Click here](https://discord.gg/jp7zVdp)
+
 Twitch channel: [Click here](https://www.twitch.tv/cherno0x2f/)
