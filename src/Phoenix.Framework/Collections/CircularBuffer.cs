@@ -50,7 +50,7 @@ namespace Phoenix.Framework.Collections
             public BufferAction(BufferActionType actionType)
             {
                 if (actionType == BufferActionType.PushObject)
-                    throw new ArgumentException("You must use overloaded constructor which accepts the object.");
+                    throw new ArgumentException("You must use overloaded constructor which accepts object as argument.");
 
                 this.ActionType = actionType;
             }
@@ -135,7 +135,7 @@ namespace Phoenix.Framework.Collections
             }
 
             if (this.IsPopulated)
-                _queue.TryDequeue(out T tmp);
+                _queue.TryDequeue(out _);
             _queue.Enqueue(item);
         }
 
@@ -152,7 +152,7 @@ namespace Phoenix.Framework.Collections
                 return;
             }
 
-            while (_queue.TryDequeue(out T tmp)) ;
+            while (_queue.TryDequeue(out _)) ;
         }
 
         /// <summary>
@@ -184,7 +184,7 @@ namespace Phoenix.Framework.Collections
                 }
             }
 
-            while (_actionQueue.TryDequeue(out BufferAction tmp)) ;
+            while (_actionQueue.TryDequeue(out _)) ;
 
             return result;
         }
