@@ -8,7 +8,7 @@ namespace Phoenix.Framework.Collections
     /// Simple circular buffer implementation.
     /// If the capacity is reached oldest element gets removed.
     /// </summary>
-    public class CircularBuffer<T> : ICircularBuffer<T>, IDisposable
+    public class CircularBuffer<T> : ICircularBuffer<T>
     {
         #region Buffer actions queued for execution during snapshot operation
 

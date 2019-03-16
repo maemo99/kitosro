@@ -3,9 +3,16 @@ using Phoenix.Framework.Collections;
 
 namespace Phoenix.Framework.Tests
 {
+    /// <summary>
+    /// Tests for <see cref="Phoenix.Framework.Collections.CircularBuffer{T}"/>.
+    /// </summary>
     [TestClass]
     public class CircularBufferTests
     {
+        /// <summary>
+        /// Checks if the circular buffer capacity does not go over the max capacity and 
+        /// the oldest element is propertly removed.
+        /// </summary>
         [TestMethod]
         public void PushingOverCapacityShouldCutTail()
         {
@@ -17,6 +24,9 @@ namespace Phoenix.Framework.Tests
             Assert.AreEqual(buffer.Count, itemCount);
         }
 
+        /// <summary>
+        /// Checks if the snapshot operation does not bug the circular buffer.
+        /// </summary>
         [TestMethod]
         public void SnapshottingShouldNotAffectBuffer()
         {

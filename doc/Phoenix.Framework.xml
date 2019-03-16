@@ -112,6 +112,54 @@
             If the capacity is reached oldest element gets removed.
             </summary>
         </member>
+        <member name="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType">
+            <summary>
+            The circular buffer action type.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType.PushObject">
+            <summary>
+            Push object to the buffer.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType.Reset">
+            <summary>
+            Reset the buffer.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction">
+            <summary>
+            The buffer action class, used for scheduling during taking snapshot.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.ActionType">
+            <summary>
+            The buffer action type.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.Obj">
+            <summary>
+            The object.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.#ctor(Phoenix.Framework.Collections.CircularBuffer{`0}.BufferActionType)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction"/>.
+            </summary>
+            <param name="actionType">The action type.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.#ctor(Phoenix.Framework.Collections.CircularBuffer{`0}.BufferActionType,`0)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction"/>.
+            </summary>
+            <param name="actionType">The action type.</param>
+            <param name="obj">The object.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.#ctor">
+            <summary>
+            Prevents initialization of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction"/> instance.
+            </summary>
+        </member>
         <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.#ctor(System.Int32)">
             <summary>
             Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>.
@@ -282,6 +330,11 @@
             Gets the snapshot of 
             </summary>
             <returns>Array of elements.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Database.IAsyncQuery">
+            <summary>
+            The async database query interface.
+            </summary>
         </member>
         <member name="T:Phoenix.Framework.Database.DatabaseConnectionResult">
             <summary>
@@ -551,6 +604,252 @@
             Writes an unicode string to the stream.
             </summary>
             <param name="str">The string.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ManageableTaskKind">
+            <summary>
+            The kind of manageable task.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Threading.ManageableTaskKind.InstantExecution">
+            <summary>
+            The callback event handlers are fired as soon as possible.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Threading.ManageableTaskKind.DelayedExecution">
+            <summary>
+            The callback event handlers are fired as soon as the elapsed time since startup passed.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Threading.ManageableTaskKind.Overlapped">
+            <summary>
+            The callback event handlers are called continously with given interval, unless task terminated or paused
+            by user.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ManageableTaskTerminationReason">
+            <summary>
+            The reason for task termination.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Threading.ManageableTaskTerminationReason.ByUser">
+            <summary>
+            The task was terminated by the user.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Threading.ManageableTaskTerminationReason.HandlerThrewException">
+            <summary>
+            Tick event handler threw an exception.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ManageableTaskTerminationEventHandler">
+            <summary>
+            The handler delegate for task termination events.
+            </summary>
+            <param name="sender">The sender task instance.</param>
+            <param name="e">The event args <see cref="T:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs"/>.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.IManageableTask">
+            <summary>
+            The interface for manageable task.
+            </summary>
+        </member>
+        <member name="E:Phoenix.Framework.Threading.IManageableTask.OnTerminated">
+            <summary>
+            The event that gets fired when the task is terminated.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.IManageableTask.IsRunning">
+            <summary>
+            Gets the flag indicating whether the task is currently running.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.IManageableTask.Run(System.Boolean)">
+            <summary>
+            Starts the task execution.
+            </summary>
+            <param name="waitForStart">Indicates if the method will block until task is actually started.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.IManageableTask.Terminate(Phoenix.Framework.Threading.ManageableTaskTerminationReason,System.Exception)">
+            <summary>
+            Terminates the task execution.
+            </summary>
+            <param name="reason">The termination reason.</param>
+            <param name="ex">Exception (if any).</param>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ITaskManager`1">
+            <summary>
+            The task manager interface.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.RegisterTask(`0)">
+            <summary>
+            Registers a task.
+            </summary>
+            <param name="task">The task.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.UnregisterTask(`0)">
+            <summary>
+            Unregisters a task.
+            </summary>
+            <param name="task">The task.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.RunTask(`0)">
+            <summary>
+            Starts execution of given task.
+            </summary>
+            <param name="task">The task.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.TerminateTask(Phoenix.Framework.Threading.IManageableTask)">
+            <summary>
+            Terminates the given task.
+            </summary>
+            <param name="task">The task.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.TerminateAllTasks">
+            <summary>
+            Terminates all tasks.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ManageableTaskFactory">
+            <summary>
+            The manageable task factory.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ManageableTaskFactory.CreateOverlappedJob">
+            <summary>
+            Creates an instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJob"/>.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs">
+            <summary>
+            The event args for manageable task termination callback.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs.Reason">
+            <summary>
+            The reason for task termination.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs.Exception">
+            <summary>
+            The <see cref="T:System.Exception"/> instance.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs.#ctor(Phoenix.Framework.Threading.ManageableTaskTerminationReason)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs"/>.
+            </summary>
+            <param name="reason">The reason for task termination.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs.#ctor(System.Exception)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ManageableTaskTerminationReason"/>.
+            </summary>
+            <param name="ex">The <see cref="T:System.Exception"/> instance.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs.#ctor">
+            <summary>
+            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Threading.ManageableTaskTerminationEventArgs"/> if 
+            no valid constructor argument supplied.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.OverlappedJob">
+            <summary>
+            The overlapped job implementation.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.#ctor">
+            <summary>
+            Initialies a new instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJob"/>.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.OverlappedJob.OverlappedJobTickEventHandler">
+            <summary>
+            The delegate for the worker tick event.
+            </summary>
+            <param name="sender">The sender.</param>
+            <param name="e">The event args. See <see cref="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs"/>.</param>
+        </member>
+        <member name="E:Phoenix.Framework.Threading.OverlappedJob.OnTick">
+            <summary>
+            Fired once the worker task context iterates.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Configure(System.TimeSpan,System.Boolean)">
+            <summary>
+            Configures the overlapped job instance.
+            </summary>
+            <param name="interval">The interval between firing
+            <see cref="E:Phoenix.Framework.Threading.OverlappedJob.OnTick"/> event handlers.</param>
+            <param name="terminateOnTickEventException">Determines if the job should be terminated
+            if tick event handler fired an exception.</param>
+            <returns>The success flag.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Pause">
+            <summary>
+            Pauses firing of events.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Resume">
+            <summary>
+            Resumes firing of events.
+            </summary>
+        </member>
+        <member name="E:Phoenix.Framework.Threading.OverlappedJob.OnTerminated">
+            <summary>
+            The event that gets fired when the task is terminated.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.OverlappedJob.IsRunning">
+            <summary>
+            Gets the flag indicating whether the task is currently running.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Run(System.Boolean)">
+            <summary>
+            Starts the task execution.
+            </summary>
+            <param name="waitForStart">Indicates if the method will block until task is actually started.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Terminate(Phoenix.Framework.Threading.ManageableTaskTerminationReason,System.Exception)">
+            <summary>
+            Terminates the task execution.
+            </summary>
+            <param name="reason">The termination reason.</param>
+            <param name="ex">Exception (if any).</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Dispose">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Dispose(System.Boolean)">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+            <param name="disposing"></param>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs">
+            <summary>
+            The overlapped job tick event args.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.OverlappedJobTickEventArgs.DeltaTime">
+            <summary>
+            The time elapsed since last execution.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJobTickEventArgs.#ctor(System.TimeSpan)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs"/>.
+            </summary>
+            <param name="deltaTime">The delta time.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJobTickEventArgs.#ctor">
+            <summary>
+            Prevents initialization of new instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs"/>.
+            </summary>
         </member>
     </members>
 </doc>

@@ -9,4 +9,8 @@
     <DocumentationFile>..\..\doc\Phoenix.GlobalManager.xml</DocumentationFile>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\Phoenix.Framework\Phoenix.Framework.csproj" />
+  </ItemGroup>
+
 </Project>
