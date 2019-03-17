@@ -28,7 +28,7 @@ namespace Phoenix.Framework.Threading
         }
 
         /// <summary>
-        /// Initializes a new instance of <see cref="ManageableTaskTerminationReason"/>.
+        /// Initializes a new instance of <see cref="ManageableTaskTerminationEventArgs"/>.
         /// </summary>
         /// <param name="ex">The <see cref="System.Exception"/> instance.</param>
         public ManageableTaskTerminationEventArgs(Exception ex)

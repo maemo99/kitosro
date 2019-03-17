@@ -53,9 +53,7 @@ namespace Phoenix.Framework.Threading
         /// <summary>
         /// Configures the overlapped job instance.
         /// </summary>
-        /// <param name="isDelayedStart">The flag indicating if the event handlers should be executed right
-        /// after the job is started. Setting this to false will result into "delayed start", after 
-        /// first interval time passed.</param>
+        /// <param name="isDelayedStart">The flag indating whether the first execution should be delayed by the interval.</param>
         /// <param name="interval">The interval between firing <see cref="OverlappedJob.OnTick"/> event handlers.</param>
         /// <param name="terminateOnTickEventException">Determines if the job should be terminated
         /// if tick event handler fired an exception.</param>
@@ -195,7 +193,9 @@ namespace Phoenix.Framework.Threading
                                 );
                         }
 
-                        this.OnTerminated?.Invoke(this, new ManageableTaskTerminationEventArgs(ex));
+                        this.OnTerminated?.Invoke(
+                            this, new ManageableTaskTerminationEventArgs(ex)
+                            );
                     }
                     break;
                 default:
