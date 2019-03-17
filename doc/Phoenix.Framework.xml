@@ -776,15 +776,17 @@
             Fired once the worker task context iterates.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Configure(System.TimeSpan,System.Boolean)">
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Configure(System.Boolean,System.TimeSpan,System.Boolean)">
             <summary>
             Configures the overlapped job instance.
             </summary>
+            <param name="isDelayedStart">The flag indicating if the event handlers should be executed right
+            after the job is started. Setting this to false will result into "delayed start", after 
+            first interval time passed.</param>
             <param name="interval">The interval between firing
             <see cref="E:Phoenix.Framework.Threading.OverlappedJob.OnTick"/> event handlers.</param>
             <param name="terminateOnTickEventException">Determines if the job should be terminated
             if tick event handler fired an exception.</param>
-            <returns>The success flag.</returns>
         </member>
         <member name="M:Phoenix.Framework.Threading.OverlappedJob.Pause">
             <summary>
@@ -794,6 +796,17 @@
         <member name="M:Phoenix.Framework.Threading.OverlappedJob.Resume">
             <summary>
             Resumes firing of events.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.GetTickDelta">
+            <summary>
+            Gets the tick delta time.
+            </summary>
+            <returns>The delta time.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.OverlappedJob.WorkerTaskContext">
+            <summary>
+            The worker task context.
             </summary>
         </member>
         <member name="E:Phoenix.Framework.Threading.OverlappedJob.OnTerminated">

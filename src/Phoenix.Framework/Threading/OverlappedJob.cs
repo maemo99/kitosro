@@ -19,6 +19,7 @@ namespace Phoenix.Framework.Threading
         private ManualResetEventSlim _workerTaskStartedMRE;
         private bool _terminateOnTickEventException;
         private bool _isPaused;
+        private bool _isDelayedStart;
         private bool _isDisposed;
 
         #endregion
@@ -49,31 +50,28 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         public event OverlappedJobTickEventHandler OnTick = (s, e) => { };
 
-        
-        #endregion
-
         /// <summary>
         /// Configures the overlapped job instance.
         /// </summary>
+        /// <param name="isDelayedStart">The flag indicating if the event handlers should be executed right
+        /// after the job is started. Setting this to false will result into "delayed start", after 
+        /// first interval time passed.</param>
         /// <param name="interval">The interval between firing
         /// <see cref="OverlappedJob.OnTick"/> event handlers.</param>
         /// <param name="terminateOnTickEventException">Determines if the job should be terminated
         /// if tick event handler fired an exception.</param>
-        /// <returns>The success flag.</returns>
-        public bool Configure(TimeSpan interval, bool terminateOnTickEventException)
+        public void Configure(bool isDelayedStart, TimeSpan interval, bool terminateOnTickEventException)
         {
+            _isDelayedStart = isDelayedStart;
             _interval = interval;
-            _isDisposed = false;
             _workerCancellationTokenSource = new CancellationTokenSource();
             _tickDeltaTimeWatch = new Stopwatch();
             _workerTaskStartedMRE = new ManualResetEventSlim(false);
             _terminateOnTickEventException = terminateOnTickEventException;
             _isPaused = false;
+            _isDisposed = false;
 
             this.IsRunning = false;
-
-            //TODO: More stuff here.
-            return true;
         }
 
         /// <summary>
@@ -86,35 +84,56 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         public void Resume() => _isPaused = false;
 
+        /// <summary>
+        /// Gets the tick delta time.
+        /// </summary>
+        /// <returns>The delta time.</returns>
+        public TimeSpan GetTickDelta()
+        {
+            //NOTE: Negatoation here @ delta time watch elapsed milliseconds.
+            var previousExecution = DateTime.Now.AddMilliseconds(-_tickDeltaTimeWatch.ElapsedMilliseconds);
+            return (DateTime.Now - previousExecution);
+        }
+
+        /// <summary>
+        /// The worker task context.
+        /// </summary>
         private async void WorkerTaskContext()
         {
             _workerTaskStartedMRE.Set();
 
             while (this.IsRunning && !_workerCancellationTokenSource.IsCancellationRequested)
             {
-                //NOTE: Negatoation here @ delta time watch elapsed milliseconds.
-                DateTime previousExecution = DateTime.Now.AddMilliseconds(-_tickDeltaTimeWatch.ElapsedMilliseconds);
-                TimeSpan deltaTime = (DateTime.Now - previousExecution);
+                //Delayed start means that we have to wait BEFORE executing the handlers.
+                if (_isDelayedStart)
+                    await Task.Delay((int)_interval.TotalMilliseconds);
 
                 if (!_isPaused)
                 {
                     try
                     {
                         this.OnTick?.Invoke(
-                            this, new OverlappedJobTickEventArgs(deltaTime));
+                            this, new OverlappedJobTickEventArgs(this.GetTickDelta()));
                     }
                     catch (Exception ex)
                     {
                         if (_terminateOnTickEventException)
+                        {
                             this.Terminate(ManageableTaskTerminationReason.HandlerThrewException, ex);
+                            break;
+                        }
                     }
+
+                    _tickDeltaTimeWatch.Restart();
                 }
 
-                _tickDeltaTimeWatch.Restart();
-
-                await Task.Delay((int)_interval.TotalMilliseconds);
+               
+                if(!_isDelayedStart)
+                    await Task.Delay((int)_interval.TotalMilliseconds);
             }
         }
+
+        #endregion
 
         #region IManageableTask
 
@@ -147,7 +166,8 @@ namespace Phoenix.Framework.Threading
                 this.WorkerTaskContext, _workerCancellationTokenSource.Token,
                 TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
-            _workerTaskStartedMRE.Wait();
+            if(waitForStart)
+                _workerTaskStartedMRE.Wait();
         }
 
         /// <summary>

@@ -13,7 +13,8 @@ namespace Phoenix.GlobalManager
             var taskFactory = new ManageableTaskFactory();
             OverlappedJob testOverlappedJob1 = taskFactory.CreateOverlappedJob();
 
-            testOverlappedJob1.Configure(new TimeSpan(0, 0, 5), true);
+
+            testOverlappedJob1.Configure(false, new TimeSpan(0, 0, 5), true);
 
             testOverlappedJob1.OnTick += TestOverlappedJob1_OnTick;
             testOverlappedJob1.OnTerminated += TestOverlappedJob1_OnTerminated;
@@ -21,12 +22,7 @@ namespace Phoenix.GlobalManager
 
             testOverlappedJob1.Run(true);
 
-            Thread.Sleep(6000);
-
-            testOverlappedJob1.Terminate(ManageableTaskTerminationReason.ByUser);
-
-
-            testOverlappedJob1.Run(true);
+            //testOverlappedJob1.Run(true);
 
 
             Console.ReadLine();
@@ -42,6 +38,7 @@ namespace Phoenix.GlobalManager
         private static void TestOverlappedJob1_OnTick(OverlappedJob sender, OverlappedJobTickEventArgs e)
         {
             Console.WriteLine($"The job is firing events... Delta = {e.DeltaTime.TotalMilliseconds}");
+           // throw new InvalidOperationException("SYKA BLE WTF SOMETHING BAD HAPPENED OMG FUCK");
         }
     }
 }
