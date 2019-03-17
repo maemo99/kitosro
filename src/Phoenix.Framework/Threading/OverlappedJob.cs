@@ -56,8 +56,7 @@ namespace Phoenix.Framework.Threading
         /// <param name="isDelayedStart">The flag indicating if the event handlers should be executed right
         /// after the job is started. Setting this to false will result into "delayed start", after 
         /// first interval time passed.</param>
-        /// <param name="interval">The interval between firing
-        /// <see cref="OverlappedJob.OnTick"/> event handlers.</param>
+        /// <param name="interval">The interval between firing <see cref="OverlappedJob.OnTick"/> event handlers.</param>
         /// <param name="terminateOnTickEventException">Determines if the job should be terminated
         /// if tick event handler fired an exception.</param>
         public void Configure(bool isDelayedStart, TimeSpan interval, bool terminateOnTickEventException)
