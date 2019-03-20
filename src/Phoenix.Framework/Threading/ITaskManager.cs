@@ -1,4 +1,6 @@
-﻿namespace Phoenix.Framework.Threading
+﻿using System;
+
+namespace Phoenix.Framework.Threading
 {
     /// <summary>
     /// The task manager interface.
@@ -10,29 +12,32 @@
         /// Registers a task.
         /// </summary>
         /// <param name="task">The task.</param>
-        void RegisterTask(TManageableTask task);
+        void Register(TManageableTask task);
 
         /// <summary>
         /// Unregisters a task.
         /// </summary>
         /// <param name="task">The task.</param>
-        void UnregisterTask(TManageableTask task);
+        void Unregister(TManageableTask task);
 
         /// <summary>
         /// Starts execution of given task.
         /// </summary>
         /// <param name="task">The task.</param>
-        void RunTask(TManageableTask task);
+        /// <param name="waitForStart">Determines whether we block until the underlying task is actally started.</param>
+        void Run(TManageableTask task, bool waitForStart);
 
         /// <summary>
         /// Terminates the given task.
         /// </summary>
         /// <param name="task">The task.</param>
-        void TerminateTask(IManageableTask task);
+        /// <param name="reason">The task termination reason.</param>
+        /// <param name="ex">The exception if any.</param>
+        void Terminate(TManageableTask task, ManageableTaskTerminationReason reason, Exception ex = null);
 
         /// <summary>
         /// Terminates all tasks.
         /// </summary>
-        void TerminateAllTasks();
+        void TerminateAll();
     }
 }

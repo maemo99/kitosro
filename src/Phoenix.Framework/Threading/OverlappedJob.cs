@@ -46,7 +46,7 @@ namespace Phoenix.Framework.Threading
         public delegate void OverlappedJobTickEventHandler(OverlappedJob sender, OverlappedJobTickEventArgs e);
 
         /// <summary>
-        /// Fired once the worker task context iterates.
+        /// Fired once the worker task context interval elapses.
         /// </summary>
         public event OverlappedJobTickEventHandler OnTick = (s, e) => { };
 
