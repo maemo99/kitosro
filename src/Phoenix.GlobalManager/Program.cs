@@ -8,48 +8,35 @@ namespace Phoenix.GlobalManager
     {
         static void Main(string[] args)
         {
-            /*
-            Console.WriteLine("Hello World!");
-
-            var overlappedJobManager = new OverlappedJobManager();
-
-            OverlappedJob testOverlappedJob1 = overlappedJobManager.CreateJob(false, new TimeSpan(0, 0, 5));
-
-
-
-            testOverlappedJob1.OnTick += TestOverlappedJob1_OnTick;
-            testOverlappedJob1.OnTerminated += TestOverlappedJob1_OnTerminated;
-
-
-            testOverlappedJob1.Run(true);
-
-            //testOverlappedJob1.Run(true);
-
-
-            */
-
-
             OverlappedJobManager overlappedJobMgr = new OverlappedJobManager();
             
-            ScheduledJobManager scheduledJobMgr = new ScheduledJobManager(
-                overlappedJobMgr, new TimeSpan(0, 0, 5));
-            scheduledJobMgr.Configure();
+            ScheduledJobManager scheduledJobMgr = new ScheduledJobManager();
+            scheduledJobMgr.Configure(overlappedJobMgr, new TimeSpan(0, 0, 5));
 
-            var scheduledJob = scheduledJobMgr.CreateJob(DateTime.Now.AddSeconds(15), new TimeSpan(0, 0, 15));
+            var scheduledJob = scheduledJobMgr.CreateJob(DateTime.Now.AddSeconds(15), new TimeSpan(0, 0, 15), true);
             scheduledJob.OnStateChanged += ScheduledJob_OnStateChanged;
+            scheduledJob.OnTerminated += ScheduledJob_OnTerminated;
            // scheduledJobMgr.Run(scheduledJob, false);
             Console.ReadLine();
+        }
+
+        private static void ScheduledJob_OnTerminated(IManageableTask sender, TaskTerminatedEventArgs e)
+        {
+            Console.WriteLine($"The scheduled job is terminated. Reason: {e.Reason}");
+            if (e.Reason == TaskTerminationReason.HandlerThrewException)
+                Console.WriteLine($"Exception: {e.Exception.ToString()}");
         }
 
         private static void ScheduledJob_OnStateChanged(ScheduledJob sender, ScheduledJobEventArgs e)
         {
             Console.WriteLine($"Scheduled job state changed -> {e.Kind}");
+            throw new Exception();
         }
 
-        private static void TestOverlappedJob1_OnTerminated(IManageableTask sender, ManageableTaskTerminationEventArgs e)
+        private static void TestOverlappedJob1_OnTerminated(IManageableTask sender, TaskTerminatedEventArgs e)
         {
             Console.WriteLine($"The job is terminated. Reason: {e.Reason}");
-            if (e.Reason == ManageableTaskTerminationReason.HandlerThrewException)
+            if (e.Reason == TaskTerminationReason.HandlerThrewException)
                 Console.WriteLine($"Exception: {e.Exception.ToString()}");
         }
 

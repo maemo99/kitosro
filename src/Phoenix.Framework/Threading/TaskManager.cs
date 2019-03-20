@@ -40,13 +40,13 @@ namespace Phoenix.Framework.Threading
         /// Registers a task.
         /// </summary>
         /// <param name="task">The task.</param>
-        public void Register(TManageableTask task) => _tasks.Add(task);
+        protected void Register(TManageableTask task) => _tasks.Add(task);
 
         /// <summary>
         /// Unregisters a task.
         /// </summary>
         /// <param name="task">The task.</param>
-        public void Unregister(TManageableTask task) => _tasks.Remove(task);
+        protected void Unregister(TManageableTask task) => _tasks.Remove(task);
 
         /// <summary>
         /// Starts execution of given task.
@@ -66,13 +66,14 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         /// <param name="task">The task.</param>
         /// <param name="reason">The task termination reason.</param>
-        /// <param name="ex">The exception if any.</param>
-        public void Terminate(TManageableTask task, ManageableTaskTerminationReason reason, Exception ex = null)
+        /// <param name="ex">The exception (if any).</param>
+        public void Terminate(TManageableTask task, TaskTerminationReason reason, Exception ex = null)
         {
             if (!_tasks.Contains(task))
                 throw new ArgumentException("Trying to terminate unregistered task.");
 
             task.Terminate(reason, ex);
+            this.Unregister(task);
         }
 
         /// <summary>
@@ -81,7 +82,7 @@ namespace Phoenix.Framework.Threading
         public void TerminateAll()
         {
             foreach (var task in _tasks)
-                task.Terminate(ManageableTaskTerminationReason.ByUser);
+                task.Terminate(TaskTerminationReason.ByUser);
         }
 
         #endregion

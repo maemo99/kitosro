@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections.Concurrent;
+
 
 namespace Phoenix.Framework.Threading
 {
@@ -19,21 +21,21 @@ namespace Phoenix.Framework.Threading
         /// <summary>
         /// Initializes a new instance of <see cref="ScheduledJobManager"/>.
         /// </summary>
-        /// <param name="overlappedJobMgr">The overlapped job manager.</param>
-        /// <param name="startupPollInterval">The scheduled startup (first run enforcement) interval.</param>
-        public ScheduledJobManager(OverlappedJobManager overlappedJobMgr, TimeSpan startupPollInterval)
+        public ScheduledJobManager()
         {
-            _overlappedJobMgr = overlappedJobMgr;
-
-            //Create & register the startup enforcer job, but dont start it yet.
-            _firstStartEnforcer = _overlappedJobMgr.CreateJob(false, startupPollInterval);
         }
 
         /// <summary>
         /// Configures the schedule manager & starts the schedule first startup enforcer.
+       ///  <param name="overlappedJobMgr">The overlapped job manager.</param>
+        /// <param name="startupPollInterval">The scheduled startup (first run enforcement) interval.</param>
         /// </summary>
-        public void Configure()
+        public void Configure(OverlappedJobManager overlappedJobMgr, TimeSpan startupPollInterval)
         {
+            _overlappedJobMgr = overlappedJobMgr;
+            //Create & register the startup enforcer job, but dont start it yet.
+            _firstStartEnforcer = _overlappedJobMgr.CreateJob(false, startupPollInterval);
+
             _firstStartEnforcer.OnTick += this.OnScheduledJobFirstStartEnforceTick;
             _overlappedJobMgr.Run(_firstStartEnforcer, false);
         }
@@ -43,17 +45,14 @@ namespace Phoenix.Framework.Threading
             foreach(var scheduledJob in this.GetTasks())
             {
                 if (!scheduledJob.IsRunning && DateTime.Now > scheduledJob.FirstStartTime)
-                {
                     this.Run(scheduledJob, false);
-                    Console.WriteLine("Scheduled job started...");
-                }
             }
         }
 
-        public ScheduledJob CreateJob(DateTime firstStartTime, TimeSpan duration)
+        public ScheduledJob CreateJob(DateTime firstStartTime, TimeSpan duration, bool isSingleRun)
         {
             var job = new ScheduledJob();
-            job.Configure(_overlappedJobMgr, firstStartTime, duration);
+            job.Configure(_overlappedJobMgr, firstStartTime, duration, isSingleRun);
             base.Register(job);
             return job;
         }

@@ -38,6 +38,7 @@ namespace Phoenix.Framework.Threading
 
         #region OverlappedJob
 
+      
         /// <summary>
         /// The delegate for the worker tick event.
         /// </summary>
@@ -49,6 +50,11 @@ namespace Phoenix.Framework.Threading
         /// Fired once the worker task context interval elapses.
         /// </summary>
         public event OverlappedJobTickEventHandler OnTick = (s, e) => { };
+
+        /// <summary>
+        /// The event that gets fired when the task is terminated.
+        /// </summary>
+        public event TaskTerminatedEventHandler OnTerminated = (s, e) => { };
 
         /// <summary>
         /// Configures the overlapped job instance.
@@ -116,7 +122,7 @@ namespace Phoenix.Framework.Threading
                     {
                         if (_terminateOnTickEventException)
                         {
-                            this.Terminate(ManageableTaskTerminationReason.HandlerThrewException, ex);
+                            this.Terminate(TaskTerminationReason.HandlerThrewException, ex);
                             break;
                         }
                     }
@@ -133,11 +139,6 @@ namespace Phoenix.Framework.Threading
         #endregion
 
         #region IManageableTask
-
-        /// <summary>
-        /// The event that gets fired when the task is terminated.
-        /// </summary>
-        public event ManageableTaskTerminationEventHandler OnTerminated = (s, e) => { };
 
         /// <summary>
         /// Gets the flag indicating whether the task is currently running.
@@ -172,7 +173,7 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         /// <param name="reason">The termination reason.</param>
         /// <param name="ex">Exception (if any).</param>
-        public void Terminate(ManageableTaskTerminationReason reason, Exception ex = null)
+        public void Terminate(TaskTerminationReason reason, Exception ex = null)
         {
             _workerCancellationTokenSource.Cancel();
             _workerTaskStartedMRE.Reset();
@@ -181,10 +182,10 @@ namespace Phoenix.Framework.Threading
 
             switch(reason)
             {
-                case ManageableTaskTerminationReason.ByUser:
-                    this.OnTerminated?.Invoke(this, new ManageableTaskTerminationEventArgs(reason));
+                case TaskTerminationReason.ByUser:
+                    this.OnTerminated?.Invoke(this, new TaskTerminatedEventArgs(reason));
                     break;
-                case ManageableTaskTerminationReason.HandlerThrewException:
+                case TaskTerminationReason.HandlerThrewException:
                     {
                         if (ex == default(Exception))
                         {
@@ -194,7 +195,7 @@ namespace Phoenix.Framework.Threading
                         }
 
                         this.OnTerminated?.Invoke(
-                            this, new ManageableTaskTerminationEventArgs(ex)
+                            this, new TaskTerminatedEventArgs(ex)
                             );
                     }
                     break;

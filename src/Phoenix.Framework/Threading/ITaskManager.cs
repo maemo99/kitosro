@@ -9,18 +9,6 @@ namespace Phoenix.Framework.Threading
         TManageableTask: IManageableTask
     {
         /// <summary>
-        /// Registers a task.
-        /// </summary>
-        /// <param name="task">The task.</param>
-        void Register(TManageableTask task);
-
-        /// <summary>
-        /// Unregisters a task.
-        /// </summary>
-        /// <param name="task">The task.</param>
-        void Unregister(TManageableTask task);
-
-        /// <summary>
         /// Starts execution of given task.
         /// </summary>
         /// <param name="task">The task.</param>
@@ -33,7 +21,7 @@ namespace Phoenix.Framework.Threading
         /// <param name="task">The task.</param>
         /// <param name="reason">The task termination reason.</param>
         /// <param name="ex">The exception if any.</param>
-        void Terminate(TManageableTask task, ManageableTaskTerminationReason reason, Exception ex = null);
+        void Terminate(TManageableTask task, TaskTerminationReason reason, Exception ex = null);
 
         /// <summary>
         /// Terminates all tasks.

@@ -3,38 +3,10 @@
 namespace Phoenix.Framework.Threading
 {
     /// <summary>
-    /// The reason for task termination.
-    /// </summary>
-    public enum ManageableTaskTerminationReason
-    {
-        /// <summary>
-        /// The task was terminated by the user.
-        /// </summary>
-        ByUser,
-
-        /// <summary>
-        /// Tick event handler threw an exception.
-        /// </summary>
-        HandlerThrewException,
-    }
-
-    /// <summary>
-    /// The handler delegate for task termination events.
-    /// </summary>
-    /// <param name="sender">The sender task instance.</param>
-    /// <param name="e">The event args <see cref="ManageableTaskTerminationEventArgs"/>.</param>
-    public delegate void ManageableTaskTerminationEventHandler(IManageableTask sender, ManageableTaskTerminationEventArgs e);
-
-    /// <summary>
     /// The interface for manageable task.
     /// </summary>
     public interface IManageableTask : IDisposable
     {
-        /// <summary>
-        /// The event that gets fired when the task is terminated.
-        /// </summary>
-        event ManageableTaskTerminationEventHandler OnTerminated;
-
         /// <summary>
         /// Gets the flag indicating whether the task is currently running.
         /// </summary>
@@ -51,6 +23,6 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         /// <param name="reason">The termination reason.</param>
         /// <param name="ex">Exception (if any).</param>
-        void Terminate(ManageableTaskTerminationReason reason, Exception ex = null);
+        void Terminate(TaskTerminationReason reason, Exception ex = null);
     }
 }
