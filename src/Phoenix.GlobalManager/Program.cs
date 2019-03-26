@@ -34,15 +34,36 @@ namespace Phoenix.GlobalManager
 
             var tcpClient = new TcpClient();
             tcpClient.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));
-            tcpClient.GetStream().Write(new byte[] { 0x02, 0x00, 5, 6 });
+
+            /*
+            tcpClient.GetStream().Write(new byte[] 
+            {
+                0x02, 0x00, 5, 6 }
+            );
+            */
+            tcpClient.GetStream().Write(new byte[] { 0x02 });
+            tcpClient.GetStream().Flush();
+            tcpClient.GetStream().Write(new byte[] { 0x00, 5, 6 });
             tcpClient.GetStream().Flush();
 
-            
+            tcpClient.GetStream().Write(
+                new byte[] {
+            0x02, 0x00, 10, 11,
+            0x03, 0x00, 12, 13, 14,
+            0x04, 0x00, 15, 16, 17, 18 });
+
+            tcpClient.GetStream().Flush();
             Thread.Sleep(5000);
 
-            tcpClient.GetStream().Write(new byte[] { 0x03, 0x00, 7, 8, 9 });
+            
+            tcpClient.GetStream().Write(new byte[] { 0x03, 0x00 });
+            tcpClient.GetStream().Flush();
+            Thread.Sleep(500);
+            tcpClient.GetStream().Write(new byte[] { 7, 8, 9 });
+
             tcpClient.GetStream().Flush();
             /*
+            
             OverlappedJobManager overlappedJobMgr = new OverlappedJobManager();
             
             ScheduledJobManager scheduledJobMgr = new ScheduledJobManager();

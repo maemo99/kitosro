@@ -628,6 +628,16 @@
             </summary>
             <param name="disposing">The disposal flag.</param>
         </member>
+        <member name="T:Phoenix.Framework.Network.PacketPipeReader">
+            <summary>
+            The packet pipe reader.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketPipeReader.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketPipeReader"/>.
+            </summary>
+        </member>
         <member name="T:Phoenix.Framework.Network.PacketStream">
             <summary>
             The packet stream.

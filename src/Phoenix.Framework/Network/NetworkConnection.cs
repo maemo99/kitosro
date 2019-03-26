@@ -14,12 +14,12 @@ namespace Phoenix.Framework.Network
         private CancellationTokenSource _pipeReaderTaskCancellationTokenSource;
         private Task _pipeReaderTask;
         private Socket _socket;
+        private Pipe _recvPipe;
         private PacketPipeReader _pipeReader;
         private bool _isDisposed;
-
+    
 
         #endregion
-        private Pipe _recvPipe;
 
         #region Constructors
 

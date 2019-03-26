@@ -1,81 +1,127 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using System.IO.Pipelines;
+﻿using Phoenix.Framework.Collections;
+using System;
 using System.Buffers;
-using Phoenix.Framework.Threading;
-using System.Threading.Tasks;
-using System.Net.Sockets;
 using System.Collections.Concurrent;
-using Phoenix.Framework.Collections;
+using System.IO.Pipelines;
+using System.Threading.Tasks;
+using System.Threading;
 
 
 namespace Phoenix.Framework.Network
 {
+    /// <summary>
+    /// The packet pipe reader.
+    /// </summary>
     public class PacketPipeReader
     {
+        #region Private & static
+
         private ConcurrentQueue<BinaryStream> _dataStreams;
-        private byte[] _sizeBuffer;
+        private CancellationTokenSource _cancellationTokenSource;
         private UInt16 _packetDataSize;
-        private bool _packetDataSizeReceived;
+        private bool _isPacketDataSizeReceived;
+
+        //Temporal data stream (also contains the data size prefix).
         private BinaryStream _tmpDataStream;
-        
 
-        
+        #endregion
 
+        #region Constructors
+
+        /// <summary>
+        /// Initializes a new instance of <see cref="PacketPipeReader"/>.
+        /// </summary>
         public PacketPipeReader()
         {
             _dataStreams = new ConcurrentQueue<BinaryStream>();
-            _sizeBuffer = new byte[2];
             _packetDataSize = 0;
-            _packetDataSizeReceived = false;
+            _isPacketDataSizeReceived = false;
             _tmpDataStream = new BinaryStream();
+            _cancellationTokenSource = new CancellationTokenSource();
         }
 
-        private async Task DecodePackets(ReadOnlySequence<byte> buffer)
+        #endregion
+
+        #region PacketPipeReader
+
+        //Black magic involved.
+        private async Task DecodePackets(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
         {
-            if(!_packetDataSizeReceived)
-            {
-                buffer.Slice(buffer.Start, 2).CopyTo(_sizeBuffer);
-                _packetDataSize = BitConverter.ToUInt16(_sizeBuffer, 0);
-                _packetDataSizeReceived = true;
-            }
+            long remainRead = buffer.Length;
+            SequencePosition bufferEnd = buffer.End;
 
-            if(_tmpDataStream.Length != _packetDataSize)
+            do
             {
-                byte[] tmp = new byte[buffer.Length - 2];
-                buffer.Slice(2, buffer.Length - 2).CopyTo(tmp);
-                _tmpDataStream.Write<byte>(tmp);
-            }
+                if (!_isPacketDataSizeReceived)
+                {
+                    ReadOnlySequence<byte> sizeBuffer = buffer.Slice(buffer.Start, sizeof(UInt16));
+                    _packetDataSize = BitConverter.ToUInt16(sizeBuffer.ToArray(), 0);
+                    _isPacketDataSizeReceived = true;
+                }
 
-            //Packet is completely received...
-            if(_tmpDataStream.Length == _packetDataSize)
-            {
-                _dataStreams.Enqueue(_tmpDataStream);
+                //2 bytes data length prefix
+                //count of bytes that need to be still received from the pipe... 
+                //may be done in multiple IO ops.
+                long expectedRemainStreamBytes = (_packetDataSize + sizeof(UInt16)) - _tmpDataStream.Length;
 
-                //Prepare to decode next packet
-                _tmpDataStream = new BinaryStream();
-                _packetDataSizeReceived = false;
-            }
+                //Write the buffer content to our temporal stream if packet is not fully received yet.
+                if (_tmpDataStream.Length != (_packetDataSize + sizeof(UInt16)))
+                {
+                    if (buffer.Length >= expectedRemainStreamBytes)
+                    {
+                        ReadOnlySequence<byte> chunk = 
+                            buffer.Slice(buffer.Start, expectedRemainStreamBytes);
+
+                        _tmpDataStream.Write<byte>(chunk.ToArray());
+                        remainRead -= expectedRemainStreamBytes;
+                    }
+                    else
+                    {
+                        _tmpDataStream.Write<byte>(buffer.ToArray());
+                        remainRead -= buffer.Length;
+                    }
+                }
+
+                //The temporal stream was completely received.
+                //We need to check the full stream size, including the data prefix (2 bytes).
+                if (_tmpDataStream.Length == (_packetDataSize + sizeof(UInt16)))
+                {
+                    _dataStreams.Enqueue(_tmpDataStream);
+
+                    if(remainRead != 0)
+                        buffer = buffer.Slice(expectedRemainStreamBytes, remainRead);
+
+                    //Prepare to decode next packet
+                    _tmpDataStream = new BinaryStream();
+                    _isPacketDataSizeReceived = false;
+                    
+                }
+
+            } while (remainRead > 0 && !_cancellationTokenSource.IsCancellationRequested);
+
+            pipeReader.AdvanceTo(bufferEnd);
         }
 
         public async Task ReadPacketPipeAsync(Pipe recvPipe)
         {
-            while(true)
+            while(!_cancellationTokenSource.IsCancellationRequested)
             {
                 ReadResult result = await recvPipe.Reader.ReadAsync();
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
-                await DecodePackets(buffer);
-                Console.WriteLine("Pending: {0}", _dataStreams.Count);
+                await DecodePackets(buffer, recvPipe.Reader);
 
-                recvPipe.Reader.AdvanceTo(buffer.End);
+                Console.WriteLine("Pending: {0}", _dataStreams.Count);
 
                 if (result.IsCompleted)
                     break;
             }
             recvPipe.Reader.Complete();
         }
+
+        public void Terminate() => _cancellationTokenSource.Cancel();
+
+        #endregion
     }
 }
