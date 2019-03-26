@@ -23,7 +23,6 @@ namespace Phoenix.Framework.Threading
 
         #endregion
 
-
         #region Constructors
 
         /// <summary>

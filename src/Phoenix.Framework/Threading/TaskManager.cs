@@ -32,10 +32,6 @@ namespace Phoenix.Framework.Threading
 
         protected ICollection<TManageableTask> GetTasks() => _tasks;
 
-        #endregion
-
-        #region ITaskManager
-
         /// <summary>
         /// Registers a task.
         /// </summary>
@@ -47,6 +43,10 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         /// <param name="task">The task.</param>
         protected void Unregister(TManageableTask task) => _tasks.Remove(task);
+
+        #endregion
+
+        #region ITaskManager
 
         /// <summary>
         /// Starts execution of given task.
@@ -83,6 +83,9 @@ namespace Phoenix.Framework.Threading
         {
             foreach (var task in _tasks)
                 task.Terminate(TaskTerminationReason.ByUser);
+
+            for(int i = 0; i < _tasks.Count; i++)
+                this.Unregister(_tasks[i]); 
         }
 
         #endregion
