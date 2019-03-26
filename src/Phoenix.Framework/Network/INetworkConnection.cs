@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Buffers;
+using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
@@ -45,7 +46,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Starts receiving data from the client.
         /// </summary>
-        void StartReceivingData();
+        Task StartReceivingData();
 
         /// <summary>
         /// Disconnects the network connection socket.

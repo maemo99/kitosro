@@ -409,6 +409,37 @@
             Drops the database server connection.
             </summary>
         </member>
+        <member name="T:Phoenix.Framework.Network.DuplexPipe">
+            <summary>
+            Simple duplex pipe for network connection etc.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.DuplexPipe.ReceivePipe">
+            <summary>
+            Gets the receive pipe.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.DuplexPipe.SendPipe">
+            <summary>
+            Gets the send pipe.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.DuplexPipe.Input">
+            <summary>
+            Gets the input pipe reader.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.DuplexPipe.Output">
+            <summary>
+            Gets the output pipe reader.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.DuplexPipe.#ctor(System.Buffers.MemoryPool{System.Byte})">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.DuplexPipe"/>.
+            </summary>
+            <param name="pool"></param>
+        </member>
         <member name="T:Phoenix.Framework.Network.DataReceivedEventHandler">
             <summary>
             The data received event handler delegate.
@@ -554,6 +585,48 @@
             <summary>
             Shuts down the server listener socket and stops accepting any incoming connections.
             </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkConnection.IsConnected">
+            <summary>
+            Gets the flag indicating if the connection is established.
+            </summary>
+        </member>
+        <member name="E:Phoenix.Framework.Network.NetworkConnection.Connected">
+            <summary>
+            Fired once the connection is created.
+            </summary>
+        </member>
+        <member name="E:Phoenix.Framework.Network.NetworkConnection.Disconnected">
+            <summary>
+            Fired once the connection is dropped.
+            </summary>
+        </member>
+        <member name="E:Phoenix.Framework.Network.NetworkConnection.DataReceived">
+            <summary>
+            Fired once data chunk is received from the connection.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.StartReceivingData">
+            <summary>
+            Starts receiving data from the client.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.Disconnect">
+            <summary>
+            Disconnects the network connection socket.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.Dispose">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.Dispose(System.Boolean)">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+            <param name="disposing">The disposal flag.</param>
         </member>
         <member name="T:Phoenix.Framework.Network.PacketStream">
             <summary>

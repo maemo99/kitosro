@@ -1,13 +1,48 @@
 ﻿using System;
 using Phoenix.Framework.Threading;
 using System.Threading;
+using Phoenix.Framework.Network;
+using System.Net;
+using System.Net.Sockets;
+using System.Threading.Tasks;
 
 namespace Phoenix.GlobalManager
 {
     class Program
     {
+        static TcpListener listener;
+
+        static void worker()
+        {
+            while(true)
+            {
+                var client = listener.AcceptSocket();
+                Console.WriteLine("accepted");
+                PacketPipeReader pipeReader = new PacketPipeReader();
+                var conn = new NetworkConnection(client, pipeReader);
+                conn.StartReceivingData().ConfigureAwait(false);
+                conn.ConsumeData().ConfigureAwait(false);
+            }
+        }
         static void Main(string[] args)
         {
+            listener = new TcpListener(5000);
+            listener.Start();
+            Task.Factory.StartNew(worker);
+
+
+
+            var tcpClient = new TcpClient();
+            tcpClient.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));
+            tcpClient.GetStream().Write(new byte[] { 0x02, 0x00, 5, 6 });
+            tcpClient.GetStream().Flush();
+
+            
+            Thread.Sleep(5000);
+
+            tcpClient.GetStream().Write(new byte[] { 0x03, 0x00, 7, 8, 9 });
+            tcpClient.GetStream().Flush();
+            /*
             OverlappedJobManager overlappedJobMgr = new OverlappedJobManager();
             
             ScheduledJobManager scheduledJobMgr = new ScheduledJobManager();
@@ -17,6 +52,7 @@ namespace Phoenix.GlobalManager
             scheduledJob.OnStateChanged += ScheduledJob_OnStateChanged;
             scheduledJob.OnTerminated += ScheduledJob_OnTerminated;
            // scheduledJobMgr.Run(scheduledJob, false);
+           */
             Console.ReadLine();
         }
 
