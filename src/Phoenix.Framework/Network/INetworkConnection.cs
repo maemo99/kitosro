@@ -46,7 +46,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Starts receiving data from the client.
         /// </summary>
-        Task StartReceivingData();
+        Task ReceiveDataAsync();
 
         /// <summary>
         /// Disconnects the network connection socket.

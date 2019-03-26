@@ -6,7 +6,6 @@ using System.IO.Pipelines;
 using System.Threading.Tasks;
 using System.Threading;
 
-
 namespace Phoenix.Framework.Network
 {
     /// <summary>
@@ -45,7 +44,7 @@ namespace Phoenix.Framework.Network
         #region PacketPipeReader
 
         //Black magic involved.
-        private async Task DecodePackets(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
+        private async Task DecodePacketsAsync(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
         {
             long remainRead = buffer.Length;
             SequencePosition bufferEnd = buffer.End;
@@ -94,7 +93,6 @@ namespace Phoenix.Framework.Network
                     //Prepare to decode next packet
                     _tmpDataStream = new BinaryStream();
                     _isPacketDataSizeReceived = false;
-                    
                 }
 
             } while (remainRead > 0 && !_cancellationTokenSource.IsCancellationRequested);
@@ -102,15 +100,18 @@ namespace Phoenix.Framework.Network
             pipeReader.AdvanceTo(bufferEnd);
         }
 
-        public async Task ReadPacketPipeAsync(Pipe recvPipe)
+        public async Task ReadPipeAsync(Pipe recvPipe)
         {
             while(!_cancellationTokenSource.IsCancellationRequested)
             {
-                ReadResult result = await recvPipe.Reader.ReadAsync();
+                ReadResult result = await recvPipe.Reader.ReadAsync().
+                    ConfigureAwait(continueOnCapturedContext: false);
+
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
-                await DecodePackets(buffer, recvPipe.Reader);
+                await DecodePacketsAsync(buffer, recvPipe.Reader).
+                    ConfigureAwait(continueOnCapturedContext: false);
 
                 Console.WriteLine("Pending: {0}", _dataStreams.Count);
 

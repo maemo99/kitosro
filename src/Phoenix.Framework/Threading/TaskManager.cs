@@ -12,7 +12,7 @@ namespace Phoenix.Framework.Threading
     {
         #region Private & static
 
-        private ICollection<TManageableTask> _tasks;
+        private List<TManageableTask> _tasks;
 
         #endregion
 

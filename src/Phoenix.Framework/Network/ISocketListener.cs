@@ -1,4 +1,5 @@
-﻿using System.Net.Sockets;
+﻿using System;
+using System.Net.Sockets;
 
 namespace Phoenix.Framework.Network
 {
@@ -10,12 +11,18 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Failed to bind the server socket.
         /// </summary>
-        BindFailure,
+        BindGeneralFailure,
+
+
+        /// <summary>
+        /// Failed to start because access denied (not running as admin?).
+        /// </summary>
+        InsufficentPrivileges,
 
         /// <summary>
         /// Failed to start listening the client socket.
         /// </summary>
-        ListenFailure,
+        ListenGeneralFailure,
 
         /// <summary>
         /// Listener socket started successfully.
@@ -33,7 +40,7 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// The socket listener interface.
     /// </summary>
-    public interface ISocketListener
+    public interface ISocketListener : IDisposable
     {
         /// <summary>
         /// Gets the flag indicating if the socket listener is running.
@@ -60,6 +67,6 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Shuts down the server listener socket and stops accepting any incoming connections.
         /// </summary>
-        void Stop();
+        void Terminate();
     }
 }

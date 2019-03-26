@@ -59,7 +59,7 @@ namespace Phoenix.Framework.Network
            /// Starts receiving data from the client.
            /// </summary>
            /// <returns></returns>
-        public async Task StartReceivingData()
+        public async Task ReceiveDataAsync()
         {
             //Start filling the recv pipe.
             while(true)
@@ -90,9 +90,9 @@ namespace Phoenix.Framework.Network
             _recvPipe.Writer.Complete();
         }
 
-        public async Task ConsumeData()
+        public async Task ConsumeDataAsync()
         {
-            _pipeReader.ReadPacketPipeAsync(_recvPipe);
+            _pipeReader.ReadPipeAsync(_recvPipe);
         }
 
         /// <summary>
