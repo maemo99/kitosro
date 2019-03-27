@@ -15,7 +15,7 @@ namespace Phoenix.Framework.Network
         private Task _pipeReaderTask;
         private Socket _socket;
         private Pipe _recvPipe;
-        private PacketPipeReader _pipeReader;
+        private PipelinedPacketReader _pipeReader;
         private bool _isDisposed;
     
 
@@ -23,7 +23,7 @@ namespace Phoenix.Framework.Network
 
         #region Constructors
 
-        public NetworkConnection(Socket socket, PacketPipeReader pipeReader)
+        public NetworkConnection(Socket socket, PipelinedPacketReader pipeReader)
         {
             _socket = socket;
             _pipeReader = pipeReader;
@@ -80,7 +80,8 @@ namespace Phoenix.Framework.Network
                     break;
                 }
 
-                FlushResult result = await _recvPipe.Writer.FlushAsync();
+                FlushResult result = 
+                    await _recvPipe.Writer.FlushAsync().ConfigureAwait(false);
 
                 if (result.IsCompleted)
                     break;

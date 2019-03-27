@@ -63,7 +63,6 @@ namespace Phoenix.Framework.Network
 
                 try
                 {
-                    Console.WriteLine("Client accepted");
                     if (this.DispatchAcceptedSockets)
                         this.SocketAccepted?.Invoke(this, client);
                 }
@@ -100,7 +99,6 @@ namespace Phoenix.Framework.Network
         /// <returns>The startup result.</returns>
         public SocketListenerStartupResult Start()
         {
-            SocketListenerStartupResult? startupResult = null;
             _listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
             try { _listener.Bind(_endPoint); }
@@ -114,6 +112,8 @@ namespace Phoenix.Framework.Network
             { return SocketListenerStartupResult.ListenGeneralFailure; }
 
             _ = AcceptClientConnectionsAsync();
+
+            this.IsRunning = true;
             return SocketListenerStartupResult.Success;
         }
 
@@ -123,6 +123,7 @@ namespace Phoenix.Framework.Network
         public void Terminate()
         {
             _cancellationToken.Cancel();
+            this.IsRunning = false;
         }
 
         #endregion

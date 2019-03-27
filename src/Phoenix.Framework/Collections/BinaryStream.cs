@@ -90,6 +90,22 @@ namespace Phoenix.Framework.Collections
 
         #endregion
 
+        public void Seek(long offset, SeekOrigin seekOrigin = SeekOrigin.Begin)
+        {
+            if (this.Mode == BinaryStreamMode.Write)
+                throw new InvalidOperationException("Cannot seek stream while in read mode.");
+            _memoryStream.Seek(offset, seekOrigin);
+        }
+
+
+        public void PrepareForReading()
+        {
+            this.Mode = BinaryStreamMode.Read;
+            this.Seek(0, SeekOrigin.Begin);
+
+            _reader = new BinaryReader(_memoryStream);
+        }
+
         #region IBinaryStream
 
         /// <summary>

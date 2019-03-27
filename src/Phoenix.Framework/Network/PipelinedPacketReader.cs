@@ -5,13 +5,14 @@ using System.Collections.Concurrent;
 using System.IO.Pipelines;
 using System.Threading.Tasks;
 using System.Threading;
+using System.Collections.Generic;
 
 namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// The packet pipe reader.
     /// </summary>
-    public class PacketPipeReader
+    public class PipelinedPacketReader
     {
         #region Private & static
 
@@ -25,12 +26,44 @@ namespace Phoenix.Framework.Network
 
         #endregion
 
+        public ICollection<PacketStream> GetPackets()
+        {
+            ICollection<PacketStream> packets = new List<PacketStream>();
+
+            while(_dataStreams.TryDequeue(out BinaryStream rawStream))
+            {
+                UInt16 dataLength = rawStream.Read<UInt16>();
+                if(dataLength != (rawStream.Length - sizeof(UInt16)))
+                {
+                    //WTF? Size mismatch.
+                    break;
+                }
+
+                UInt16 opcode = rawStream.Read<UInt16>();
+                //Skip for now
+                UInt16 securityBytes = rawStream.Read<UInt16>();
+
+                var packetStream = new PacketStream(opcode);
+                ICollection<byte> packetBody = rawStream.Read<byte>(
+                    (int)(rawStream.Length - rawStream.Offset)
+                    );
+
+                packetStream.Write<byte>(packetBody as List<byte>, 0, packetBody.Count);
+
+                packetStream.PrepareForReading();
+
+                packets.Add(packetStream);
+            }
+
+            return packets;
+        }
+
         #region Constructors
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketPipeReader"/>.
+        /// Initializes a new instance of <see cref="PipelinedPacketReader"/>.
         /// </summary>
-        public PacketPipeReader()
+        public PipelinedPacketReader()
         {
             _dataStreams = new ConcurrentQueue<BinaryStream>();
             _packetDataSize = 0;
@@ -44,7 +77,7 @@ namespace Phoenix.Framework.Network
         #region PacketPipeReader
 
         //Black magic involved.
-        private async Task DecodePacketsAsync(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
+        private async Task DecodeRawStreams(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
         {
             long remainRead = buffer.Length;
             SequencePosition bufferEnd = buffer.End;
@@ -85,6 +118,7 @@ namespace Phoenix.Framework.Network
                 //We need to check the full stream size, including the data prefix (2 bytes).
                 if (_tmpDataStream.Length == (_packetDataSize + sizeof(UInt16)))
                 {
+                    _tmpDataStream.PrepareForReading();
                     _dataStreams.Enqueue(_tmpDataStream);
 
                     if(remainRead != 0)
@@ -110,9 +144,18 @@ namespace Phoenix.Framework.Network
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
-                await DecodePacketsAsync(buffer, recvPipe.Reader).
-                    ConfigureAwait(continueOnCapturedContext: false);
 
+                
+                await DecodeRawStreams(buffer, recvPipe.Reader).
+                    ConfigureAwait(false);
+
+                var packets = this.GetPackets();
+
+                foreach(var packet in packets)
+                {
+                    Console.WriteLine("Opcode: {0:X}", packet.Opcode);
+
+                }
                 Console.WriteLine("Pending: {0}", _dataStreams.Count);
 
                 if (result.IsCompleted)

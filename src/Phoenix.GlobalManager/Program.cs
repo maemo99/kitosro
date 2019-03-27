@@ -18,10 +18,10 @@ namespace Phoenix.GlobalManager
             {
                 var client = listener.AcceptSocket();
                 Console.WriteLine("accepted");
-                PacketPipeReader pipeReader = new PacketPipeReader();
+                PipelinedPacketReader pipeReader = new PipelinedPacketReader();
                 var conn = new NetworkConnection(client, pipeReader);
-                conn.StartReceivingData().ConfigureAwait(false);
-                conn.ConsumeData().ConfigureAwait(false);
+                conn.ReceiveDataAsync().ConfigureAwait(false);
+                conn.ConsumeDataAsync().ConfigureAwait(false);
             }
         }
         static void Main(string[] args)
@@ -41,27 +41,20 @@ namespace Phoenix.GlobalManager
                 0x02, 0x00, 5, 6 }
             );
             */
-            tcpClient.GetStream().Write(new byte[] { 0x02 });
-            tcpClient.GetStream().Flush();
-            tcpClient.GetStream().Write(new byte[] { 0x00, 5, 6 });
-            tcpClient.GetStream().Flush();
 
-            tcpClient.GetStream().Write(
-                new byte[] {
-            0x02, 0x00, 10, 11,
-            0x03, 0x00, 12, 13, 14,
-            0x04, 0x00, 15, 16, 17, 18 });
+            tcpClient.GetStream().Write(new byte[]
+            {
+                0x07, 0x00, //size 
+                0x02, 0xA1, //opcode
+                0x00, 0x00,
+                0xEE, 0xFF,
+            });
 
             tcpClient.GetStream().Flush();
-            Thread.Sleep(5000);
 
-            
-            tcpClient.GetStream().Write(new byte[] { 0x03, 0x00 });
+            tcpClient.GetStream().WriteByte(0x33);
             tcpClient.GetStream().Flush();
-            Thread.Sleep(500);
-            tcpClient.GetStream().Write(new byte[] { 7, 8, 9 });
 
-            tcpClient.GetStream().Flush();
             /*
             
             OverlappedJobManager overlappedJobMgr = new OverlappedJobManager();

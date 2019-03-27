@@ -1,5 +1,6 @@
 ﻿using Phoenix.Framework.Collections;
 using System;
+using System.Buffers;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -19,18 +20,6 @@ namespace Phoenix.Framework.Network
         /// <param name="opcode">The opcode.</param>
         public PacketStream(ushort opcode) :
             base()
-        {
-            this.Opcode = opcode;
-        }
-
-        /// <summary>
-        /// Initializes a new instance of <see cref="PacketStream"/> for reading.
-        /// </summary>
-        /// <param name="opcode">The packet opcode.</param>
-        /// <param name="data">The packet content (no header). All that stuff should be
-        /// managed by the network serialization related code.</param>
-        public PacketStream(ushort opcode, ReadOnlyMemory<Byte> data) :
-            base(data)
         {
             this.Opcode = opcode;
         }

@@ -414,6 +414,16 @@
             The socket listener.
             </summary>
         </member>
+        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/>.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Finalize">
+            <summary>
+            Destructs a <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/> instance.
+            </summary>
+        </member>
         <member name="P:Phoenix.Framework.Network.AsyncSocketListener.IsRunning">
             <summary>
             Gets the flag indicating if the socket listener is running.
@@ -440,6 +450,17 @@
             <summary>
             Shuts down the server listener socket and stops accepting any incoming connections.
             </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Dispose">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Dispose(System.Boolean)">
+            <summary>
+            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            </summary>
+            <param name="disposing">The disposal flag.</param>
         </member>
         <member name="T:Phoenix.Framework.Network.DuplexPipe">
             <summary>
@@ -511,7 +532,7 @@
             Fired once data chunk is received from the connection.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.StartReceivingData">
+        <member name="M:Phoenix.Framework.Network.INetworkConnection.ReceiveDataAsync">
             <summary>
             Starts receiving data from the client.
             </summary>
@@ -564,12 +585,17 @@
             The socket listener startup result.
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.BindFailure">
+        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.BindGeneralFailure">
             <summary>
             Failed to bind the server socket.
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.ListenFailure">
+        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.InsufficentPrivileges">
+            <summary>
+            Failed to start because access denied (not running as admin?).
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.ListenGeneralFailure">
             <summary>
             Failed to start listening the client socket.
             </summary>
@@ -638,7 +664,7 @@
             Fired once data chunk is received from the connection.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.StartReceivingData">
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.ReceiveDataAsync">
             <summary>
             Starts receiving data from the client.
             </summary>
@@ -660,16 +686,6 @@
             </summary>
             <param name="disposing">The disposal flag.</param>
         </member>
-        <member name="T:Phoenix.Framework.Network.PacketPipeReader">
-            <summary>
-            The packet pipe reader.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketPipeReader.#ctor">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketPipeReader"/>.
-            </summary>
-        </member>
         <member name="T:Phoenix.Framework.Network.PacketStream">
             <summary>
             The packet stream.
@@ -680,14 +696,6 @@
             Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/> for writing.
             </summary>
             <param name="opcode">The opcode.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.ReadOnlyMemory{System.Byte})">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/> for reading.
-            </summary>
-            <param name="opcode">The packet opcode.</param>
-            <param name="data">The packet content (no header). All that stuff should be
-            managed by the network serialization related code.</param>
         </member>
         <member name="P:Phoenix.Framework.Network.PacketStream.Opcode">
             <summary>
@@ -719,6 +727,16 @@
             Writes an unicode string to the stream.
             </summary>
             <param name="str">The string.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.PipelinedPacketReader">
+            <summary>
+            The packet pipe reader.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PipelinedPacketReader"/>.
+            </summary>
         </member>
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>
