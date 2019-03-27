@@ -26,33 +26,40 @@ namespace Phoenix.Framework.Network
 
         #endregion
 
+        /// <summary>
+        /// Gets the packets from temporal streams.
+        /// </summary>
+        /// <returns></returns>
         public ICollection<PacketStream> GetPackets()
         {
             ICollection<PacketStream> packets = new List<PacketStream>();
 
             while(_dataStreams.TryDequeue(out BinaryStream rawStream))
             {
-                UInt16 dataLength = rawStream.Read<UInt16>();
-                if(dataLength != (rawStream.Length - sizeof(UInt16)))
+                //Dispose once consumed.
+                using (rawStream)
                 {
-                    //WTF? Size mismatch.
-                    break;
+                    UInt16 dataLength = rawStream.Read<UInt16>();
+                    if (dataLength != (rawStream.Length - sizeof(UInt16)))
+                    {
+                        //WTF? Size mismatch.
+                        break;
+                    }
+
+                    UInt16 opcode = rawStream.Read<UInt16>();
+                    UInt16 securityBytes = rawStream.Read<UInt16>();
+
+                    var packetStream = new PacketStream(opcode);
+                    ICollection<byte> packetBody = rawStream.Read<byte>(
+                        (int)(rawStream.Length - rawStream.Offset)
+                        );
+
+                    //The actual packet body.
+                    packetStream.Write<byte>(packetBody as List<byte>, 0, packetBody.Count);
+                    packetStream.PrepareForReading();
+
+                    packets.Add(packetStream);
                 }
-
-                UInt16 opcode = rawStream.Read<UInt16>();
-                //Skip for now
-                UInt16 securityBytes = rawStream.Read<UInt16>();
-
-                var packetStream = new PacketStream(opcode);
-                ICollection<byte> packetBody = rawStream.Read<byte>(
-                    (int)(rawStream.Length - rawStream.Offset)
-                    );
-
-                packetStream.Write<byte>(packetBody as List<byte>, 0, packetBody.Count);
-
-                packetStream.PrepareForReading();
-
-                packets.Add(packetStream);
             }
 
             return packets;
@@ -76,7 +83,6 @@ namespace Phoenix.Framework.Network
 
         #region PacketPipeReader
 
-        //Black magic involved.
         private async Task DecodeRawStreams(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
         {
             long remainRead = buffer.Length;
@@ -144,19 +150,14 @@ namespace Phoenix.Framework.Network
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
-
-                
                 await DecodeRawStreams(buffer, recvPipe.Reader).
-                    ConfigureAwait(false);
+                    ConfigureAwait(continueOnCapturedContext: false);
 
                 var packets = this.GetPackets();
-
                 foreach(var packet in packets)
                 {
                     Console.WriteLine("Opcode: {0:X}", packet.Opcode);
-
                 }
-                Console.WriteLine("Pending: {0}", _dataStreams.Count);
 
                 if (result.IsCompleted)
                     break;

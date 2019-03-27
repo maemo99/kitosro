@@ -532,7 +532,7 @@
             Fired once data chunk is received from the connection.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.ReceiveDataAsync">
+        <member name="M:Phoenix.Framework.Network.INetworkConnection.StartReceivingData">
             <summary>
             Starts receiving data from the client.
             </summary>
@@ -664,7 +664,7 @@
             Fired once data chunk is received from the connection.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.ReceiveDataAsync">
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.StartReceivingData">
             <summary>
             Starts receiving data from the client.
             </summary>
@@ -732,6 +732,12 @@
             <summary>
             The packet pipe reader.
             </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.GetPackets">
+            <summary>
+            Gets the packets from temporal streams.
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.#ctor">
             <summary>

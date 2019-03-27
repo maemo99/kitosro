@@ -20,8 +20,9 @@ namespace Phoenix.GlobalManager
                 Console.WriteLine("accepted");
                 PipelinedPacketReader pipeReader = new PipelinedPacketReader();
                 var conn = new NetworkConnection(client, pipeReader);
-                conn.ReceiveDataAsync().ConfigureAwait(false);
-                conn.ConsumeDataAsync().ConfigureAwait(false);
+                conn.StartReceivingData().ConfigureAwait(false);
+                
+               // conn.ConsumeDataAsync().ConfigureAwait(false);
             }
         }
         static void Main(string[] args)
