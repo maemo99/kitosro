@@ -29,7 +29,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Gets the packets from temporal streams.
         /// </summary>
-        /// <returns></returns>
+        /// <returns>A collection of packets.</returns>
         public ICollection<PacketStream> GetPackets()
         {
             ICollection<PacketStream> packets = new List<PacketStream>();
@@ -154,6 +154,7 @@ namespace Phoenix.Framework.Network
                     ConfigureAwait(continueOnCapturedContext: false);
 
                 var packets = this.GetPackets();
+
                 foreach(var packet in packets)
                 {
                     Console.WriteLine("Opcode: {0:X}", packet.Opcode);

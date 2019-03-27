@@ -19,7 +19,8 @@ namespace Phoenix.GlobalManager
                 var client = listener.AcceptSocket();
                 Console.WriteLine("accepted");
                 PipelinedPacketReader pipeReader = new PipelinedPacketReader();
-                var conn = new NetworkConnection(client, pipeReader);
+                PipelinedPacketWriter pipeWriter = new PipelinedPacketWriter();
+                var conn = new NetworkConnection(client, pipeReader, pipeWriter);
                 conn.StartReceivingData().ConfigureAwait(false);
                 
                // conn.ConsumeDataAsync().ConfigureAwait(false);

@@ -14,8 +14,14 @@ namespace Phoenix.Framework.Network
         private CancellationTokenSource _pipeReaderTaskCancellationTokenSource;
         private Task _pipeReaderTask;
         private Socket _socket;
+
+        //Pipe & reader for the client -> server
         private Pipe _recvPipe;
         private PipelinedPacketReader _pipeReader;
+
+        private Pipe _sendPipe;
+        private PipelinedPacketWriter _pipeWriter;
+
         private bool _isDisposed;
     
 
@@ -23,12 +29,14 @@ namespace Phoenix.Framework.Network
 
         #region Constructors
 
-        public NetworkConnection(Socket socket, PipelinedPacketReader pipeReader)
+        public NetworkConnection(Socket socket, PipelinedPacketReader pipeReader, PipelinedPacketWriter pipeWriter)
         {
             _socket = socket;
             _pipeReader = pipeReader;
+            _pipeWriter = pipeWriter;
             _pipeReaderTaskCancellationTokenSource = new CancellationTokenSource();
             _recvPipe = new Pipe(new PipeOptions(MemoryPool<byte>.Shared));
+            _sendPipe = new Pipe(new PipeOptions(MemoryPool<byte>.Shared));
         }
 
         #endregion
