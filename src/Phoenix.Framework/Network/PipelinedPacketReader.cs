@@ -16,7 +16,7 @@ namespace Phoenix.Framework.Network
     {
         #region Private & static
 
-        private ConcurrentQueue<BinaryStream> _rawStreams;
+        private ConcurrentQueue<BinaryStream> _dataStreams;
         private CancellationTokenSource _cancellationTokenSource;
         private UInt16 _packetDataSize;
         private bool _isPacketDataSizeReceived;
@@ -40,7 +40,7 @@ namespace Phoenix.Framework.Network
             _pipe = pipe;
             _cancellationTokenSource = cancellationTokenSource;
 
-            _rawStreams = new ConcurrentQueue<BinaryStream>();
+            _dataStreams = new ConcurrentQueue<BinaryStream>();
             _packetDataSize = 0;
             _isPacketDataSizeReceived = false;
             _tmpDataStream = new BinaryStream();
@@ -92,7 +92,7 @@ namespace Phoenix.Framework.Network
                 if (_tmpDataStream.Length == (_packetDataSize + sizeof(UInt16)))
                 {
                     _tmpDataStream.PrepareForReading();
-                    _rawStreams.Enqueue(_tmpDataStream);
+                    _dataStreams.Enqueue(_tmpDataStream);
 
                     if(remainRead != 0)
                         buffer = buffer.Slice(expectedRemainStreamBytes, remainRead);
@@ -116,7 +116,7 @@ namespace Phoenix.Framework.Network
             ICollection<PacketStream> packets = new List<PacketStream>();
             const int MinimumPacketDataSize = 4;
 
-            while (_rawStreams.TryDequeue(out BinaryStream rawStream))
+            while (_dataStreams.TryDequeue(out BinaryStream rawStream))
             {
                 //Dispose once consumed.
                 using (rawStream)
@@ -127,7 +127,7 @@ namespace Phoenix.Framework.Network
                         throw new InvalidOperationException("Minimum packet data size is 4 bytes (opcode/security).");
 
                     if (dataLength != (rawStream.Length - sizeof(UInt16)))
-                        throw new InvalidOperationException("Invalid data length.");
+                        throw new InvalidOperationException("Invalid packet data length");
 
                     UInt16 opcode = rawStream.Read<UInt16>();
                     UInt16 securityBytes = rawStream.Read<UInt16>();
@@ -156,7 +156,7 @@ namespace Phoenix.Framework.Network
                     ConfigureAwait(continueOnCapturedContext: false);
 
                 ReadOnlySequence<byte> buffer = result.Buffer;
-                Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
+                //Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
                 //Task.Run(() => DecodeRawStreams(buffer))
                 await DecodeRawStreamsAsync(buffer).

@@ -8,20 +8,25 @@ using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
+    /// <summary>
+    /// Pipelined packet writer.
+    /// </summary>
     public class PipelinedPacketWriter
     {
         private CancellationTokenSource _cancellationTokenSource;
-        private ConcurrentQueue<BinaryStream> _outgoingBuffers;
         private ConcurrentQueue<PacketStream> _packetQueue;
         private Pipe _pipe;
 
+        /// <summary>
+        /// Initializes a new instance of <see cref="PipelinedPacketWriter"/>.
+        /// </summary>
+        /// <param name="pipe">The send pipe.</param>
+        /// <param name="cancellationTokenSource">The cancellation token source.</param>
         public PipelinedPacketWriter(Pipe pipe, CancellationTokenSource cancellationTokenSource)
         {
             _pipe = pipe;
             _cancellationTokenSource = cancellationTokenSource;
-
             _packetQueue = new ConcurrentQueue<PacketStream>();
-            _outgoingBuffers = new ConcurrentQueue<BinaryStream>();
         }
 
 
@@ -29,15 +34,20 @@ namespace Phoenix.Framework.Network
         /// Enqueues packet for encoding.
         /// </summary>
         /// <param name="packet">The packet instance.</param>
-        public void EnqueuePacket(PacketStream packet) => 
+        public void EnqueuePacket(PacketStream packet)
+        {
+            packet.PrepareForReading();
             _packetQueue.Enqueue(packet);
+        }
 
         /// <summary>
-        /// Convert packets to raw binary streams.
+        /// Serializes queued packets into raw buffers.
         /// </summary>
-        private Task EncodePacketsAsync()
+        /// <returns></returns>
+        private async Task<ConcurrentQueue<BinaryStream>> SerializePacketsAsync()
         {
             const int HeaderSizeWithoutLengthPrefix = 4;
+            ConcurrentQueue<BinaryStream> result = new ConcurrentQueue<BinaryStream>();
 
             while(_packetQueue.TryDequeue(out PacketStream packet))
             {
@@ -55,22 +65,23 @@ namespace Phoenix.Framework.Network
                     rawStream.Write<byte>(body as List<byte>, 0, body.Count);
                     rawStream.PrepareForReading();
 
-                    _outgoingBuffers.Enqueue(rawStream);
+                    result.Enqueue(rawStream);
                 }
             }
-            return Task.CompletedTask;
+            return result;
         }
 
         /// <summary>
-        /// Encodes the packets and fills the send pipe.
+        /// Serializes enqueued packets into raw buffers & writes them to the sender pipe.
         /// </summary>
         /// <returns></returns>
         public async Task FillOutgoingDataPipeAsync()
         {
-            await Task.Run(() => this.EncodePacketsAsync(), _cancellationTokenSource.Token).
+            ConcurrentQueue<BinaryStream> buffers = 
+                await Task.Run(() => this.SerializePacketsAsync(), _cancellationTokenSource.Token).
                 ConfigureAwait(false);
 
-            while(_outgoingBuffers.TryDequeue(out BinaryStream buffer))
+            while(buffers.TryDequeue(out BinaryStream buffer))
             {
                 Memory<byte> memory = _pipe.Writer.GetMemory(buffer.Length);
                 var data = (buffer.Read<byte>(buffer.Length) as List<byte>);
@@ -84,8 +95,8 @@ namespace Phoenix.Framework.Network
                     FlushResult result = await _pipe.Writer.WriteAsync(slice, _cancellationTokenSource.Token).
                         ConfigureAwait(false);
 
-                    Console.WriteLine("[PipelinedPacketWriter] Filled the outgoing pipe with buffer of {0} bytes",
-                        buffer.Length);
+                     // Console.WriteLine("[PipelinedPacketWriter] Filled the outgoing pipe with buffer of {0} bytes",
+                     //    buffer.Length);
 
                     if (result.IsCompleted)
                         break;

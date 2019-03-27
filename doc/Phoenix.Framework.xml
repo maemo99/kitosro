@@ -715,23 +715,31 @@
             </summary>
             <returns>Task, collection of packets.</returns>
         </member>
+        <member name="T:Phoenix.Framework.Network.PipelinedPacketWriter">
+            <summary>
+            Pipelined packet writer.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.#ctor(System.IO.Pipelines.Pipe,System.Threading.CancellationTokenSource)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PipelinedPacketWriter"/>.
+            </summary>
+            <param name="pipe">The send pipe.</param>
+            <param name="cancellationTokenSource">The cancellation token source.</param>
+        </member>
         <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.EnqueuePacket(Phoenix.Framework.Network.PacketStream)">
             <summary>
             Enqueues packet for encoding.
             </summary>
             <param name="packet">The packet instance.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.EncodePacketsAsync">
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.SerializePacketsAsync">
             <summary>
-            Convert packets to raw binary streams.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync">
-            <summary>
-            Encodes the packets and fills the send pipe.
+            Serializes queued packets into raw buffers.
             </summary>
             <returns></returns>
         </member>
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync" -->
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>
             The interface for manageable task.

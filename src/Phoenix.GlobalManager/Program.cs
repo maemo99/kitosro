@@ -14,17 +14,21 @@ namespace Phoenix.GlobalManager
 
         static async void worker()
         {
+            int count = 0;
             while(true)
             {
                 var client = listener.AcceptSocket();
-                Console.WriteLine("accepted");
+                Console.WriteLine("accepted {0}", ++count);
+                Thread.Sleep(10);
+
+                
                 var conn = new NetworkConnection(client);
 
      
                 conn.StartReceivingData();
                 conn.StartDecodingPackets();
 
-                Thread.Sleep(1000);
+                //Thread.Sleep(1000);
                 
 
 
@@ -40,6 +44,9 @@ namespace Phoenix.GlobalManager
 
                 await conn.FlushOutgoingBuffers();
 
+
+               // Thread.Sleep(1000);
+               // conn.Disconnect();
                // conn.ConsumeDataAsync().ConfigureAwait(false);
             }
         }
@@ -47,9 +54,46 @@ namespace Phoenix.GlobalManager
         {
             listener = new TcpListener(5000);
             listener.Start();
+
             Task.Factory.StartNew(worker);
+            
+
+            for(int i = 0; i < 100; i++)
+            {
+                //Console.WriteLine("i = {0}", i);
+
+                //create tcp client
+                new Thread(() =>
+                {
+                    var tcpClient1 = new TcpClient();
+                    tcpClient1.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));
+
+                    tcpClient1.GetStream().Write(new byte[]
+                    {
+                        0x06, 0x00, //size 
+                        0x02, 0xA1, //opcode
+                        0x00, 0x00,
+                        0xEE, 0xFF,
+                    });
+
+                    tcpClient1.GetStream().Flush();
+
+                    // tcpClient.GetStream().WriteByte(0x33);
+                    tcpClient1.GetStream().Flush();
 
 
+                    for (int j = 0; j < 8; i++)
+                    {
+                        Console.Write("{0:X} - ", tcpClient1.GetStream().ReadByte());
+                    }
+
+                    tcpClient1.Close();
+
+                }).Start();
+            }
+
+            Console.ReadLine();
+            return;
 
             var tcpClient = new TcpClient();
             tcpClient.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));

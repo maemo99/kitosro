@@ -109,7 +109,7 @@ namespace Phoenix.Framework.Network
 
             await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None);
 
-            Console.WriteLine("Sending data complete.");
+            //Console.WriteLine("Sending data complete.");
         }
 
         /// <summary>
@@ -118,6 +118,11 @@ namespace Phoenix.Framework.Network
         public void Disconnect()
         {
             _cancellationTokenSource.Cancel();
+            try
+            {
+                _socket.Close();
+            }
+            catch { }
         }
 
         #endregion
