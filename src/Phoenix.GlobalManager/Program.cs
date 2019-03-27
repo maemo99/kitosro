@@ -28,26 +28,16 @@ namespace Phoenix.GlobalManager
                 conn.StartReceivingData();
                 conn.StartDecodingPackets();
 
-                //Thread.Sleep(1000);
-                
 
+                var packets = await conn.PacketReader.GetPacketsAsync().ConfigureAwait(false);
 
-                var packets = await conn.PacketReader.GetPacketsAsync();
-
-                Console.WriteLine("packet count {0}", packets.Count);
+                //Console.WriteLine("packet count {0}", packets.Count);
 
                 
                 foreach(var packet in packets)
-                {
                     conn.PacketWriter.EnqueuePacket(packet);
-                }
 
-                await conn.FlushOutgoingBuffers();
-
-
-               // Thread.Sleep(1000);
-               // conn.Disconnect();
-               // conn.ConsumeDataAsync().ConfigureAwait(false);
+                await conn.FlushOutgoingBuffers().ConfigureAwait(false);
             }
         }
         static void Main(string[] args)
@@ -56,14 +46,14 @@ namespace Phoenix.GlobalManager
             listener.Start();
 
             Task.Factory.StartNew(worker);
-            
 
-            for(int i = 0; i < 100; i++)
+            int complete = 0;
+            for(int i = 0; i < 150; i++)
             {
                 //Console.WriteLine("i = {0}", i);
 
                 //create tcp client
-                new Thread(() =>
+                Task.Factory.StartNew(() =>
                 {
                     var tcpClient1 = new TcpClient();
                     tcpClient1.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));
@@ -76,20 +66,23 @@ namespace Phoenix.GlobalManager
                         0xEE, 0xFF,
                     });
 
+
                     tcpClient1.GetStream().Flush();
 
-                    // tcpClient.GetStream().WriteByte(0x33);
-                    tcpClient1.GetStream().Flush();
-
-
-                    for (int j = 0; j < 8; i++)
+                    for (int j = 0; j < 8; j++)
                     {
-                        Console.Write("{0:X} - ", tcpClient1.GetStream().ReadByte());
+                        tcpClient1.GetStream().ReadByte();
+                        //Console.Write("{0:X} - ", tcpClient1.GetStream().ReadByte());
+                        
                     }
+                    Console.WriteLine();
 
+
+                    complete++;
+                    Console.Title = complete.ToString();
                     tcpClient1.Close();
 
-                }).Start();
+                });
             }
 
             Console.ReadLine();

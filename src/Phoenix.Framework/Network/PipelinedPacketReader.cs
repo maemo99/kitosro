@@ -161,7 +161,6 @@ namespace Phoenix.Framework.Network
                 //Task.Run(() => DecodeRawStreams(buffer))
                 await DecodeRawStreamsAsync(buffer).
                     ConfigureAwait(continueOnCapturedContext: false);
-
                 if (result.IsCompleted)
                     break;
             }
