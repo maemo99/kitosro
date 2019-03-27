@@ -63,7 +63,7 @@
             <typeparam name="T">The type of value.</typeparam>
             <param name="items">The items.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(System.Int64,System.Int64,``0[])">
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(System.Int32,System.Int32,``0[])">
             <summary>
             Writes items to the stream.
             </summary>
@@ -267,7 +267,7 @@
             <typeparam name="T">The type of value.</typeparam>
             <param name="value">The value.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(System.Int64,System.Int64,``0[])">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(System.Int32,System.Int32,``0[])">
             <summary>
             Writes items to the stream.
             </summary>
@@ -702,16 +702,35 @@
             The packet pipe reader.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.GetPackets">
-            <summary>
-            Gets the packets from temporal streams.
-            </summary>
-            <returns>A collection of packets.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.#ctor">
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.#ctor(System.IO.Pipelines.Pipe,System.Threading.CancellationTokenSource)">
             <summary>
             Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PipelinedPacketReader"/>.
             </summary>
+            <param name="pipe">The pipe.</param>
+            <param name="cancellationTokenSource">The cancellation token.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.GetPacketsAsync">
+            <summary>
+            Gets the packets from temporal streams.
+            </summary>
+            <returns>Task, collection of packets.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.EnqueuePacket(Phoenix.Framework.Network.PacketStream)">
+            <summary>
+            Enqueues packet for encoding.
+            </summary>
+            <param name="packet">The packet instance.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.EncodePacketsAsync">
+            <summary>
+            Convert packets to raw binary streams.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync">
+            <summary>
+            Encodes the packets and fills the send pipe.
+            </summary>
+            <returns></returns>
         </member>
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>

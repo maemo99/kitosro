@@ -32,12 +32,12 @@ namespace Phoenix.Framework.Collections
         /// <summary>
         /// Gets the current stream length.
         /// </summary>
-        long Length { get; }
+        int Length { get; }
 
         /// <summary>
         /// Gets the current stream offset (position).
         /// </summary>
-        long Offset { get; }
+        int Offset { get; }
 
         /// <summary>
         /// Reads an value from the stream.
@@ -68,7 +68,7 @@ namespace Phoenix.Framework.Collections
         /// <param name="offset">The starting offset.</param>
         /// <param name="count">The count of items.</param>
         /// <param name="items">The items.</param>
-        void Write<T>(long offset, long count, params T[] items);
+        void Write<T>(int offset, int count, params T[] items);
 
         /// <summary>
         /// Writes an collection (list) of items to the stream. 

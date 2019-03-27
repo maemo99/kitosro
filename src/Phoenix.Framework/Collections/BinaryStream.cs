@@ -90,7 +90,7 @@ namespace Phoenix.Framework.Collections
 
         #endregion
 
-        public void Seek(long offset, SeekOrigin seekOrigin = SeekOrigin.Begin)
+        public void Seek(int offset, SeekOrigin seekOrigin = SeekOrigin.Begin)
         {
             if (this.Mode == BinaryStreamMode.Write)
                 throw new InvalidOperationException("Cannot seek stream while in read mode.");
@@ -116,12 +116,12 @@ namespace Phoenix.Framework.Collections
         /// <summary>
         /// Gets the current stream length.
         /// </summary>
-        public long Length => _memoryStream.Length;
+        public int Length => (int)_memoryStream.Length;
 
         /// <summary>
         /// Gets the current stream offset (position).
         /// </summary>
-        public long Offset => _memoryStream.Position;
+        public int Offset => (int)_memoryStream.Position;
 
         /// <summary>
         /// Reads an value from the stream.
@@ -187,7 +187,7 @@ namespace Phoenix.Framework.Collections
         /// <param name="offset">The starting offset.</param>
         /// <param name="count">The count of items.</param>
         /// <param name="items">The items.</param>
-        public void Write<T>(long offset, long count, params T[] items)
+        public void Write<T>(int offset, int count, params T[] items)
         {
             if (!ValueTypeWriters.TryGetValue(typeof(T), out StreamWriteHandler writer))
                 throw new ArgumentException($"Type [{typeof(T).Name}] is not writable.");
@@ -198,7 +198,7 @@ namespace Phoenix.Framework.Collections
             if (this.Mode != BinaryStreamMode.Write)
                 throw new InvalidOperationException("The stream is not in write mode.");
 
-            for (long i = offset; i < (offset + count); i++)
+            for (int i = offset; i < (offset + count); i++)
                 writer.Invoke(_writer, items[i]);
         }
 

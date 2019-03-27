@@ -12,27 +12,33 @@ namespace Phoenix.GlobalManager
     {
         static TcpListener listener;
 
-        static void worker()
+        static async void worker()
         {
             while(true)
             {
                 var client = listener.AcceptSocket();
                 Console.WriteLine("accepted");
-                PipelinedPacketReader pipeReader = new PipelinedPacketReader();
-                PipelinedPacketWriter pipeWriter = new PipelinedPacketWriter();
-                var conn = new NetworkConnection(client, pipeReader, pipeWriter);
-                conn.StartReceivingData().ConfigureAwait(false);
+                var conn = new NetworkConnection(client);
+
+     
+                conn.StartReceivingData();
+                conn.StartDecodingPackets();
 
                 Thread.Sleep(1000);
-                var packets = pipeReader.GetPackets();
+                
+
+
+                var packets = await conn.PacketReader.GetPacketsAsync();
+
                 Console.WriteLine("packet count {0}", packets.Count);
 
+                
                 foreach(var packet in packets)
                 {
-                    pipeWriter.EnqueuePacket(packet);
+                    conn.PacketWriter.EnqueuePacket(packet);
                 }
 
-                conn.StartSendingData();
+                await conn.FlushOutgoingBuffers();
 
                // conn.ConsumeDataAsync().ConfigureAwait(false);
             }
@@ -69,10 +75,17 @@ namespace Phoenix.GlobalManager
             tcpClient.GetStream().Flush();
 
 
+            for (int i = 0; i < 8; i++)
+            {
+                Console.Write("{0:X} - ", tcpClient.GetStream().ReadByte());
+            }
+
+
             for(int i = 0; i < 8; i++)
             {
-                Console.WriteLine("{0:X} - ", tcpClient.GetStream().ReadByte());
+                Console.Write("{0:X} - ", tcpClient.GetStream().ReadByte());
             }
+            Console.WriteLine();
 
             /*
             

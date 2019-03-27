@@ -2,10 +2,10 @@
 using System;
 using System.Buffers;
 using System.Collections.Concurrent;
-using System.IO.Pipelines;
-using System.Threading.Tasks;
-using System.Threading;
 using System.Collections.Generic;
+using System.IO.Pipelines;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
@@ -16,74 +16,41 @@ namespace Phoenix.Framework.Network
     {
         #region Private & static
 
-        private ConcurrentQueue<BinaryStream> _dataStreams;
+        private ConcurrentQueue<BinaryStream> _rawStreams;
         private CancellationTokenSource _cancellationTokenSource;
         private UInt16 _packetDataSize;
         private bool _isPacketDataSizeReceived;
+        private Pipe _pipe;
 
         //Temporal data stream (also contains the data size prefix).
         private BinaryStream _tmpDataStream;
 
         #endregion
-
-        /// <summary>
-        /// Gets the packets from temporal streams.
-        /// </summary>
-        /// <returns>A collection of packets.</returns>
-        public ICollection<PacketStream> GetPackets()
-        {
-            ICollection<PacketStream> packets = new List<PacketStream>();
-
-            while(_dataStreams.TryDequeue(out BinaryStream rawStream))
-            {
-                //Dispose once consumed.
-                using (rawStream)
-                {
-                    UInt16 dataLength = rawStream.Read<UInt16>();
-                    if (dataLength != (rawStream.Length - sizeof(UInt16)))
-                    {
-                        //WTF? Size mismatch.
-                        break;
-                    }
-
-                    UInt16 opcode = rawStream.Read<UInt16>();
-                    UInt16 securityBytes = rawStream.Read<UInt16>();
-
-                    var packetStream = new PacketStream(opcode);
-                    ICollection<byte> packetBody = rawStream.Read<byte>(
-                        (int)(rawStream.Length - rawStream.Offset)
-                        );
-
-                    //The actual packet body.
-                    packetStream.Write<byte>(packetBody as List<byte>, 0, packetBody.Count);
-                    packetStream.PrepareForReading();
-
-                    packets.Add(packetStream);
-                }
-            }
-
-            return packets;
-        }
+       
 
         #region Constructors
 
         /// <summary>
         /// Initializes a new instance of <see cref="PipelinedPacketReader"/>.
         /// </summary>
-        public PipelinedPacketReader()
+        /// <param name="pipe">The pipe.</param>
+        /// <param name="cancellationTokenSource">The cancellation token.</param>
+        public PipelinedPacketReader(Pipe pipe, CancellationTokenSource cancellationTokenSource)
         {
-            _dataStreams = new ConcurrentQueue<BinaryStream>();
+            _pipe = pipe;
+            _cancellationTokenSource = cancellationTokenSource;
+
+            _rawStreams = new ConcurrentQueue<BinaryStream>();
             _packetDataSize = 0;
             _isPacketDataSizeReceived = false;
             _tmpDataStream = new BinaryStream();
-            _cancellationTokenSource = new CancellationTokenSource();
         }
 
         #endregion
 
         #region PacketPipeReader
 
-        private async Task DecodeRawStreams(ReadOnlySequence<byte> buffer, PipeReader pipeReader)
+        private async Task DecodeRawStreamsAsync(ReadOnlySequence<byte> buffer)
         {
             long remainRead = buffer.Length;
             SequencePosition bufferEnd = buffer.End;
@@ -125,7 +92,7 @@ namespace Phoenix.Framework.Network
                 if (_tmpDataStream.Length == (_packetDataSize + sizeof(UInt16)))
                 {
                     _tmpDataStream.PrepareForReading();
-                    _dataStreams.Enqueue(_tmpDataStream);
+                    _rawStreams.Enqueue(_tmpDataStream);
 
                     if(remainRead != 0)
                         buffer = buffer.Slice(expectedRemainStreamBytes, remainRead);
@@ -137,29 +104,69 @@ namespace Phoenix.Framework.Network
 
             } while (remainRead > 0 && !_cancellationTokenSource.IsCancellationRequested);
 
-            pipeReader.AdvanceTo(bufferEnd);
+            _pipe.Reader.AdvanceTo(bufferEnd);
         }
 
-        public async Task ReadPipeAsync(Pipe recvPipe)
+        /// <summary>
+        /// Gets the packets from temporal streams.
+        /// </summary>
+        /// <returns>Task, collection of packets.</returns>
+        public async Task<ICollection<PacketStream>> GetPacketsAsync()
+        {
+            ICollection<PacketStream> packets = new List<PacketStream>();
+            const int MinimumPacketDataSize = 4;
+
+            while (_rawStreams.TryDequeue(out BinaryStream rawStream))
+            {
+                //Dispose once consumed.
+                using (rawStream)
+                {
+                    UInt16 dataLength = rawStream.Read<UInt16>();
+
+                    if(dataLength < MinimumPacketDataSize)
+                        throw new InvalidOperationException("Minimum packet data size is 4 bytes (opcode/security).");
+
+                    if (dataLength != (rawStream.Length - sizeof(UInt16)))
+                        throw new InvalidOperationException("Invalid data length.");
+
+                    UInt16 opcode = rawStream.Read<UInt16>();
+                    UInt16 securityBytes = rawStream.Read<UInt16>();
+
+                    var packetStream = new PacketStream(opcode);
+
+                    ICollection<byte> packetBody =
+                        rawStream.Read<byte>(rawStream.Length - rawStream.Offset);
+
+                    //The actual packet body.
+                    packetStream.Write<byte>(packetBody as List<byte>, 0, packetBody.Count);
+                    packetStream.PrepareForReading();
+
+                    packets.Add(packetStream);
+                }
+            }
+
+            return packets;
+        }
+
+        public async Task StartDecodingPacketsAsync()
         {
             while(!_cancellationTokenSource.IsCancellationRequested)
             {
-                ReadResult result = await recvPipe.Reader.ReadAsync().
+                ReadResult result = await _pipe.Reader.ReadAsync().
                     ConfigureAwait(continueOnCapturedContext: false);
 
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
-                await DecodeRawStreams(buffer, recvPipe.Reader).
+                //Task.Run(() => DecodeRawStreams(buffer))
+                await DecodeRawStreamsAsync(buffer).
                     ConfigureAwait(continueOnCapturedContext: false);
 
                 if (result.IsCompleted)
                     break;
             }
-            recvPipe.Reader.Complete();
+            _pipe.Reader.Complete();
         }
-
-        public void Terminate() => _cancellationTokenSource.Cancel();
 
         #endregion
     }

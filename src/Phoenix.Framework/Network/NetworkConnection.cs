@@ -11,33 +11,36 @@ namespace Phoenix.Framework.Network
     public class NetworkConnection : INetworkConnection
     {
         #region Private & static
-        private CancellationTokenSource _pipeReaderTaskCancellationTokenSource;
+
+        private CancellationTokenSource _cancellationTokenSource;
         private Task _pipeReaderTask;
         private Socket _socket;
 
         //Pipe & reader for the client -> server
         private Pipe _recvPipe;
-        private PipelinedPacketReader _pipeReader;
-
         private Pipe _sendPipe;
-        private PipelinedPacketWriter _pipeWriter;
-
         private bool _isDisposed;
-    
+
 
         #endregion
 
+        public PipelinedPacketReader PacketReader { get; private set; }
+        public PipelinedPacketWriter PacketWriter { get; private set; }
+
         #region Constructors
 
-        public NetworkConnection(Socket socket, PipelinedPacketReader pipeReader, PipelinedPacketWriter pipeWriter)
+        public NetworkConnection(Socket socket)
         {
             _socket = socket;
-            _pipeReader = pipeReader;
-            _pipeWriter = pipeWriter;
-            _pipeReaderTaskCancellationTokenSource = new CancellationTokenSource();
             _recvPipe = new Pipe(new PipeOptions(MemoryPool<byte>.Shared));
             _sendPipe = new Pipe(new PipeOptions(MemoryPool<byte>.Shared));
+            _cancellationTokenSource = new CancellationTokenSource();
+
+            this.PacketReader = new PipelinedPacketReader(_recvPipe, _cancellationTokenSource);
+            this.PacketWriter = new PipelinedPacketWriter(_sendPipe, _cancellationTokenSource);
         }
+
+        public void StartDecodingPackets() => this.PacketReader.StartDecodingPacketsAsync();
 
         #endregion
 
@@ -69,8 +72,6 @@ namespace Phoenix.Framework.Network
            /// <returns></returns>
         public async Task StartReceivingData()
         {
-            _pipeReader.ReadPipeAsync(_recvPipe);
-
             //Start filling the recv pipe.
             while(true)
             {
@@ -101,12 +102,14 @@ namespace Phoenix.Framework.Network
             _recvPipe.Writer.Complete();
         }
 
-        public async Task StartSendingData()
+        public async Task FlushOutgoingBuffers()
         {
-            await _pipeWriter.FillOutgoingDataPipe(_sendPipe);
-            Memory<byte> buffer = _sendPipe.Writer.GetMemory(512);
-            int sentBytes = await _socket.SendAsync(buffer, SocketFlags.None);
-            Console.WriteLine("Sending data complete. count {0}", sentBytes);
+            await this.PacketWriter.FillOutgoingDataPipeAsync();
+            ReadResult readResult = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token);
+
+            await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None);
+
+            Console.WriteLine("Sending data complete.");
         }
 
         /// <summary>
@@ -114,7 +117,7 @@ namespace Phoenix.Framework.Network
         /// </summary>
         public void Disconnect()
         {
-            _pipeReaderTaskCancellationTokenSource.Cancel();
+            _cancellationTokenSource.Cancel();
         }
 
         #endregion
