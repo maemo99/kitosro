@@ -153,13 +153,6 @@ namespace Phoenix.Framework.Network
                 await DecodeRawStreams(buffer, recvPipe.Reader).
                     ConfigureAwait(continueOnCapturedContext: false);
 
-                var packets = this.GetPackets();
-
-                foreach(var packet in packets)
-                {
-                    Console.WriteLine("Opcode: {0:X}", packet.Opcode);
-                }
-
                 if (result.IsCompleted)
                     break;
             }

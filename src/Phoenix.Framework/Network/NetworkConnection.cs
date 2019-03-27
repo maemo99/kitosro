@@ -69,6 +69,8 @@ namespace Phoenix.Framework.Network
            /// <returns></returns>
         public async Task StartReceivingData()
         {
+            _pipeReader.ReadPipeAsync(_recvPipe);
+
             //Start filling the recv pipe.
             while(true)
             {
@@ -97,6 +99,14 @@ namespace Phoenix.Framework.Network
             }
 
             _recvPipe.Writer.Complete();
+        }
+
+        public async Task StartSendingData()
+        {
+            await _pipeWriter.FillOutgoingDataPipe(_sendPipe);
+            Memory<byte> buffer = _sendPipe.Writer.GetMemory(512);
+            int sentBytes = await _socket.SendAsync(buffer, SocketFlags.None);
+            Console.WriteLine("Sending data complete. count {0}", sentBytes);
         }
 
         /// <summary>

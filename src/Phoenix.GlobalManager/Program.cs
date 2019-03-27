@@ -22,7 +22,18 @@ namespace Phoenix.GlobalManager
                 PipelinedPacketWriter pipeWriter = new PipelinedPacketWriter();
                 var conn = new NetworkConnection(client, pipeReader, pipeWriter);
                 conn.StartReceivingData().ConfigureAwait(false);
-                
+
+                Thread.Sleep(1000);
+                var packets = pipeReader.GetPackets();
+                Console.WriteLine("packet count {0}", packets.Count);
+
+                foreach(var packet in packets)
+                {
+                    pipeWriter.EnqueuePacket(packet);
+                }
+
+                conn.StartSendingData();
+
                // conn.ConsumeDataAsync().ConfigureAwait(false);
             }
         }
@@ -46,7 +57,7 @@ namespace Phoenix.GlobalManager
 
             tcpClient.GetStream().Write(new byte[]
             {
-                0x07, 0x00, //size 
+                0x06, 0x00, //size 
                 0x02, 0xA1, //opcode
                 0x00, 0x00,
                 0xEE, 0xFF,
@@ -54,8 +65,14 @@ namespace Phoenix.GlobalManager
 
             tcpClient.GetStream().Flush();
 
-            tcpClient.GetStream().WriteByte(0x33);
+           // tcpClient.GetStream().WriteByte(0x33);
             tcpClient.GetStream().Flush();
+
+
+            for(int i = 0; i < 8; i++)
+            {
+                Console.WriteLine("{0:X} - ", tcpClient.GetStream().ReadByte());
+            }
 
             /*
             
