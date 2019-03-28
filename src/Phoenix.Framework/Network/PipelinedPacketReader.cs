@@ -26,7 +26,7 @@ namespace Phoenix.Framework.Network
         private BinaryStream _tmpDataStream;
 
         #endregion
-       
+
 
         #region Constructors
 

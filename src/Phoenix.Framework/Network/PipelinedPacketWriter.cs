@@ -3,6 +3,7 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO.Pipelines;
+using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,9 +14,9 @@ namespace Phoenix.Framework.Network
     /// </summary>
     public class PipelinedPacketWriter
     {
-        private CancellationTokenSource _cancellationTokenSource;
         private ConcurrentQueue<PacketStream> _packetQueue;
         private Pipe _pipe;
+        private CancellationTokenSource _cancellationTokenSource;
 
         /// <summary>
         /// Initializes a new instance of <see cref="PipelinedPacketWriter"/>.
@@ -79,7 +80,7 @@ namespace Phoenix.Framework.Network
         {
             ConcurrentQueue<BinaryStream> buffers = 
                 await Task.Run(() => this.SerializePacketsAsync(), _cancellationTokenSource.Token).
-                ConfigureAwait(false);
+                ConfigureAwait(continueOnCapturedContext: false);
 
             while(buffers.TryDequeue(out BinaryStream buffer))
             {
@@ -93,10 +94,7 @@ namespace Phoenix.Framework.Network
                 {
                     Memory<byte> slice = memory.Slice(0, buffer.Length);
                     FlushResult result = await _pipe.Writer.WriteAsync(slice, _cancellationTokenSource.Token).
-                        ConfigureAwait(false);
-
-                     // Console.WriteLine("[PipelinedPacketWriter] Filled the outgoing pipe with buffer of {0} bytes",
-                     //    buffer.Length);
+                        ConfigureAwait(continueOnCapturedContext: false);
 
                     if (result.IsCompleted)
                         break;
@@ -104,7 +102,7 @@ namespace Phoenix.Framework.Network
             }
 
             await _pipe.Writer.FlushAsync(_cancellationTokenSource.Token).
-                ConfigureAwait(false);
+                ConfigureAwait(continueOnCapturedContext: false);
         }
     }
 }

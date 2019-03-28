@@ -37,7 +37,7 @@ namespace Phoenix.Framework.Network
         /// </summary>
         ~AsyncSocketListener()
         {
-            this.Dispose(true);
+            this.Dispose(false);
         }
 
         public void Configure(IPEndPoint ipEndPoint)

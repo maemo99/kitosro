@@ -13,7 +13,6 @@ namespace Phoenix.Framework.Network
         #region Private & static
 
         private CancellationTokenSource _cancellationTokenSource;
-        private Task _pipeReaderTask;
         private Socket _socket;
 
         //Pipe & reader for the client -> server
@@ -104,12 +103,18 @@ namespace Phoenix.Framework.Network
 
         public async Task FlushOutgoingBuffers()
         {
-            await this.PacketWriter.FillOutgoingDataPipeAsync();
-            ReadResult readResult = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token);
+            await this.PacketWriter.FillOutgoingDataPipeAsync().
+                ConfigureAwait(continueOnCapturedContext: false);
 
-            await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None);
+            ReadResult readResult = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token).
+                ConfigureAwait(continueOnCapturedContext: false);
 
-            //Console.WriteLine("Sending data complete.");
+
+            await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None).
+                ConfigureAwait(continueOnCapturedContext: false);
+
+            //test
+            _sendPipe.Reader.AdvanceTo(readResult.Buffer.End);
         }
 
         /// <summary>
@@ -149,6 +154,8 @@ namespace Phoenix.Framework.Network
 
             if (disposing)
             {
+                _socket?.Dispose();
+                _socket = null;
             }
 
             _isDisposed = true;
