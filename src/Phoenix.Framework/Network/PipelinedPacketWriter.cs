@@ -82,6 +82,7 @@ namespace Phoenix.Framework.Network
                 await Task.Run(() => this.SerializePacketsAsync(), _cancellationTokenSource.Token).
                 ConfigureAwait(continueOnCapturedContext: false);
 
+
             while(buffers.TryDequeue(out BinaryStream buffer))
             {
                 Memory<byte> memory = _pipe.Writer.GetMemory(buffer.Length);
@@ -103,6 +104,7 @@ namespace Phoenix.Framework.Network
 
             await _pipe.Writer.FlushAsync(_cancellationTokenSource.Token).
                 ConfigureAwait(continueOnCapturedContext: false);
+
         }
     }
 }

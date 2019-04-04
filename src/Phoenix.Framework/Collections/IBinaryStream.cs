@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
 
 namespace Phoenix.Framework.Collections
 {
@@ -20,7 +19,7 @@ namespace Phoenix.Framework.Collections
     }
 
     /// <summary>
-    /// The binary stream interface.
+    /// The binary stream interface. By default the stream is in write mode (once created).
     /// </summary>
     public interface IBinaryStream : IDisposable
     {
@@ -40,6 +39,18 @@ namespace Phoenix.Framework.Collections
         int Offset { get; }
 
         /// <summary>
+        /// Switches the stream mode.
+        /// </summary>
+        /// <param name="mode">The new mode.</param>
+        void SwitchMode(BinaryStreamMode mode);
+
+        /// <summary>
+        /// Seeks the stream to given offset.
+        /// </summary>
+        /// <param name="offset">The offset.</param>
+        void Seek(int offset);
+
+        /// <summary>
         /// Reads an value from the stream.
         /// </summary>
         /// <typeparam name="T">The type of value.</typeparam>
@@ -47,37 +58,28 @@ namespace Phoenix.Framework.Collections
         T Read<T>();
 
         /// <summary>
-        /// Reads an collection if items of given type.
+        /// Reads an array of items of given type.
         /// </summary>
-        /// <typeparam name="T">The type of items.</typeparam>
+        /// <typeparam name="T">The type of array.</typeparam>
         /// <param name="count">The count of items.</param>
-        /// <returns>The collection.</returns>
-        ICollection<T> Read<T>(int count);
+        /// <returns>The array.</returns>
+        T[] ReadArray<T>(int count);
 
         /// <summary>
-        /// Writes value to the stream.
+        /// Writes an value to the stream.
         /// </summary>
         /// <typeparam name="T">The type of value.</typeparam>
         /// <param name="value">The value.</param>
-        void Write<T>(params T[] value);
+        void Write<T>(T value);
 
         /// <summary>
-        /// Writes items to the stream.
+        /// Writes an array of items to the stream.
         /// </summary>
-        /// <typeparam name="T">The type of items.</typeparam>
+        /// <typeparam name="T">The type of array.</typeparam>
+        /// <param name="arr">The array.</param>
         /// <param name="offset">The starting offset.</param>
         /// <param name="count">The count of items.</param>
-        /// <param name="items">The items.</param>
-        void Write<T>(int offset, int count, params T[] items);
-
-        /// <summary>
-        /// Writes an collection (list) of items to the stream. 
-        /// </summary>
-        /// <typeparam name="T">The type of items.</typeparam>
-        /// <param name="items">The list of items.</param>
-        /// <param name="offset">The starting offset.</param>
-        /// <param name="count">The count of items.</param>
-        void Write<T>(List<T> items, int offset, int count);
+        void WriteArray<T>(T[] arr, int offset, int count);
 
         /// <summary>
         /// Reads an enumeration from the stream.

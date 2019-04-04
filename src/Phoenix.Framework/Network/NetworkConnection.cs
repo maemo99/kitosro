@@ -75,6 +75,7 @@ namespace Phoenix.Framework.Network
             while(true)
             {
                 Memory<byte> buffer = _recvPipe.Writer.GetMemory(512);
+              
                 try
                 {
                     int bytesRead = await _socket.ReceiveAsync(buffer, SocketFlags.None);
@@ -114,6 +115,7 @@ namespace Phoenix.Framework.Network
                 ConfigureAwait(continueOnCapturedContext: false);
 
             //test
+          
             _sendPipe.Reader.AdvanceTo(readResult.Buffer.End);
         }
 

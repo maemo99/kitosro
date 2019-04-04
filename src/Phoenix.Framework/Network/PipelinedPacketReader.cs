@@ -158,9 +158,13 @@ namespace Phoenix.Framework.Network
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 //Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
 
-                //Task.Run(() => DecodeRawStreams(buffer))
-                await DecodeRawStreamsAsync(buffer).
-                    ConfigureAwait(continueOnCapturedContext: false);
+                //Has data...
+                if (buffer.Length > 0)
+                {
+                    await DecodeRawStreamsAsync(buffer).
+                        ConfigureAwait(continueOnCapturedContext: false);
+                }
+
                 if (result.IsCompleted)
                     break;
             }

@@ -60,6 +60,13 @@ namespace Phoenix.GlobalManager
             for(int i = 0; i < 150; i++)
             {
                 //Console.WriteLine("i = {0}", i);
+                byte[] data = new byte[]
+                {
+                        0x06, 0x00, //size 
+                        0x02, 0xA1, //opcode
+                        0x00, 0x00,
+                        0xEE, 0xFF,
+                };
 
                 //create tcp client
                 Task.Factory.StartNew(() =>
@@ -72,21 +79,15 @@ namespace Phoenix.GlobalManager
                             var tcpClient1 = new TcpClient();
                             tcpClient1.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));
 
-                            tcpClient1.GetStream().Write(new byte[]
-                            {
-                        0x06, 0x00, //size 
-                        0x02, 0xA1, //opcode
-                        0x00, 0x00,
-                        0xEE, 0xFF,
-                            });
+                            tcpClient1.GetStream().Write(data);
 
 
                             tcpClient1.GetStream().Flush();
 
                             for (int j = 0; j < 8; j++)
                             {
-                                tcpClient1.GetStream().ReadByte();
-                                //Console.Write("{0:X} - ", tcpClient1.GetStream().ReadByte());
+                                //tcpClient1.GetStream().ReadByte();
+                                Console.Write("{0} -> {1:X} - ", i, tcpClient1.GetStream().ReadByte());
 
                             }
 
@@ -96,6 +97,7 @@ namespace Phoenix.GlobalManager
                             complete++;
                             Console.Title = complete.ToString();
                             tcpClient1.Close();
+                            tcpClient1.Dispose();
 
                         }
                         catch { Console.WriteLine("err..."); }
