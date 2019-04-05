@@ -42,7 +42,6 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         private ScheduledJobEventArgs()
         {
-
         }
     }
 }

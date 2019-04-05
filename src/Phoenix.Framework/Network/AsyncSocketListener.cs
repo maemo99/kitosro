@@ -19,7 +19,7 @@ namespace Phoenix.Framework.Network
         private CancellationTokenSource _cancellationToken;
         private bool _isDisposed;
 
-        #endregion
+        #endregion Private & static
 
         #region Constructors
 
@@ -54,7 +54,7 @@ namespace Phoenix.Framework.Network
                 try
                 {
                     client = await _listener.AcceptAsync().
-                        ConfigureAwait(continueOnCapturedContext: false);
+                        ConfigureAwait(false);
                 }
                 catch (Exception ex)
                 {
@@ -73,7 +73,7 @@ namespace Phoenix.Framework.Network
             }
         }
 
-        #endregion
+        #endregion Constructors
 
         #region ISocketListener
 
@@ -126,7 +126,7 @@ namespace Phoenix.Framework.Network
             this.IsRunning = false;
         }
 
-        #endregion
+        #endregion ISocketListener
 
         #region IDisposable
 
@@ -160,6 +160,6 @@ namespace Phoenix.Framework.Network
             _isDisposed = true;
         }
 
-        #endregion
+        #endregion IDisposable
     }
 }

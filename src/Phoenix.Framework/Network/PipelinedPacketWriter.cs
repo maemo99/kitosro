@@ -1,9 +1,7 @@
 ﻿using Phoenix.Framework.Collections;
-using System;
+
 using System.Collections.Concurrent;
-using System.Collections.Generic;
 using System.IO.Pipelines;
-using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -30,7 +28,6 @@ namespace Phoenix.Framework.Network
             _packetQueue = new ConcurrentQueue<PacketStream>();
         }
 
-
         /// <summary>
         /// Enqueues packet for encoding.
         /// </summary>
@@ -45,25 +42,25 @@ namespace Phoenix.Framework.Network
         /// Serializes queued packets into raw buffers.
         /// </summary>
         /// <returns></returns>
-        private async Task<ConcurrentQueue<BinaryStream>> SerializePacketsAsync()
+        private ConcurrentQueue<BinaryStream> SerializePackets(CancellationTokenSource cancellationToken = default)
         {
             const int HeaderSizeWithoutLengthPrefix = 4;
             ConcurrentQueue<BinaryStream> result = new ConcurrentQueue<BinaryStream>();
 
-            while(_packetQueue.TryDequeue(out PacketStream packet))
+            while (_packetQueue.TryDequeue(out PacketStream packet))
             {
                 using (packet)
                 {
                     var rawStream = new BinaryStream();
                     //+ header size (without the length prefix itself).
-                    UInt16 packetDataLength = (UInt16)(packet.Length + HeaderSizeWithoutLengthPrefix);
+                    ushort packetDataLength = (ushort)(packet.Length + HeaderSizeWithoutLengthPrefix);
 
-                    rawStream.Write<UInt16>(packetDataLength);
-                    rawStream.Write<UInt16>(packet.Opcode);
-                    rawStream.Write<UInt16>(0x0000);
+                    rawStream.Write(packetDataLength);
+                    rawStream.Write(packet.Opcode);
+                    rawStream.Write(default(ushort));
 
-                    ICollection<byte> body = packet.Read<byte>(packet.Length);
-                    rawStream.Write<byte>(body as List<byte>, 0, body.Count);
+                    var packetData = packet.ReadArray<byte>(packet.Length);
+                    rawStream.WriteArray(packetData);
                     rawStream.PrepareForReading();
 
                     result.Enqueue(rawStream);
@@ -78,33 +75,29 @@ namespace Phoenix.Framework.Network
         /// <returns></returns>
         public async Task FillOutgoingDataPipeAsync()
         {
-            ConcurrentQueue<BinaryStream> buffers = 
-                await Task.Run(() => this.SerializePacketsAsync(), _cancellationTokenSource.Token).
-                ConfigureAwait(continueOnCapturedContext: false);
+            ConcurrentQueue<BinaryStream> buffers =
+                await Task.Run(() => this.SerializePackets(), _cancellationTokenSource.Token).
+                ConfigureAwait(false);
 
-
-            while(buffers.TryDequeue(out BinaryStream buffer))
+            while (buffers.TryDequeue(out BinaryStream buffer))
             {
-                Memory<byte> memory = _pipe.Writer.GetMemory(buffer.Length);
-                var data = (buffer.Read<byte>(buffer.Length) as List<byte>);
-
-                for (int i = 0; i < data.Count; i++)
-                    memory.Span[i] = data[i];
-
                 using (buffer)
                 {
-                    Memory<byte> slice = memory.Slice(0, buffer.Length);
-                    FlushResult result = await _pipe.Writer.WriteAsync(slice, _cancellationTokenSource.Token).
-                        ConfigureAwait(continueOnCapturedContext: false);
+                    var memory = _pipe.Writer.GetMemory(buffer.Length);
+                    var memorySlice = memory.Slice(0, buffer.Length);
+
+                    buffer.ReadArray(memorySlice);
+
+                    FlushResult result = await _pipe.Writer.WriteAsync(memorySlice, _cancellationTokenSource.Token)
+                        .ConfigureAwait(false);
 
                     if (result.IsCompleted)
                         break;
                 }
             }
 
-            await _pipe.Writer.FlushAsync(_cancellationTokenSource.Token).
-                ConfigureAwait(continueOnCapturedContext: false);
-
+            await _pipe.Writer.FlushAsync(_cancellationTokenSource.Token)
+                .ConfigureAwait(false);
         }
     }
 }

@@ -22,7 +22,7 @@ namespace Phoenix.Framework.Threading
         private bool _isDelayedStart;
         private bool _isDisposed;
 
-        #endregion
+        #endregion Private & static
 
         #region Constructors
 
@@ -31,14 +31,12 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         public OverlappedJob()
         {
-
         }
 
-        #endregion
+        #endregion Constructors
 
         #region OverlappedJob
 
-      
         /// <summary>
         /// The delegate for the worker tick event.
         /// </summary>
@@ -130,13 +128,12 @@ namespace Phoenix.Framework.Threading
                     _tickDeltaTimeWatch.Restart();
                 }
 
-               
-                if(!_isDelayedStart)
+                if (!_isDelayedStart)
                     await Task.Delay((int)_interval.TotalMilliseconds);
             }
         }
 
-        #endregion
+        #endregion OverlappedJob
 
         #region IManageableTask
 
@@ -164,7 +161,7 @@ namespace Phoenix.Framework.Threading
                 this.WorkerTaskContext, _workerCancellationTokenSource.Token,
                 TaskCreationOptions.LongRunning, TaskScheduler.Default);
 
-            if(waitForStart)
+            if (waitForStart)
                 _workerTaskStartedMRE.Wait();
         }
 
@@ -180,11 +177,12 @@ namespace Phoenix.Framework.Threading
 
             this.IsRunning = false;
 
-            switch(reason)
+            switch (reason)
             {
                 case TaskTerminationReason.ByUser:
                     this.OnTerminated?.Invoke(this, new TaskTerminatedEventArgs(reason));
                     break;
+
                 case TaskTerminationReason.HandlerThrewException:
                     {
                         if (ex == default(Exception))
@@ -199,12 +197,13 @@ namespace Phoenix.Framework.Threading
                             );
                     }
                     break;
+
                 default:
                     throw new NotImplementedException($"Unknown manageable task termination reason: {reason.ToString()}.");
             }
         }
 
-        #endregion
+        #endregion IManageableTask
 
         #region IDisposable
 
@@ -226,7 +225,7 @@ namespace Phoenix.Framework.Threading
             if (_isDisposed)
                 return;
 
-            if(disposing)
+            if (disposing)
             {
                 _workerCancellationTokenSource?.Dispose();
                 _workerTask?.Dispose();
@@ -240,6 +239,6 @@ namespace Phoenix.Framework.Threading
             _isDisposed = true;
         }
 
-        #endregion
+        #endregion IDisposable
     }
 }

@@ -1,10 +1,7 @@
 ﻿using System;
-using System.Collections.Concurrent;
-
 
 namespace Phoenix.Framework.Threading
 {
-
     /// <summary>
     /// The scheduled job manager.
     /// </summary>
@@ -15,9 +12,8 @@ namespace Phoenix.Framework.Threading
         private OverlappedJobManager _overlappedJobMgr;
         private OverlappedJob _firstStartEnforcer;
 
-        #endregion
+        #endregion Private & static
 
-        
         /// <summary>
         /// Initializes a new instance of <see cref="ScheduledJobManager"/>.
         /// </summary>
@@ -27,7 +23,7 @@ namespace Phoenix.Framework.Threading
 
         /// <summary>
         /// Configures the schedule manager & starts the schedule first startup enforcer.
-       ///  <param name="overlappedJobMgr">The overlapped job manager.</param>
+        ///  <param name="overlappedJobMgr">The overlapped job manager.</param>
         /// <param name="startupPollInterval">The scheduled startup (first run enforcement) interval.</param>
         /// </summary>
         public void Configure(OverlappedJobManager overlappedJobMgr, TimeSpan startupPollInterval)
@@ -42,7 +38,7 @@ namespace Phoenix.Framework.Threading
 
         private void OnScheduledJobFirstStartEnforceTick(OverlappedJob sender, OverlappedJobTickEventArgs e)
         {
-            foreach(var scheduledJob in this.GetTasks())
+            foreach (var scheduledJob in this.GetTasks())
             {
                 if (!scheduledJob.IsRunning && DateTime.Now > scheduledJob.FirstStartTime)
                     this.Run(scheduledJob, false);
