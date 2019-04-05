@@ -7,14 +7,14 @@ namespace Phoenix.Framework.Threading
     /// The task manager base.
     /// </summary>
     /// <typeparam name="TManageableTask">The type of manageable task.</typeparam>
-    public abstract class TaskManager<TManageableTask> : ITaskManager<TManageableTask> 
+    public abstract class TaskManager<TManageableTask> : ITaskManager<TManageableTask>
         where TManageableTask : IManageableTask
     {
         #region Private & static
 
         private List<TManageableTask> _tasks;
 
-        #endregion
+        #endregion Private & static
 
         #region Constructors
 
@@ -26,7 +26,7 @@ namespace Phoenix.Framework.Threading
             _tasks = new List<TManageableTask>();
         }
 
-        #endregion
+        #endregion Constructors
 
         #region TaskManager
 
@@ -44,7 +44,7 @@ namespace Phoenix.Framework.Threading
         /// <param name="task">The task.</param>
         protected void Unregister(TManageableTask task) => _tasks.Remove(task);
 
-        #endregion
+        #endregion TaskManager
 
         #region ITaskManager
 
@@ -84,10 +84,10 @@ namespace Phoenix.Framework.Threading
             foreach (var task in _tasks)
                 task.Terminate(TaskTerminationReason.ByUser);
 
-            for(int i = 0; i < _tasks.Count; i++)
-                this.Unregister(_tasks[i]); 
+            for (int i = 0; i < _tasks.Count; i++)
+                this.Unregister(_tasks[i]);
         }
 
-        #endregion
+        #endregion ITaskManager
     }
 }

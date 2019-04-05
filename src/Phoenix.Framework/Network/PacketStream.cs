@@ -1,8 +1,6 @@
 ﻿using Phoenix.Framework.Collections;
+
 using System;
-using System.Buffers;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
 
 namespace Phoenix.Framework.Network
@@ -12,19 +10,18 @@ namespace Phoenix.Framework.Network
     /// </summary>
     public class PacketStream : BinaryStream, IPacketStream
     {
-        #region Constructors & destructors
+        #region Constructors
 
         /// <summary>
         /// Initializes a new instance of <see cref="PacketStream"/> for writing.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
-        public PacketStream(ushort opcode) :
-            base()
+        public PacketStream(ushort opcode)
         {
             this.Opcode = opcode;
         }
 
-        #endregion
+        #endregion Constructors
 
         #region IPacketStream
 
@@ -40,44 +37,39 @@ namespace Phoenix.Framework.Network
         /// <returns>The string.</returns>
         public string ReadStringASCII(int codepage = 1251)
         {
-            var binStream = (this as IBinaryStream);
-
-            if (binStream.Mode != BinaryStreamMode.Read)
+            if (this.Mode != BinaryStreamMode.Read)
                 throw new InvalidOperationException("Cannot read from stream which is not in read mode.");
 
-            UInt16 strLength = binStream.Read<UInt16>();
+            var length = this.Read<ushort>();
+            if (length > short.MaxValue)
+                throw new IndexOutOfRangeException("Strings longer than short.MaxValue are not supported.");
 
-            if (strLength > Int16.MaxValue)
-                throw new IndexOutOfRangeException("Strings longer than Int16.MaxValue are not supported.");
-
-            if (strLength > (binStream.Length - binStream.Offset))
+            if (this.Remaining < length)
                 throw new IndexOutOfRangeException("String byte length out of binary stream bounds.");
 
-            var encoding = ASCIIEncoding.GetEncoding(codepage);
-            ICollection<Byte> strBytes = binStream.Read<Byte>(strLength);
-            return encoding.GetString(strBytes.ToArray());
+            var encoding = Encoding.GetEncoding(codepage);
+
+            var buffer = this.ReadArray<byte>(length);
+            return encoding.GetString(buffer);
         }
 
         /// <summary>
         /// Writes an ASCII string to the stream.
         /// </summary>
-        /// <param name="str">The string.</param>
+        /// <param name="value">The string.</param>
         /// <param name="codepage">The codepage.</param>
-        public void WriteStringASCII(string str, int codepage = 1251)
+        public void WriteStringASCII(string value, int codepage = 1251)
         {
-            var binStream = (this as IBinaryStream);
-
-            if (binStream.Mode != BinaryStreamMode.Write)
+            if (this.Mode != BinaryStreamMode.Write)
                 throw new InvalidOperationException("Cannot write to stream which is not in write mode.");
 
-            if (str.Length > Int16.MaxValue)
+            if (value.Length > short.MaxValue)
                 throw new IndexOutOfRangeException("Strings longer than Int16.MaxValue are not supported.");
 
-            var encoding = ASCIIEncoding.GetEncoding(codepage);
-            ICollection<byte> strBytes = encoding.GetBytes(str);
+            var encoding = Encoding.GetEncoding(codepage);
 
-            binStream.Write<UInt16>((UInt16)str.Length);
-            binStream.Write<Byte>(encoding.GetBytes(str));
+            this.Write((ushort)value.Length);
+            this.WriteArray(encoding.GetBytes(value));
         }
 
         /// <summary>
@@ -86,49 +78,39 @@ namespace Phoenix.Framework.Network
         /// <returns>The string.</returns>
         public string ReadStringUnicode()
         {
-            var binStream = (this as IBinaryStream);
-
-            if (binStream.Mode != BinaryStreamMode.Read)
+            if (this.Mode != BinaryStreamMode.Read)
                 throw new InvalidOperationException("Cannot read from stream which is not in read mode.");
 
-            UInt16 strLength = binStream.Read<UInt16>();
+            var length = this.Read<ushort>();
+            if (length > short.MaxValue)
+                throw new IndexOutOfRangeException("Strings longer than short.MaxValue are not supported.");
 
-            if (strLength > Int16.MaxValue)
-                throw new IndexOutOfRangeException("Strings longer than Int16.MaxValue are not supported.");
-
-            if ((strLength * 2) > (binStream.Length - binStream.Offset))
+            if (this.Remaining < length * 2)
                 throw new IndexOutOfRangeException("String byte length out of binary stream bounds.");
 
-            var encoding = UnicodeEncoding.Default;
-
             //Real str length (bytes) is actually two times as big because unicode uses 2 bytes per symbol.
-            ICollection<Byte> strBytes = binStream.Read<Byte>(strLength * 2);
-            return encoding.GetString(strBytes.ToArray());
+            var buffer = this.ReadArray<byte>(length * 2);
+            return Encoding.Unicode.GetString(buffer);
         }
 
         /// <summary>
         /// Writes an unicode string to the stream.
         /// </summary>
-        /// <param name="str">The string.</param>
-        public void WriteStringUnicode(string str)
+        /// <param name="value">The string.</param>
+        public void WriteStringUnicode(string value)
         {
-            var binStream = (this as IBinaryStream);
-
-            if (binStream.Mode != BinaryStreamMode.Write)
+            if (this.Mode != BinaryStreamMode.Write)
                 throw new InvalidOperationException("Cannot write to stream which is not in write mode.");
 
-            if (str.Length > Int16.MaxValue)
-                throw new IndexOutOfRangeException("Strings longer than Int16.MaxValue are not supported.");
-
-            var encoding = UnicodeEncoding.Default;
-            ICollection<byte> strBytes = encoding.GetBytes(str);
+            if (value.Length > short.MaxValue)
+                throw new IndexOutOfRangeException("Strings longer than short.MaxValue are not supported.");
 
             //Real str length (bytes) is actually two times as big because unicode uses 2 bytes per symbol,
             //but in this case we have to write the symbol count, not the byte count.
-            binStream.Write<UInt16>((UInt16)str.Length);
-            binStream.Write<Byte>(encoding.GetBytes(str));
+            this.Write((ushort)value.Length);
+            this.WriteArray(Encoding.Unicode.GetBytes(value));
         }
 
-        #endregion
+        #endregion IPacketStream
     }
 }

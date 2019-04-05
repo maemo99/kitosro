@@ -29,7 +29,7 @@ namespace Phoenix.Framework.Collections
         void Reset();
 
         /// <summary>
-        /// Gets the snapshot of 
+        /// Gets the snapshot of
         /// </summary>
         /// <returns>Array of elements.</returns>
         T[] GetSnapshot();

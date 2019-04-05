@@ -3,7 +3,6 @@ using System.Collections.Concurrent;
 
 namespace Phoenix.Framework.Collections
 {
-
     /// <summary>
     /// Simple circular buffer implementation.
     /// If the capacity is reached oldest element gets removed.
@@ -74,11 +73,10 @@ namespace Phoenix.Framework.Collections
             /// </summary>
             private BufferAction()
             {
-
             }
         }
 
-        #endregion
+        #endregion Buffer actions queued for execution during snapshot operation
 
         #region Constructors
 
@@ -100,7 +98,7 @@ namespace Phoenix.Framework.Collections
         {
         }
 
-        #endregion
+        #endregion Constructors
 
         #region ICircularBuffer
 
@@ -126,7 +124,7 @@ namespace Phoenix.Framework.Collections
         /// <param name="item"></param>
         public void Push(T item)
         {
-            if(_isTakingSnapshot)
+            if (_isTakingSnapshot)
             {
                 _actionQueue.Enqueue(
                     new BufferAction(BufferActionType.PushObject, item)
@@ -144,7 +142,7 @@ namespace Phoenix.Framework.Collections
         /// </summary>
         public void Reset()
         {
-            if(_isTakingSnapshot)
+            if (_isTakingSnapshot)
             {
                 _actionQueue.Enqueue(
                     new BufferAction(BufferActionType.Reset)
@@ -173,11 +171,12 @@ namespace Phoenix.Framework.Collections
 
             foreach (var action in _actionQueue)
             {
-                switch(action.ActionType)
+                switch (action.ActionType)
                 {
                     case BufferActionType.PushObject:
                         this.Push(action.Obj);
                         break;
+
                     case BufferActionType.Reset:
                         this.Reset();
                         break;
@@ -189,7 +188,7 @@ namespace Phoenix.Framework.Collections
             return result;
         }
 
-        #endregion
+        #endregion ICircularBuffer
 
         #region IDisposable
 
@@ -212,13 +211,13 @@ namespace Phoenix.Framework.Collections
             if (_isDisposed)
                 return;
 
-            if(disposing)
+            if (disposing)
             {
             }
 
             _isDisposed = true;
         }
 
-        #endregion
+        #endregion IDisposable
     }
 }

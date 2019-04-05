@@ -1,5 +1,4 @@
 ﻿using Phoenix.Framework.Collections;
-using System;
 
 namespace Phoenix.Framework.Network
 {
@@ -8,7 +7,7 @@ namespace Phoenix.Framework.Network
     /// All SRO strings are prefixed by two bytes length.
     /// Length of unicode is count of bytes / 2.
     /// </summary>
-    public interface IPacketStream : IBinaryStream, IDisposable
+    public interface IPacketStream : IBinaryStream
     {
         /// <summary>
         /// Gets the packet opcode.

@@ -5,8 +5,8 @@ namespace Phoenix.Framework.Threading
     /// <summary>
     /// The task manager interface.
     /// </summary>
-    public interface ITaskManager<TManageableTask> where 
-        TManageableTask: IManageableTask
+    public interface ITaskManager<TManageableTask> where
+        TManageableTask : IManageableTask
     {
         /// <summary>
         /// Starts execution of given task.

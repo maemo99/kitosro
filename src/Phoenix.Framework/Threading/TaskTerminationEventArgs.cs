@@ -61,12 +61,11 @@ namespace Phoenix.Framework.Threading
         }
 
         /// <summary>
-        /// Prevents initialization of a new instance of <see cref="TaskTerminatedEventArgs"/> if 
+        /// Prevents initialization of a new instance of <see cref="TaskTerminatedEventArgs"/> if
         /// no valid constructor argument supplied.
         /// </summary>
         private TaskTerminatedEventArgs()
         {
-
         }
     }
 }

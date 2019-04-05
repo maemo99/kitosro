@@ -1,23 +1,8 @@
 ﻿using System;
+using System.IO;
 
 namespace Phoenix.Framework.Collections
 {
-    /// <summary>
-    /// The binary stream mode.
-    /// </summary>
-    public enum BinaryStreamMode
-    {
-        /// <summary>
-        /// Stream is is read-only mode.
-        /// </summary>
-        Read,
-
-        /// <summary>
-        /// Stream is in write-only mode.
-        /// </summary>
-        Write
-    }
-
     /// <summary>
     /// The binary stream interface. By default the stream is in write mode (once created).
     /// </summary>
@@ -39,6 +24,11 @@ namespace Phoenix.Framework.Collections
         int Offset { get; }
 
         /// <summary>
+        /// Gets the remaining byts in the current stream.
+        /// </summary>
+        int Remaining { get; }
+
+        /// <summary>
         /// Switches the stream mode.
         /// </summary>
         /// <param name="mode">The new mode.</param>
@@ -48,14 +38,15 @@ namespace Phoenix.Framework.Collections
         /// Seeks the stream to given offset.
         /// </summary>
         /// <param name="offset">The offset.</param>
-        void Seek(int offset);
+        /// <param name="seekOrigin">The seekOrigin.</param>
+        void Seek(int offset, SeekOrigin seekOrigin = SeekOrigin.Begin);
 
         /// <summary>
         /// Reads an value from the stream.
         /// </summary>
         /// <typeparam name="T">The type of value.</typeparam>
         /// <returns>The value.</returns>
-        T Read<T>();
+        T Read<T>() where T : unmanaged;
 
         /// <summary>
         /// Reads an array of items of given type.
@@ -63,38 +54,64 @@ namespace Phoenix.Framework.Collections
         /// <typeparam name="T">The type of array.</typeparam>
         /// <param name="count">The count of items.</param>
         /// <returns>The array.</returns>
-        T[] ReadArray<T>(int count);
+        T[] ReadArray<T>(int count) where T : unmanaged;
 
         /// <summary>
-        /// Writes an value to the stream.
+        /// Reads <see cref="Memory{T}"/> from the stream.
+        /// </summary>
+        /// <typeparam name="T">Type of the array.</typeparam>
+        /// <param name="destination">destination of the items</param>
+        void ReadArray<T>(in Memory<T> destination) where T : unmanaged;
+
+        /// <summary>
+        /// Reads <see cref="Span{T}"/> from the stream.
+        /// </summary>
+        /// <typeparam name="T">Type of the array.</typeparam>
+        /// <param name="destination">destination of the items</param>
+        void ReadArray<T>(in Span<T> destination) where T : unmanaged;
+
+        /// <summary>
+        /// Writes a value to the stream.
         /// </summary>
         /// <typeparam name="T">The type of value.</typeparam>
         /// <param name="value">The value.</param>
-        void Write<T>(T value);
+        void Write<T>(T value) where T : unmanaged;
+
+        /// <summary>
+        /// Writes a value to the stream.
+        /// </summary>
+        /// <typeparam name="T">The type of value.</typeparam>
+        /// <param name="value">The value.</param>
+        void Write<T>(ref T value) where T : unmanaged;
 
         /// <summary>
         /// Writes an array of items to the stream.
         /// </summary>
         /// <typeparam name="T">The type of array.</typeparam>
-        /// <param name="arr">The array.</param>
+        /// <param name="values">The array.</param>
+        void WriteArray<T>(in T[] values) where T : unmanaged;
+
+        /// <summary>
+        /// Writes an array of items to the stream.
+        /// </summary>
+        /// <typeparam name="T">The type of array.</typeparam>
+        /// <param name="values">The array.</param>
         /// <param name="offset">The starting offset.</param>
         /// <param name="count">The count of items.</param>
-        void WriteArray<T>(T[] arr, int offset, int count);
+        void WriteArray<T>(in T[] values, int offset, int count) where T : unmanaged;
 
         /// <summary>
-        /// Reads an enumeration from the stream.
+        /// Writes an array of items to the stream.
         /// </summary>
-        /// <typeparam name="TEnum">The type of enum.</typeparam>
-        /// <returns>The enum.</returns>
-        TEnum ReadEnum<TEnum>() where
-            TEnum : IComparable, IFormattable, IConvertible;
+        /// <typeparam name="T">Type of array.</typeparam>
+        /// <param name="source">Span with items</param>
+        void WriteArray<T>(in ReadOnlySpan<T> source) where T : unmanaged;
 
         /// <summary>
-        /// Writes an enumeration to the stream.
+        /// Writes an array of items to the stream.
         /// </summary>
-        /// <typeparam name="TEnum">The type of enum.</typeparam>
-        /// <param name="enum">The enum.</param>
-        void WriteEnum<TEnum>(TEnum @enum) where
-            TEnum : IComparable, IFormattable, IConvertible;
+        /// <typeparam name="T">Type of array.</typeparam>
+        /// <param name="source">Memory with items</param>
+        void WriteArray<T>(in ReadOnlyMemory<T> source) where T : unmanaged;
     }
 }

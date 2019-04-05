@@ -41,6 +41,9 @@
             Gets the current stream offset (position).
             </summary>
         </member>
+        <member name="P:Phoenix.Framework.Collections.BinaryStream.Remaining">
+            <inheritdoc />
+        </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Read``1">
             <summary>
             Reads an value from the stream.
@@ -48,52 +51,32 @@
             <typeparam name="T">The type of value.</typeparam>
             <returns>The value.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.Read``1(System.Int32)">
-            <summary>
-            Reads an collection if items of given type.
-            </summary>
-            <typeparam name="T">The type of items.</typeparam>
-            <param name="count">The count of items.</param>
-            <returns>The collection.</returns>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Memory{``0}@)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0[])">
-            <summary>
-            Writes values to the stream.
-            </summary>
-            <typeparam name="T">The type of value.</typeparam>
-            <param name="items">The items.</param>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Span{``0}@)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(System.Int32,System.Int32,``0[])">
-            <summary>
-            Writes items to the stream.
-            </summary>
-            <typeparam name="T">The type of items.</typeparam>
-            <param name="offset">The starting offset.</param>
-            <param name="count">The count of items.</param>
-            <param name="items">The items.</param>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Int32)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(System.Collections.Generic.List{``0},System.Int32,System.Int32)">
-            <summary>
-            Writes an collection (list) of items to the stream. 
-            </summary>
-            <typeparam name="T">The type of items.</typeparam>
-            <param name="items">The list of items.</param>
-            <param name="offset">The starting offset.</param>
-            <param name="count">The count of items.</param>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadEnum``1">
-            <summary>
-            Reads an enumeration from the stream.
-            </summary>
-            <typeparam name="TEnum">The type of enum.</typeparam>
-            <returns>The enum.</returns>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0@)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteEnum``1(``0)">
-            <summary>
-            Writes an enumeration to the stream.
-            </summary>
-            <typeparam name="TEnum">The type of enum.</typeparam>
-            <param name="enum">The enum.</param>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(``0[]@)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(``0[]@,System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(System.ReadOnlyMemory{``0}@)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(System.ReadOnlySpan{``0}@)">
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Dispose">
             <summary>
@@ -105,6 +88,21 @@
             The <see cref="M:System.IDisposable.Dispose"/> implementation.
             </summary>
             <param name="disposing">The disposal flag.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Collections.BinaryStreamMode">
+            <summary>
+            The binary stream mode.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Read">
+            <summary>
+            Stream is is read-only mode.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Write">
+            <summary>
+            Stream is in write-only mode.
+            </summary>
         </member>
         <member name="T:Phoenix.Framework.Collections.CircularBuffer`1">
             <summary>
@@ -210,24 +208,9 @@
             </summary>
             <param name="disposing">The disposal flag.</param>
         </member>
-        <member name="T:Phoenix.Framework.Collections.BinaryStreamMode">
-            <summary>
-            The binary stream mode.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Read">
-            <summary>
-            Stream is is read-only mode.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Write">
-            <summary>
-            Stream is in write-only mode.
-            </summary>
-        </member>
         <member name="T:Phoenix.Framework.Collections.IBinaryStream">
             <summary>
-            The binary stream interface.
+            The binary stream interface. By default the stream is in write mode (once created).
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.IBinaryStream.Mode">
@@ -245,6 +228,24 @@
             Gets the current stream offset (position).
             </summary>
         </member>
+        <member name="P:Phoenix.Framework.Collections.IBinaryStream.Remaining">
+            <summary>
+            Gets the remaining byts in the current stream.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.SwitchMode(Phoenix.Framework.Collections.BinaryStreamMode)">
+            <summary>
+            Switches the stream mode.
+            </summary>
+            <param name="mode">The new mode.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Seek(System.Int32,System.IO.SeekOrigin)">
+            <summary>
+            Seeks the stream to given offset.
+            </summary>
+            <param name="offset">The offset.</param>
+            <param name="seekOrigin">The seekOrigin.</param>
+        </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.Read``1">
             <summary>
             Reads an value from the stream.
@@ -252,52 +253,71 @@
             <typeparam name="T">The type of value.</typeparam>
             <returns>The value.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Read``1(System.Int32)">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Int32)">
             <summary>
-            Reads an collection if items of given type.
+            Reads an array of items of given type.
             </summary>
-            <typeparam name="T">The type of items.</typeparam>
+            <typeparam name="T">The type of array.</typeparam>
             <param name="count">The count of items.</param>
-            <returns>The collection.</returns>
+            <returns>The array.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(``0[])">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Memory{``0}@)">
             <summary>
-            Writes value to the stream.
+            Reads <see cref="T:System.Memory`1"/> from the stream.
+            </summary>
+            <typeparam name="T">Type of the array.</typeparam>
+            <param name="destination">destination of the items</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Span{``0}@)">
+            <summary>
+            Reads <see cref="T:System.Span`1"/> from the stream.
+            </summary>
+            <typeparam name="T">Type of the array.</typeparam>
+            <param name="destination">destination of the items</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(``0)">
+            <summary>
+            Writes a value to the stream.
             </summary>
             <typeparam name="T">The type of value.</typeparam>
             <param name="value">The value.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(System.Int32,System.Int32,``0[])">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(``0@)">
             <summary>
-            Writes items to the stream.
+            Writes a value to the stream.
             </summary>
-            <typeparam name="T">The type of items.</typeparam>
+            <typeparam name="T">The type of value.</typeparam>
+            <param name="value">The value.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(``0[]@)">
+            <summary>
+            Writes an array of items to the stream.
+            </summary>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="values">The array.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(``0[]@,System.Int32,System.Int32)">
+            <summary>
+            Writes an array of items to the stream.
+            </summary>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="values">The array.</param>
             <param name="offset">The starting offset.</param>
             <param name="count">The count of items.</param>
-            <param name="items">The items.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(System.Collections.Generic.List{``0},System.Int32,System.Int32)">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(System.ReadOnlySpan{``0}@)">
             <summary>
-            Writes an collection (list) of items to the stream. 
+            Writes an array of items to the stream.
             </summary>
-            <typeparam name="T">The type of items.</typeparam>
-            <param name="items">The list of items.</param>
-            <param name="offset">The starting offset.</param>
-            <param name="count">The count of items.</param>
+            <typeparam name="T">Type of array.</typeparam>
+            <param name="source">Span with items</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadEnum``1">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(System.ReadOnlyMemory{``0}@)">
             <summary>
-            Reads an enumeration from the stream.
+            Writes an array of items to the stream.
             </summary>
-            <typeparam name="TEnum">The type of enum.</typeparam>
-            <returns>The enum.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteEnum``1(``0)">
-            <summary>
-            Writes an enumeration to the stream.
-            </summary>
-            <typeparam name="TEnum">The type of enum.</typeparam>
-            <param name="enum">The enum.</param>
+            <typeparam name="T">Type of array.</typeparam>
+            <param name="source">Memory with items</param>
         </member>
         <member name="T:Phoenix.Framework.Collections.ICircularBuffer`1">
             <summary>
@@ -327,7 +347,7 @@
         </member>
         <member name="M:Phoenix.Framework.Collections.ICircularBuffer`1.GetSnapshot">
             <summary>
-            Gets the snapshot of 
+            Gets the snapshot of
             </summary>
             <returns>Array of elements.</returns>
         </member>
@@ -682,7 +702,7 @@
             <summary>
             Writes an ASCII string to the stream.
             </summary>
-            <param name="str">The string.</param>
+            <param name="value">The string.</param>
             <param name="codepage">The codepage.</param>
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringUnicode">
@@ -695,7 +715,7 @@
             <summary>
             Writes an unicode string to the stream.
             </summary>
-            <param name="str">The string.</param>
+            <param name="value">The string.</param>
         </member>
         <member name="T:Phoenix.Framework.Network.PipelinedPacketReader">
             <summary>
@@ -733,13 +753,13 @@
             </summary>
             <param name="packet">The packet instance.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.SerializePacketsAsync">
+        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.SerializePackets(System.Threading.CancellationTokenSource)">
             <summary>
             Serializes queued packets into raw buffers.
             </summary>
             <returns></returns>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync" -->
+        <!-- Ungültiger XML-Kommentar wurde für den Member "M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync" ignoriert -->
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>
             The interface for manageable task.
@@ -879,7 +899,7 @@
             The overlapped job manager.
             </summary>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Threading.OverlappedJobManager.CreateJob(System.Boolean,System.TimeSpan)" -->
+        <!-- Ungültiger XML-Kommentar wurde für den Member "M:Phoenix.Framework.Threading.OverlappedJobManager.CreateJob(System.Boolean,System.TimeSpan)" ignoriert -->
         <member name="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs">
             <summary>
             The overlapped job tick event args.
@@ -1032,7 +1052,7 @@
             Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ScheduledJobManager"/>.
             </summary>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Threading.ScheduledJobManager.Configure(Phoenix.Framework.Threading.OverlappedJobManager,System.TimeSpan)" -->
+        <!-- Ungültiger XML-Kommentar wurde für den Member "M:Phoenix.Framework.Threading.ScheduledJobManager.Configure(Phoenix.Framework.Threading.OverlappedJobManager,System.TimeSpan)" ignoriert -->
         <member name="T:Phoenix.Framework.Threading.TaskManager`1">
             <summary>
             The task manager base.
@@ -1127,7 +1147,7 @@
         </member>
         <member name="M:Phoenix.Framework.Threading.TaskTerminatedEventArgs.#ctor">
             <summary>
-            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs"/> if 
+            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs"/> if
             no valid constructor argument supplied.
             </summary>
         </member>
