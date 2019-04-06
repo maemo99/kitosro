@@ -1,4 +1,5 @@
 ﻿using Phoenix.Framework.Collections;
+
 using System;
 using System.Buffers;
 using System.Collections.Concurrent;
@@ -18,15 +19,14 @@ namespace Phoenix.Framework.Network
 
         private ConcurrentQueue<BinaryStream> _dataStreams;
         private CancellationTokenSource _cancellationTokenSource;
-        private UInt16 _packetDataSize;
+        private ushort _packetDataSize;
         private bool _isPacketDataSizeReceived;
         private Pipe _pipe;
 
         //Temporal data stream (also contains the data size prefix).
         private BinaryStream _tmpDataStream;
 
-        #endregion
-
+        #endregion Private & static
 
         #region Constructors
 
@@ -46,7 +46,7 @@ namespace Phoenix.Framework.Network
             _tmpDataStream = new BinaryStream();
         }
 
-        #endregion
+        #endregion Constructors
 
         #region PacketPipeReader
 
@@ -59,49 +59,50 @@ namespace Phoenix.Framework.Network
             {
                 if (!_isPacketDataSizeReceived)
                 {
-                    ReadOnlySequence<byte> sizeBuffer = buffer.Slice(buffer.Start, sizeof(UInt16));
+                    ReadOnlySequence<byte> sizeBuffer = buffer.Slice(buffer.Start, sizeof(ushort));
+
+                    // TODO: Avoid allocation from ToArray()
+                    //SetDataSizeFromSequence(sizeBuffer, ref _packetDataSize);
                     _packetDataSize = BitConverter.ToUInt16(sizeBuffer.ToArray(), 0);
+
                     _isPacketDataSizeReceived = true;
                 }
 
                 //2 bytes data length prefix
-                //count of bytes that need to be still received from the pipe... 
+                //count of bytes that need to be still received from the pipe...
                 //may be done in multiple IO ops.
-                long expectedRemainStreamBytes = (_packetDataSize + sizeof(UInt16)) - _tmpDataStream.Length;
+                long expectedRemainStreamBytes = (_packetDataSize + sizeof(ushort)) - _tmpDataStream.Length;
 
                 //Write the buffer content to our temporal stream if packet is not fully received yet.
-                if (_tmpDataStream.Length != (_packetDataSize + sizeof(UInt16)))
+                if (_tmpDataStream.Length != (_packetDataSize + sizeof(ushort)))
                 {
+                    // I hope I didn't break anything, but this is now allocation free.
+                    ReadOnlySequence<byte> chunk = buffer;
                     if (buffer.Length >= expectedRemainStreamBytes)
-                    {
-                        ReadOnlySequence<byte> chunk = 
-                            buffer.Slice(buffer.Start, expectedRemainStreamBytes);
+                        chunk = buffer.Slice(buffer.Start, expectedRemainStreamBytes);
 
-                        _tmpDataStream.Write<byte>(chunk.ToArray());
-                        remainRead -= expectedRemainStreamBytes;
-                    }
-                    else
-                    {
-                        _tmpDataStream.Write<byte>(buffer.ToArray());
-                        remainRead -= buffer.Length;
-                    }
+                    // write all segements in chunk to stream
+                    var segmentPosition = chunk.Start;
+                    while (chunk.TryGet(ref segmentPosition, out ReadOnlyMemory<byte> segmentMemory, true))
+                        _tmpDataStream.WriteArray(segmentMemory);
+
+                    remainRead -= chunk.Length;
                 }
 
                 //The temporal stream was completely received.
                 //We need to check the full stream size, including the data prefix (2 bytes).
-                if (_tmpDataStream.Length == (_packetDataSize + sizeof(UInt16)))
+                if (_tmpDataStream.Length == (_packetDataSize + sizeof(ushort)))
                 {
                     _tmpDataStream.PrepareForReading();
                     _dataStreams.Enqueue(_tmpDataStream);
 
-                    if(remainRead != 0)
+                    if (remainRead != 0)
                         buffer = buffer.Slice(expectedRemainStreamBytes, remainRead);
 
                     //Prepare to decode next packet
                     _tmpDataStream = new BinaryStream();
                     _isPacketDataSizeReceived = false;
                 }
-
             } while (remainRead > 0 && !_cancellationTokenSource.IsCancellationRequested);
 
             _pipe.Reader.AdvanceTo(bufferEnd);
@@ -121,24 +122,19 @@ namespace Phoenix.Framework.Network
                 //Dispose once consumed.
                 using (rawStream)
                 {
-                    UInt16 dataLength = rawStream.Read<UInt16>();
-
-                    if(dataLength < MinimumPacketDataSize)
+                    var dataLength = rawStream.Read<ushort>();
+                    if (dataLength < MinimumPacketDataSize)
                         throw new InvalidOperationException("Minimum packet data size is 4 bytes (opcode/security).");
 
-                    if (dataLength != (rawStream.Length - sizeof(UInt16)))
+                    if (dataLength != (rawStream.Length - sizeof(ushort)))
                         throw new InvalidOperationException("Invalid packet data length");
 
-                    UInt16 opcode = rawStream.Read<UInt16>();
-                    UInt16 securityBytes = rawStream.Read<UInt16>();
+                    var opcode = rawStream.Read<ushort>();
+                    var securityBytes = rawStream.Read<ushort>();
+                    var data = rawStream.ReadArray<byte>(dataLength);
 
                     var packetStream = new PacketStream(opcode);
-
-                    ICollection<byte> packetBody =
-                        rawStream.Read<byte>(rawStream.Length - rawStream.Offset);
-
-                    //The actual packet body.
-                    packetStream.Write<byte>(packetBody as List<byte>, 0, packetBody.Count);
+                    packetStream.WriteArray(data);
                     packetStream.PrepareForReading();
 
                     packets.Add(packetStream);
@@ -150,10 +146,10 @@ namespace Phoenix.Framework.Network
 
         public async Task StartDecodingPacketsAsync()
         {
-            while(!_cancellationTokenSource.IsCancellationRequested)
+            while (!_cancellationTokenSource.IsCancellationRequested)
             {
                 ReadResult result = await _pipe.Reader.ReadAsync().
-                    ConfigureAwait(continueOnCapturedContext: false);
+                    ConfigureAwait(false);
 
                 ReadOnlySequence<byte> buffer = result.Buffer;
                 //Console.WriteLine($"[PacketPipeReader] - reading {result.Buffer.Length} bytes from the pipe");
@@ -162,7 +158,7 @@ namespace Phoenix.Framework.Network
                 if (buffer.Length > 0)
                 {
                     await DecodeRawStreamsAsync(buffer).
-                        ConfigureAwait(continueOnCapturedContext: false);
+                        ConfigureAwait(false);
                 }
 
                 if (result.IsCompleted)
@@ -171,6 +167,6 @@ namespace Phoenix.Framework.Network
             _pipe.Reader.Complete();
         }
 
-        #endregion
+        #endregion PacketPipeReader
     }
 }

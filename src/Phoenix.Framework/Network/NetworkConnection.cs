@@ -1,10 +1,9 @@
 ﻿using System;
 using System.Buffers;
 using System.IO.Pipelines;
-using System.Threading.Tasks;
-using Phoenix.Framework.Threading;
 using System.Net.Sockets;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
@@ -17,11 +16,11 @@ namespace Phoenix.Framework.Network
 
         //Pipe & reader for the client -> server
         private Pipe _recvPipe;
+
         private Pipe _sendPipe;
         private bool _isDisposed;
 
-
-        #endregion
+        #endregion Private & static
 
         public PipelinedPacketReader PacketReader { get; private set; }
         public PipelinedPacketWriter PacketWriter { get; private set; }
@@ -41,7 +40,7 @@ namespace Phoenix.Framework.Network
 
         public void StartDecodingPackets() => this.PacketReader.StartDecodingPacketsAsync();
 
-        #endregion
+        #endregion Constructors
 
         #region INetworkConnection
 
@@ -65,17 +64,17 @@ namespace Phoenix.Framework.Network
         /// </summary>
         public event DataReceivedEventHandler DataReceived = (s, e) => { };
 
-           /// <summary>
-           /// Starts receiving data from the client.
-           /// </summary>
-           /// <returns></returns>
+        /// <summary>
+        /// Starts receiving data from the client.
+        /// </summary>
+        /// <returns></returns>
         public async Task StartReceivingData()
         {
             //Start filling the recv pipe.
-            while(true)
+            while (true)
             {
                 Memory<byte> buffer = _recvPipe.Writer.GetMemory(512);
-              
+
                 try
                 {
                     int bytesRead = await _socket.ReceiveAsync(buffer, SocketFlags.None);
@@ -85,18 +84,17 @@ namespace Phoenix.Framework.Network
                     //Dispatch to serializer...
                     _recvPipe.Writer.Advance(bytesRead);
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     Console.WriteLine(ex.ToString());
                     break;
                 }
 
-                FlushResult result = 
+                FlushResult result =
                     await _recvPipe.Writer.FlushAsync().ConfigureAwait(false);
 
                 if (result.IsCompleted)
                     break;
-
             }
 
             _recvPipe.Writer.Complete();
@@ -105,18 +103,21 @@ namespace Phoenix.Framework.Network
         public async Task FlushOutgoingBuffers()
         {
             await this.PacketWriter.FillOutgoingDataPipeAsync().
-                ConfigureAwait(continueOnCapturedContext: false);
+                ConfigureAwait(false);
 
-            ReadResult readResult = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token).
-                ConfigureAwait(continueOnCapturedContext: false);
+            ReadResult result = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token).
+                ConfigureAwait(false);
 
+            var sequencePosition = result.Buffer.Start;
+            while (result.Buffer.TryGet(ref sequencePosition, out ReadOnlyMemory<byte> memory, true))
+                await _socket.SendAsync(memory, SocketFlags.None).ConfigureAwait(false);
 
-            await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None).
-                ConfigureAwait(continueOnCapturedContext: false);
+            //await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None).
+            //    ConfigureAwait(false);
 
             //test
-          
-            _sendPipe.Reader.AdvanceTo(readResult.Buffer.End);
+
+            _sendPipe.Reader.AdvanceTo(result.Buffer.End);
         }
 
         /// <summary>
@@ -132,7 +133,7 @@ namespace Phoenix.Framework.Network
             catch { }
         }
 
-        #endregion
+        #endregion INetworkConnection
 
         #region IDisposable
 
@@ -163,7 +164,6 @@ namespace Phoenix.Framework.Network
             _isDisposed = true;
         }
 
-
-        #endregion
+        #endregion IDisposable
     }
 }

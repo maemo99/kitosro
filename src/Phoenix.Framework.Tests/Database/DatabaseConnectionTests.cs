@@ -8,7 +8,6 @@ namespace Phoenix.Framework.Tests
         [TestMethod]
         public void ConnectionShouldFailWhenInvalidConnectionString()
         {
-
         }
     }
 }

@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+
 using Phoenix.Framework.Collections;
 
 namespace Phoenix.Framework.Tests
@@ -10,7 +11,7 @@ namespace Phoenix.Framework.Tests
     public class CircularBufferTests
     {
         /// <summary>
-        /// Checks if the circular buffer capacity does not go over the max capacity and 
+        /// Checks if the circular buffer capacity does not go over the max capacity and
         /// the oldest element is propertly removed.
         /// </summary>
         [TestMethod]

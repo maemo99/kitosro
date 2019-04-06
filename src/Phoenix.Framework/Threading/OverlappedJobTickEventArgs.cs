@@ -26,7 +26,6 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         private OverlappedJobTickEventArgs()
         {
-
         }
     }
 }

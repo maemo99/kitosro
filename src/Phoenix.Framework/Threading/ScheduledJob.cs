@@ -21,7 +21,7 @@ namespace Phoenix.Framework.Threading
         private ScheduledJobEventKind _lastState;
         private bool _isDisposed;
 
-        #endregion
+        #endregion Private & static
 
         #region Constructors
 
@@ -31,7 +31,6 @@ namespace Phoenix.Framework.Threading
         public ScheduledJob() :
             base()
         {
-            
         }
 
         /// <summary>
@@ -72,14 +71,16 @@ namespace Phoenix.Framework.Threading
             ScheduledJobEventKind nextState;
 
             //Next state must be the opposite.
-            switch(_lastState)
+            switch (_lastState)
             {
                 case ScheduledJobEventKind.Ended:
                     nextState = ScheduledJobEventKind.Started;
                     break;
+
                 case ScheduledJobEventKind.Started:
                     nextState = ScheduledJobEventKind.Ended;
                     break;
+
                 default:
                     throw new InvalidOperationException("Unknown scheduled job event kind / state.");
             }
@@ -102,7 +103,7 @@ namespace Phoenix.Framework.Threading
                 this.Terminate(TaskTerminationReason.ByUser);
         }
 
-        #endregion
+        #endregion Constructors
 
         #region ScheduledJob
 
@@ -126,7 +127,7 @@ namespace Phoenix.Framework.Threading
         /// </summary>
         public event ScheduledJobEventHandler OnStateChanged = (s, e) => { };
 
-        #endregion
+        #endregion ScheduledJob
 
         #region IManageableTask
 
@@ -157,7 +158,7 @@ namespace Phoenix.Framework.Threading
             _lastState = ScheduledJobEventKind.Ended;
         }
 
-        #endregion
+        #endregion IManageableTask
 
         #region IDisposable
 
@@ -188,6 +189,6 @@ namespace Phoenix.Framework.Threading
             _isDisposed = true;
         }
 
-        #endregion
+        #endregion IDisposable
     }
 }
