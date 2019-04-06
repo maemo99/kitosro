@@ -27,29 +27,25 @@
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Mode">
-            <summary>
-            Gets or sets the stream mode.
-            </summary>
+            <inheritdoc />
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Length">
-            <summary>
-            Gets the current stream length.
-            </summary>
+            <inheritdoc />
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Offset">
-            <summary>
-            Gets the current stream offset (position).
-            </summary>
+            <inheritdoc />
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Remaining">
             <inheritdoc />
         </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Seek(System.Int32,System.IO.SeekOrigin)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.SwitchMode(Phoenix.Framework.Collections.BinaryStreamMode)">
+            <inheritdoc />
+        </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Read``1">
-            <summary>
-            Reads an value from the stream.
-            </summary>
-            <typeparam name="T">The type of value.</typeparam>
-            <returns>The value.</returns>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Memory{``0}@)">
             <inheritdoc />
@@ -88,21 +84,6 @@
             The <see cref="M:System.IDisposable.Dispose"/> implementation.
             </summary>
             <param name="disposing">The disposal flag.</param>
-        </member>
-        <member name="T:Phoenix.Framework.Collections.BinaryStreamMode">
-            <summary>
-            The binary stream mode.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Read">
-            <summary>
-            Stream is is read-only mode.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Write">
-            <summary>
-            Stream is in write-only mode.
-            </summary>
         </member>
         <member name="T:Phoenix.Framework.Collections.CircularBuffer`1">
             <summary>
@@ -208,6 +189,21 @@
             </summary>
             <param name="disposing">The disposal flag.</param>
         </member>
+        <member name="T:Phoenix.Framework.Collections.BinaryStreamMode">
+            <summary>
+            The binary stream mode.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Read">
+            <summary>
+            Stream is is read-only mode.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Write">
+            <summary>
+            Stream is in write-only mode.
+            </summary>
+        </member>
         <member name="T:Phoenix.Framework.Collections.IBinaryStream">
             <summary>
             The binary stream interface. By default the stream is in write mode (once created).
@@ -237,7 +233,7 @@
             <summary>
             Switches the stream mode.
             </summary>
-            <param name="mode">The new mode.</param>
+            <param name="newMode">The new mode.</param>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.Seek(System.Int32,System.IO.SeekOrigin)">
             <summary>
@@ -759,7 +755,7 @@
             </summary>
             <returns></returns>
         </member>
-        <!-- Ungültiger XML-Kommentar wurde für den Member "M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync" ignoriert -->
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync" -->
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>
             The interface for manageable task.
@@ -899,7 +895,7 @@
             The overlapped job manager.
             </summary>
         </member>
-        <!-- Ungültiger XML-Kommentar wurde für den Member "M:Phoenix.Framework.Threading.OverlappedJobManager.CreateJob(System.Boolean,System.TimeSpan)" ignoriert -->
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Threading.OverlappedJobManager.CreateJob(System.Boolean,System.TimeSpan)" -->
         <member name="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs">
             <summary>
             The overlapped job tick event args.
@@ -1052,7 +1048,7 @@
             Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ScheduledJobManager"/>.
             </summary>
         </member>
-        <!-- Ungültiger XML-Kommentar wurde für den Member "M:Phoenix.Framework.Threading.ScheduledJobManager.Configure(Phoenix.Framework.Threading.OverlappedJobManager,System.TimeSpan)" ignoriert -->
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Threading.ScheduledJobManager.Configure(Phoenix.Framework.Threading.OverlappedJobManager,System.TimeSpan)" -->
         <member name="T:Phoenix.Framework.Threading.TaskManager`1">
             <summary>
             The task manager base.

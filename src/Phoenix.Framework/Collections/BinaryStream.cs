@@ -74,8 +74,8 @@ namespace Phoenix.Framework.Collections
         /// <inheritdoc />
         public void Seek(int offset, SeekOrigin seekOrigin = SeekOrigin.Begin)
         {
-            if (this.Mode == BinaryStreamMode.Write)
-                throw new InvalidOperationException("Cannot seek stream while in read mode.");
+            if (offset > this.Length)
+                throw new IndexOutOfRangeException("Trying to seek outside stream bounds.");
 
             _memoryStream.Seek(offset, seekOrigin);
         }
@@ -85,6 +85,9 @@ namespace Phoenix.Framework.Collections
         {
             if (this.Mode == newMode)
                 return;
+
+            //Must be set before seek call, otherwise Seek will fail
+            this.Mode = newMode;
 
             if (newMode == BinaryStreamMode.Read)
             {
@@ -102,7 +105,7 @@ namespace Phoenix.Framework.Collections
                 this.Seek(0, SeekOrigin.End);
             }
 
-            this.Mode = newMode;
+
         }
 
 

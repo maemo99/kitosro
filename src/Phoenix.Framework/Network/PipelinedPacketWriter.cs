@@ -34,7 +34,7 @@ namespace Phoenix.Framework.Network
         /// <param name="packet">The packet instance.</param>
         public void EnqueuePacket(PacketStream packet)
         {
-            packet.PrepareForReading();
+            packet.SwitchMode(BinaryStreamMode.Read);
             _packetQueue.Enqueue(packet);
         }
 
@@ -61,7 +61,7 @@ namespace Phoenix.Framework.Network
 
                     var packetData = packet.ReadArray<byte>(packet.Length);
                     rawStream.WriteArray(packetData);
-                    rawStream.PrepareForReading();
+                    rawStream.SwitchMode(BinaryStreamMode.Read);
 
                     result.Enqueue(rawStream);
                 }

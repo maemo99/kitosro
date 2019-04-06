@@ -38,7 +38,7 @@ namespace Phoenix.GlobalManager
                 await conn.FlushOutgoingBuffers();
 
                 Thread.Sleep(10);
-                conn.Dispose();
+               // conn.Dispose();
                 // conn.Dispose();
             }
         }
@@ -65,7 +65,7 @@ namespace Phoenix.GlobalManager
                 //create tcp client
                 Task.Factory.StartNew(() =>
                 {
-                    while (true)
+                   // while (true)
                     {
                         Thread.Sleep(100);
                         try
@@ -87,8 +87,8 @@ namespace Phoenix.GlobalManager
 
                             complete++;
                             Console.Title = complete.ToString();
-                            tcpClient1.Close();
-                            tcpClient1.Dispose();
+                           // tcpClient1.Close();
+                           // tcpClient1.Dispose();
                         }
                         catch { Console.WriteLine("err..."); }
                     }

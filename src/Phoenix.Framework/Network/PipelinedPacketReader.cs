@@ -46,7 +46,7 @@ namespace Phoenix.Framework.Network
             _tmpDataStream = new BinaryStream();
         }
 
-        #endregion Constructors
+        #endregion
 
         #region PacketPipeReader
 
@@ -93,7 +93,7 @@ namespace Phoenix.Framework.Network
                 //We need to check the full stream size, including the data prefix (2 bytes).
                 if (_tmpDataStream.Length == (_packetDataSize + sizeof(ushort)))
                 {
-                    _tmpDataStream.PrepareForReading();
+                    _tmpDataStream.SwitchMode(BinaryStreamMode.Read);
                     _dataStreams.Enqueue(_tmpDataStream);
 
                     if (remainRead != 0)
@@ -135,7 +135,7 @@ namespace Phoenix.Framework.Network
 
                     var packetStream = new PacketStream(opcode);
                     packetStream.WriteArray(data);
-                    packetStream.PrepareForReading();
+                    packetStream.SwitchMode(BinaryStreamMode.Read);
 
                     packets.Add(packetStream);
                 }
@@ -167,6 +167,6 @@ namespace Phoenix.Framework.Network
             _pipe.Reader.Complete();
         }
 
-        #endregion PacketPipeReader
+        #endregion
     }
 }
