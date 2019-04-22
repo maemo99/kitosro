@@ -103,7 +103,7 @@ namespace Phoenix.Framework.Network
                         {
                             if (this._massivePacket == null)
                             {
-                                // throw Exception!
+                                // throw Exception!!
                             }
                             this._massivePacket.WriteArray<byte>(new ReadOnlyMemory<byte>(_tmpStream.ReadArray<byte>(_tmpStream.Length - 1)));
                             this._massiveCount--;
