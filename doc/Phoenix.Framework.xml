@@ -6,13 +6,16 @@
     <members>
         <member name="T:Phoenix.Framework.Collections.BinaryStream">
             <summary>
-            The simple binary stream implementation.
-            Thanks Daxter for the idea for this :).
+            Binary stream implementation.
+            Thanks to Daxter for the original impl with Span/Memory.
+            Note that .NET framework does not have support for memory marshal, unmanaged keyword
+            and CreateSpan (at least as far as I know).
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.#ctor">
             <summary>
             Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/>.
+            The stream is in write mode by default.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.#ctor(System.ReadOnlyMemory{System.Byte})">
@@ -23,7 +26,7 @@
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Finalize">
             <summary>
-            Destructs an instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/>.
+            Destructs an instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Mode">
@@ -35,65 +38,78 @@
         <member name="P:Phoenix.Framework.Collections.BinaryStream.Offset">
             <inheritdoc />
         </member>
-        <member name="P:Phoenix.Framework.Collections.BinaryStream.Remaining">
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.SwitchMode(Phoenix.Framework.Collections.BinaryStreamMode)">
             <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Seek(System.Int32,System.IO.SeekOrigin)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.SwitchMode(Phoenix.Framework.Collections.BinaryStreamMode)">
-            <inheritdoc />
-        </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Read``1">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Memory{``0}@)">
             <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Span{``0}@)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Int32)">
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Memory{``0}@)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0)">
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.ReadArray``1(System.Int32)">
             <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0@)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(``0[]@)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(``0[]@,System.Int32,System.Int32)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(System.ReadOnlyMemory{``0}@)">
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.Write``1(``0)">
             <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(System.ReadOnlySpan{``0}@)">
             <inheritdoc />
         </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(System.ReadOnlyMemory{``0}@)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Collections.BinaryStream.WriteArray``1(``0[]@,System.Int32,System.Int32)">
+            <inheritdoc />
+        </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Dispose">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/> class.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.BinaryStream.Dispose(System.Boolean)">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/> class.
             </summary>
-            <param name="disposing">The disposal flag.</param>
+            <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+            <b>false</b> to release only unmanaged resources.</param>
         </member>
         <member name="T:Phoenix.Framework.Collections.CircularBuffer`1">
             <summary>
-            Simple circular buffer implementation.
-            If the capacity is reached oldest element gets removed.
+            Circular buffer implementation.
+            NOTE: .NET Framework does not yet support Clear methods for concurrent collections.
+            </summary>
+            <typeparam name="T">The type of objects.</typeparam>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.#ctor(System.Int32)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>.
+            </summary>
+            <param name="capacity">The buffer capacity.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.#ctor">
+            <summary>
+            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>
+            without a valid constructor argument set supplied.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Finalize">
+            <summary>
+            Destructs an instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType">
             <summary>
-            The circular buffer action type.
+            Buffer action type.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType.PushObject">
@@ -101,24 +117,24 @@
             Push object to the buffer.
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType.Reset">
+        <member name="F:Phoenix.Framework.Collections.CircularBuffer`1.BufferActionType.Clear">
             <summary>
-            Reset the buffer.
+            Clear the buffer.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction">
             <summary>
-            The buffer action class, used for scheduling during taking snapshot.
+            Buffer action scheduled during snapshot operation.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.ActionType">
             <summary>
-            The buffer action type.
+            Gets the buffer action type.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.Obj">
+        <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.Object">
             <summary>
-            The object.
+            Gets the object.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.#ctor(Phoenix.Framework.Collections.CircularBuffer{`0}.BufferActionType)">
@@ -127,120 +143,86 @@
             </summary>
             <param name="actionType">The action type.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.#ctor(Phoenix.Framework.Collections.CircularBuffer{`0}.BufferActionType,`0)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction"/>.
-            </summary>
-            <param name="actionType">The action type.</param>
-            <param name="obj">The object.</param>
-        </member>
         <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction.#ctor">
             <summary>
-            Prevents initialization of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction"/> instance.
+            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1.BufferAction"/>
+            without a valid constructor argument set supplied.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.#ctor(System.Int32)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>.
-            </summary>
-            <param name="capacity">The maximum buffer capacity.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.#ctor">
-            <summary>
-            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/>.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.IsPopulated">
-            <summary>
-            Gets the flag indicating if the buffer is fully populated.
-            </summary>
+        <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.Populated">
+            <inheritdoc />
         </member>
         <member name="P:Phoenix.Framework.Collections.CircularBuffer`1.Count">
-            <summary>
-            Gets count of items in circular buffer (can obviously be lower than capacity).
-            </summary>
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Push(`0)">
-            <summary>
-            Adds value to the buffer, oldest element gets removed of capacity is reached.
-            </summary>
-            <param name="item"></param>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Push(`0@)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Reset">
-            <summary>
-            Resets the buffer.
-            </summary>
+        <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Clear">
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.GetSnapshot">
-            <summary>
-            Gets the snapshot of the buffer.
-            </summary>
-            <returns>The array of items.</returns>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Dispose">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Collections.BinaryStream"/> class.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.CircularBuffer`1.Dispose(System.Boolean)">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation. This is here because we may want to have
-            a unmanaged implementation of circular buffer in future.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Collections.CircularBuffer`1"/> class.
             </summary>
-            <param name="disposing">The disposal flag.</param>
+            <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+            <b>false</b> to release only unmanaged resources.</param>
         </member>
         <member name="T:Phoenix.Framework.Collections.BinaryStreamMode">
             <summary>
-            The binary stream mode.
+            Binary stream mode.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Read">
             <summary>
-            Stream is is read-only mode.
+            The stream is in read-only mode.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Collections.BinaryStreamMode.Write">
             <summary>
-            Stream is in write-only mode.
+            The stream is in write-only mode.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Collections.IBinaryStream">
             <summary>
-            The binary stream interface. By default the stream is in write mode (once created).
+            Interface for a binary stream.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.IBinaryStream.Mode">
             <summary>
-            Gets the stream mode.
+            Gets the binary stream mode.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.IBinaryStream.Length">
             <summary>
-            Gets the current stream length.
+            Gets the stream length.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.IBinaryStream.Offset">
             <summary>
-            Gets the current stream offset (position).
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Collections.IBinaryStream.Remaining">
-            <summary>
-            Gets the remaining byts in the current stream.
+            Gets the stream offset.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.SwitchMode(Phoenix.Framework.Collections.BinaryStreamMode)">
             <summary>
             Switches the stream mode.
             </summary>
-            <param name="newMode">The new mode.</param>
+            <param name="mode">The new mode.</param>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.Seek(System.Int32,System.IO.SeekOrigin)">
             <summary>
             Seeks the stream to given offset.
             </summary>
             <param name="offset">The offset.</param>
-            <param name="seekOrigin">The seekOrigin.</param>
+            <param name="seekOrigin">The seek origin.</param>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.Read``1">
             <summary>
@@ -249,34 +231,27 @@
             <typeparam name="T">The type of value.</typeparam>
             <returns>The value.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Int32)">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Span{``0}@)">
             <summary>
-            Reads an array of items of given type.
+            Reads an <see cref="T:System.Span`1"/> from the stream.
             </summary>
             <typeparam name="T">The type of array.</typeparam>
-            <param name="count">The count of items.</param>
-            <returns>The array.</returns>
+            <param name="destination">The destination span.</param>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Memory{``0}@)">
             <summary>
-            Reads <see cref="T:System.Memory`1"/> from the stream.
+            Reads a <see cref="T:System.Memory`1"/> from the stream.
             </summary>
-            <typeparam name="T">Type of the array.</typeparam>
-            <param name="destination">destination of the items</param>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="destination">The array.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Span{``0}@)">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.ReadArray``1(System.Int32)">
             <summary>
-            Reads <see cref="T:System.Span`1"/> from the stream.
+            Reads an array from the stream.
             </summary>
-            <typeparam name="T">Type of the array.</typeparam>
-            <param name="destination">destination of the items</param>
-        </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(``0)">
-            <summary>
-            Writes a value to the stream.
-            </summary>
-            <typeparam name="T">The type of value.</typeparam>
-            <param name="value">The value.</param>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="count">The count.</param>
+            <returns>The array.</returns>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(``0@)">
             <summary>
@@ -285,67 +260,68 @@
             <typeparam name="T">The type of value.</typeparam>
             <param name="value">The value.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(``0[]@)">
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.Write``1(``0)">
             <summary>
-            Writes an array of items to the stream.
+            Writes a value to the stream.
             </summary>
-            <typeparam name="T">The type of array.</typeparam>
-            <param name="values">The array.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(``0[]@,System.Int32,System.Int32)">
-            <summary>
-            Writes an array of items to the stream.
-            </summary>
-            <typeparam name="T">The type of array.</typeparam>
-            <param name="values">The array.</param>
-            <param name="offset">The starting offset.</param>
-            <param name="count">The count of items.</param>
+            <typeparam name="T">The type of value.</typeparam>
+            <param name="value">The value.</param>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(System.ReadOnlySpan{``0}@)">
             <summary>
-            Writes an array of items to the stream.
+            Writes an array to the stream.
             </summary>
-            <typeparam name="T">Type of array.</typeparam>
-            <param name="source">Span with items</param>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="source">The source.</param>
         </member>
         <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(System.ReadOnlyMemory{``0}@)">
             <summary>
-            Writes an array of items to the stream.
+            Writes an array to the stream.
             </summary>
-            <typeparam name="T">Type of array.</typeparam>
-            <param name="source">Memory with items</param>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="source">The source.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Collections.IBinaryStream.WriteArray``1(``0[]@,System.Int32,System.Int32)">
+            <summary>
+            Writes an array to the stream.
+            </summary>
+            <typeparam name="T">The type of array.</typeparam>
+            <param name="source">The source array.</param>
+            <param name="offset">The offset.</param>
+            <param name="count">The count.</param>
         </member>
         <member name="T:Phoenix.Framework.Collections.ICircularBuffer`1">
             <summary>
-            The circular buffer interface.
+            Interface for a circular buffer.
             </summary>
+            <typeparam name="T">The type of objects.</typeparam>
         </member>
-        <member name="P:Phoenix.Framework.Collections.ICircularBuffer`1.IsPopulated">
+        <member name="P:Phoenix.Framework.Collections.ICircularBuffer`1.Populated">
             <summary>
-            Gets the flag indicating if the buffer is fully populated.
+            Gets a value indicating whether this <see cref="T:Phoenix.Framework.Collections.ICircularBuffer`1"/> is populated.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Collections.ICircularBuffer`1.Count">
             <summary>
-            Gets count of items in circular buffer (can obviously be lower than capacity).
+            Gets the count of items in the buffer.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Collections.ICircularBuffer`1.Push(`0)">
+        <member name="M:Phoenix.Framework.Collections.ICircularBuffer`1.Push(`0@)">
             <summary>
-            Adds value to the buffer, oldest element gets removed of capacity is reached.
+            Adds object to the buffer.
             </summary>
-            <param name="item"></param>
+            <param name="obj">The object.</param>
         </member>
-        <member name="M:Phoenix.Framework.Collections.ICircularBuffer`1.Reset">
+        <member name="M:Phoenix.Framework.Collections.ICircularBuffer`1.Clear">
             <summary>
-            Resets the buffer.
+            Cleans the buffer.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Collections.ICircularBuffer`1.GetSnapshot">
             <summary>
-            Gets the snapshot of
+            Gets the buffer snapshot.
             </summary>
-            <returns>Array of elements.</returns>
+            <returns></returns>
         </member>
         <member name="T:Phoenix.Framework.Database.IAsyncQuery">
             <summary>
@@ -427,116 +403,247 @@
         </member>
         <member name="T:Phoenix.Framework.Network.AsyncSocketListener">
             <summary>
-            The socket listener.
+            Socket listener implementation.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.#ctor">
+        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.#ctor(System.Net.IPEndPoint)">
             <summary>
             Initializes a new instance of <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/>.
             </summary>
+            <param name="endPoint">The local endpoint.</param>
         </member>
         <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Finalize">
             <summary>
-            Destructs a <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/> instance.
+            Destructs an instance of <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/>.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.AsyncSocketListener.IsRunning">
-            <summary>
-            Gets the flag indicating if the socket listener is running.
-            </summary>
+        <member name="P:Phoenix.Framework.Network.AsyncSocketListener.Running">
+            <inheritdoc />
         </member>
         <member name="P:Phoenix.Framework.Network.AsyncSocketListener.DispatchAcceptedSockets">
-            <summary>
-            Gets the flag indicating if <see cref="E:Phoenix.Framework.Network.AsyncSocketListener.SocketAccepted"/> event will
-            be fired once client socket is accepted.
-            </summary>
+            <inheritdoc />
         </member>
         <member name="E:Phoenix.Framework.Network.AsyncSocketListener.SocketAccepted">
-            <summary>
-            Fired once a client socket is accepted.
-            </summary>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Start">
-            <summary>
-            Binds and starts listening for incoming client connections.
-            </summary>
-            <returns>The startup result.</returns>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Terminate">
-            <summary>
-            Shuts down the server listener socket and stops accepting any incoming connections.
-            </summary>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Dispose">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/> class.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Dispose(System.Boolean)">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.AsyncSocketListener"/> class.
             </summary>
-            <param name="disposing">The disposal flag.</param>
+            <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+            <b>false</b> to release only unmanaged resources.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.ConnectionTerminationReason">
+            <summary>
+            Reason for network connection termination.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.ReceiveDataFailed">
+            <summary>
+            Terminated due to error in recv logic.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.SendDataFailed">
+            <summary>
+            Terminated due to error while filling send pipe.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.FlushOutgoingFailed">
+            <summary>
+            Terminated due to error flushing pending outgoing data.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.TerminatedByUser">
+            <summary>
+            Normal termination by user request.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs">
+            <summary>
+            Connection termination event args for INetworkConnection.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.ConnectionTerminatedEventArgs.Reason">
+            <summary>
+            Gets the connection termination reason.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.ConnectionTerminatedEventArgs.Exception">
+            <summary>
+            Gets the exception (if any).
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.ConnectionTerminatedEventArgs.#ctor(Phoenix.Framework.Network.ConnectionTerminationReason,System.Exception)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs"/>.
+            </summary>
+            <param name="reason">The connection termination reason.</param>
+            <param name="exception">The exception (if any).</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.ConnectionTerminatedEventArgs.#ctor">
+            <summary>
+            Prevents initialization of <see cref="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs"/> without valid
+            constructor arguments supplied.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.GameProtocol">
+            <summary>
+            Game protocol core class. Encrypted packets are currently unsupported.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.GameProtocol.#ctor">
+            <summary>
+            initializes a new instance of <see cref="T:Phoenix.Framework.Network.GameProtocol"/>.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.GameProtocol.DecodePacketsAsync(System.Buffers.ReadOnlySequence{System.Byte})">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.GameProtocol.EncodePacketsAsync">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.GameProtocol.SendPacket(Phoenix.Framework.Network.PacketStream)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.GameProtocol.GetIncoming">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.GameProtocol.GetOutgoing">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.IGameProtocol">
+            <summary>
+            Interface for game protocol.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IGameProtocol.DecodePacketsAsync(System.Buffers.ReadOnlySequence{System.Byte})">
+            <summary>
+            Decodes raw data.
+            </summary>
+            <param name="data"></param>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IGameProtocol.EncodePacketsAsync">
+            <summary>
+            Encodes packets queued by <see cref="M:Phoenix.Framework.Network.IGameProtocol.SendPacket(Phoenix.Framework.Network.PacketStream)"/> method for outgoing.
+            </summary>
+            <returns></returns>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.IGameProtocol.SendPacket(Phoenix.Framework.Network.PacketStream)" -->
+        <member name="M:Phoenix.Framework.Network.IGameProtocol.GetIncoming">
+            <summary>
+            Gets the packets that were decoded and need to be processed.
+            </summary>
+            <returns>Queue of packet streams for processing.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IGameProtocol.GetOutgoing">
+            <summary>
+            Gets the buffers ready to be sent to the network. 
+            </summary>
+            <returns>Queue of binary streams for sending.</returns>
         </member>
         <member name="T:Phoenix.Framework.Network.DataReceivedEventHandler">
             <summary>
-            The data received event handler delegate.
+            Data received event delegate.
             </summary>
             <param name="sender">The sender.</param>
             <param name="data">The data.</param>
         </member>
-        <member name="T:Phoenix.Framework.Network.ConnectionStateChangedEventHandler">
+        <member name="T:Phoenix.Framework.Network.ConnectionTerminatedEventHandler">
             <summary>
-            The network connection state changed event handler delegate.
+            Connection state change event delegate.
             </summary>
             <param name="sender">The sender.</param>
-            <param name="e">The event args instance.</param>
+            <param name="e">The event args.</param>
         </member>
         <member name="T:Phoenix.Framework.Network.INetworkConnection">
             <summary>
-            The network connection interface.
+            Interface for a network connection.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.INetworkConnection.IsConnected">
+        <member name="P:Phoenix.Framework.Network.INetworkConnection.Connected">
             <summary>
-            Gets the flag indicating if the connection is established.
+            Gets the flag indicating whether the underlying socket is connected.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Network.INetworkConnection.Connected">
+        <member name="P:Phoenix.Framework.Network.INetworkConnection.LastActivity">
             <summary>
-            Fired once the connection is created.
+            Gets last network IO time. Used for timeout / hang detection.
+            The initial value is set to DateTime.MinValue.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Network.INetworkConnection.Disconnected">
+        <member name="P:Phoenix.Framework.Network.INetworkConnection.LastDataProcessTime">
             <summary>
-            Fired once the connection is dropped.
+            Gets the time <see cref="E:Phoenix.Framework.Network.INetworkConnection.DataReceived"/> handlers were completed.
+            This is used to detect lags / hangs @ data processing logic.
+            The initial value is set to DateTime.MinValue.
             </summary>
         </member>
         <member name="E:Phoenix.Framework.Network.INetworkConnection.DataReceived">
             <summary>
-            Fired once data chunk is received from the connection.
+            Incoming data handlers. Fired once data chunk has been received from the socket.
+            </summary>
+        </member>
+        <member name="E:Phoenix.Framework.Network.INetworkConnection.Terminated">
+            <summary>
+            Fired once the connection was terminated.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Network.INetworkConnection.StartReceivingData">
             <summary>
-            Starts receiving data from the client.
+            Starts receiving data from the socket.
             </summary>
+            <returns>The task.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.Disconnect">
+        <member name="M:Phoenix.Framework.Network.INetworkConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
             <summary>
-            Disconnects the network connection socket.
+            Enqueues / sends (if the flush flag is set) data to the socket.
+            Normally flushing should be done by an explicit <see cref="M:Phoenix.Framework.Network.INetworkConnection.FlushOutgoing"/> call.
+            </summary>
+            <param name="data">The data.</param>
+            <param name="flush">The flag indicating whether data has to be flushed right away.</param>
+            <returns>The task.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkConnection.FlushOutgoing">
+            <summary>
+            Flushes pending outgoing data to the socket.
+            </summary>
+            <returns>The task.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkConnection.Terminate">
+            <summary>
+            Terminates the connection.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Network.IPacketStream">
             <summary>
-            The packet stream interface.
-            All SRO strings are prefixed by two bytes length.
-            Length of unicode is count of bytes / 2.
+            Interface for a packet stream.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Network.IPacketStream.Opcode">
             <summary>
-            Gets the packet opcode.
+            Gets the opcode.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.IPacketStream.Massive">
+            <summary>
+            Gets the flag indicating whether the packet is massive.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.IPacketStream.Encrypted">
+            <summary>
+            Gets the flag indicating whether the packet is encrypted.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Network.IPacketStream.ReadStringASCII(System.Int32)">
@@ -563,31 +670,31 @@
             <summary>
             Writes an unicode string to the stream.
             </summary>
-            <param name="str">The string.</param>
+            <param name="str"></param>
         </member>
         <member name="T:Phoenix.Framework.Network.SocketListenerStartupResult">
             <summary>
-            The socket listener startup result.
+            Socket listener startup result.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.BindGeneralFailure">
             <summary>
-            Failed to bind the server socket.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.InsufficentPrivileges">
-            <summary>
-            Failed to start because access denied (not running as admin?).
+            Binding socket failed.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.ListenGeneralFailure">
             <summary>
-            Failed to start listening the client socket.
+            Failed to start listening.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.InsufficientPrivileges">
+            <summary>
+            Access denied (running as administrator?).
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Network.SocketListenerStartupResult.Success">
             <summary>
-            Listener socket started successfully.
+            Successfully started.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Network.SocketAcceptedEventHandler">
@@ -599,10 +706,10 @@
         </member>
         <member name="T:Phoenix.Framework.Network.ISocketListener">
             <summary>
-            The socket listener interface.
+            Interface for socket listener.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.ISocketListener.IsRunning">
+        <member name="P:Phoenix.Framework.Network.ISocketListener.Running">
             <summary>
             Gets the flag indicating if the socket listener is running.
             </summary>
@@ -620,142 +727,135 @@
         </member>
         <member name="M:Phoenix.Framework.Network.ISocketListener.Start">
             <summary>
-            Binds and starts listening for incoming client connections.
+            Binds the server socket and starts listening for incoming client connections.
             </summary>
-            <returns>The startup result.</returns>
+            <returns>The startup result. See <see cref="T:Phoenix.Framework.Network.SocketListenerStartupResult"/>.</returns>
         </member>
         <member name="M:Phoenix.Framework.Network.ISocketListener.Terminate">
             <summary>
-            Shuts down the server listener socket and stops accepting any incoming connections.
+            Shuts the listener down.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.NetworkConnection.IsConnected">
+        <member name="T:Phoenix.Framework.Network.NetworkConnection">
             <summary>
-            Gets the flag indicating if the connection is established.
+            Network connection implementation.
+            Client->Server connections can reconnect.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Network.NetworkConnection.Connected">
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.#ctor(System.Net.Sockets.Socket)">
             <summary>
-            Fired once the connection is created.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/>.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Network.NetworkConnection.Disconnected">
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.Finalize">
             <summary>
-            Fired once the connection is dropped.
+            Destructs an instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/>.
             </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkConnection.Connected">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkConnection.LastActivity">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkConnection.LastDataProcessTime">
+            <inheritdoc />
         </member>
         <member name="E:Phoenix.Framework.Network.NetworkConnection.DataReceived">
-            <summary>
-            Fired once data chunk is received from the connection.
-            </summary>
+            <inheritdoc />
+        </member>
+        <member name="E:Phoenix.Framework.Network.NetworkConnection.Terminated">
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.NetworkConnection.StartReceivingData">
-            <summary>
-            Starts receiving data from the client.
-            </summary>
-            <returns></returns>
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.Disconnect">
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.FlushOutgoing">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.Terminate">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkConnection.Terminate(Phoenix.Framework.Network.ConnectionTerminationReason,System.Exception)">
             <summary>
-            Disconnects the network connection socket.
+            Terminates the connection.
             </summary>
+            <param name="reason">The termination reason.</param>
+            <param name="ex">The exception (if any).</param>
         </member>
         <member name="M:Phoenix.Framework.Network.NetworkConnection.Dispose">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/> class.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Network.NetworkConnection.Dispose(System.Boolean)">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/> class.
             </summary>
-            <param name="disposing">The disposal flag.</param>
+            <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+            <b>false</b> to release only unmanaged resources.</param>
         </member>
         <member name="T:Phoenix.Framework.Network.PacketStream">
             <summary>
-            The packet stream.
+            Packet stream implementation.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/> for writing.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
             </summary>
             <param name="opcode">The opcode.</param>
         </member>
-        <member name="P:Phoenix.Framework.Network.PacketStream.Opcode">
+        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean)">
             <summary>
-            Gets the packet opcode.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
             </summary>
+            <param name="opcode">The opcode.</param>
+            <param name="encrypted">The encryption flag.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean,System.Boolean)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            </summary>
+            <param name="opcode">The opcode.</param>
+            <param name="encrypted">The encryption flag.</param>
+            <param name="massive">The massive flag.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketStream.Opcode">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketStream.Encrypted">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketStream.Massive">
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringASCII(System.Int32)">
-            <summary>
-            Reads an ASCII string from the stream.
-            </summary>
-            <param name="codepage">The codepage.</param>
-            <returns>The string.</returns>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringASCII(System.String,System.Int32)">
-            <summary>
-            Writes an ASCII string to the stream.
-            </summary>
-            <param name="value">The string.</param>
-            <param name="codepage">The codepage.</param>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringUnicode">
-            <summary>
-            Reads an unicode string from the stream.
-            </summary>
-            <returns>The string.</returns>
+            <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringUnicode(System.String)">
-            <summary>
-            Writes an unicode string to the stream.
-            </summary>
-            <param name="value">The string.</param>
+            <inheritdoc />
         </member>
-        <member name="T:Phoenix.Framework.Network.PipelinedPacketReader">
+        <member name="T:Phoenix.Framework.Network.SocketExtensions">
             <summary>
-            The packet pipe reader.
+            Socket extensions.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.#ctor(System.IO.Pipelines.Pipe,System.Threading.CancellationTokenSource)">
+        <member name="M:Phoenix.Framework.Network.SocketExtensions.CloseNoThrow(System.Net.Sockets.Socket)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PipelinedPacketReader"/>.
+            Silently closes the socket without throwing any exceptions.
             </summary>
-            <param name="pipe">The pipe.</param>
-            <param name="cancellationTokenSource">The cancellation token.</param>
+            <param name="socket">The socket.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketReader.GetPacketsAsync">
-            <summary>
-            Gets the packets from temporal streams.
-            </summary>
-            <returns>Task, collection of packets.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.PipelinedPacketWriter">
-            <summary>
-            Pipelined packet writer.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.#ctor(System.IO.Pipelines.Pipe,System.Threading.CancellationTokenSource)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PipelinedPacketWriter"/>.
-            </summary>
-            <param name="pipe">The send pipe.</param>
-            <param name="cancellationTokenSource">The cancellation token source.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.EnqueuePacket(Phoenix.Framework.Network.PacketStream)">
-            <summary>
-            Enqueues packet for encoding.
-            </summary>
-            <param name="packet">The packet instance.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PipelinedPacketWriter.SerializePackets(System.Threading.CancellationTokenSource)">
-            <summary>
-            Serializes queued packets into raw buffers.
-            </summary>
-            <returns></returns>
-        </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.PipelinedPacketWriter.FillOutgoingDataPipeAsync" -->
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>
             The interface for manageable task.

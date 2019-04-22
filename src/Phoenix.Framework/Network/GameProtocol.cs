@@ -1,0 +1,146 @@
+﻿using Phoenix.Framework.Collections;
+using System;
+using System.Buffers;
+using System.Collections.Concurrent;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Phoenix.Framework.Network
+{
+    /// <summary>
+    /// Game protocol core class. Encrypted packets are currently unsupported.
+    /// </summary>
+    public class GameProtocol : IGameProtocol
+    {
+        private readonly CancellationTokenSource _cancellationTokenSource;
+
+        private readonly ConcurrentQueue<ReadOnlySequence<byte>> _decodeQueue;
+        private readonly ConcurrentQueue<PacketStream> _incomingQueue;
+
+        private readonly ConcurrentQueue<PacketStream> _encodeQueue;
+        private readonly ConcurrentQueue<BinaryStream> _outgoingQueue;
+
+        private BinaryStream _tmpStream;
+        private ushort _packetDataSize;
+        private bool _packetDataSizeReceived;
+
+        private const int LengthPrefixSize = 2;
+        private const int HeaderSize = 6;
+
+        /// <summary>
+        /// initializes a new instance of <see cref="GameProtocol"/>.
+        /// </summary>
+        public GameProtocol()
+        {
+            _cancellationTokenSource = new CancellationTokenSource();
+
+            _tmpStream = new BinaryStream();
+            _decodeQueue = new ConcurrentQueue<ReadOnlySequence<byte>>();
+            _incomingQueue = new ConcurrentQueue<PacketStream>();
+            _encodeQueue = new ConcurrentQueue<PacketStream>();
+            _outgoingQueue = new ConcurrentQueue<BinaryStream>();
+        }
+
+
+        /// <inheritdoc />
+        public async Task DecodePacketsAsync(ReadOnlySequence<byte> data)
+        {
+            long remainRead = data.Length;
+
+            do
+            {
+                //Receive the packet size.
+                if (!_packetDataSizeReceived)
+                {
+                    ReadOnlySequence<byte> sizeBuffer = data.Slice(data.Start, LengthPrefixSize);
+                    _packetDataSize = BitConverter.ToUInt16(sizeBuffer.ToArray(), 0);
+                    _packetDataSizeReceived = true;
+                }
+
+                //Write data to the temporal stream if packet is not yet fully received.
+                long expectedRemainBytes = ((_packetDataSize + HeaderSize) - _tmpStream.Length);
+                if (_tmpStream.Length != expectedRemainBytes)
+                {
+                    ReadOnlySequence<byte> chunk = data;
+                    if (data.Length >= expectedRemainBytes)
+                        chunk = data.Slice(data.Start, expectedRemainBytes);
+
+                    var segmentPosition = chunk.Start;
+                    while (chunk.TryGet(ref segmentPosition, out ReadOnlyMemory<byte> memory, true))
+                        _tmpStream.WriteArray(memory);
+
+                    remainRead -= chunk.Length;
+                }
+                
+                if(_tmpStream.Length == (_packetDataSize + HeaderSize))
+                {
+                    //The temporal stream size matched the excepted size, so the packet is completely received 
+                    //and we need to put it to the incoming queue for further processing.
+                    _tmpStream.SwitchMode(BinaryStreamMode.Read);
+                    _tmpStream.Seek(0, SeekOrigin.Begin);
+
+                    if (remainRead != 0)
+                        data = data.Slice(expectedRemainBytes, remainRead);
+
+                    ushort payloadSize = _tmpStream.Read<ushort>();
+                    ushort opcode = _tmpStream.Read<ushort>();
+                    ushort security = _tmpStream.Read<ushort>();
+
+                    byte[] body = _tmpStream.ReadArray<byte>(payloadSize);
+
+                    //Create packet stream.
+                    var packet = new PacketStream(opcode);
+                    packet.WriteArray<byte>(body.AsSpan(0, body.Length));
+                    packet.SwitchMode(BinaryStreamMode.Read);
+                    packet.Seek(0, SeekOrigin.Begin);
+
+                    _incomingQueue.Enqueue(packet);
+
+                    //Prepare to decode next packet.
+                    _tmpStream?.Dispose();
+                    _tmpStream = new BinaryStream();
+                    _packetDataSizeReceived = false;
+                }
+            }
+            while (remainRead > 0 && !_cancellationTokenSource.IsCancellationRequested);
+        }
+
+        /// <inheritdoc />
+        public async Task EncodePacketsAsync()
+        {
+            foreach (var packet in _encodeQueue)
+            {
+                packet.SwitchMode(BinaryStreamMode.Read);
+                packet.Seek(0, SeekOrigin.Begin);
+
+                
+
+                var rawStream = new BinaryStream();
+                rawStream.Write<ushort>((ushort)(packet.Length));
+                rawStream.Write<ushort>(packet.Opcode);
+                rawStream.Write<ushort>(0x0000);
+                byte[] body = packet.ReadArray<byte>(packet.Length);
+
+                rawStream.WriteArray<byte>(body.AsSpan(0, body.Length));
+                
+                rawStream.SwitchMode(BinaryStreamMode.Read);
+                rawStream.Seek(0, SeekOrigin.Begin);
+
+                _outgoingQueue.Enqueue(rawStream);
+            }
+
+           
+            _encodeQueue.Clear();
+        }
+
+        /// <inheritdoc />
+        public void SendPacket(PacketStream packet) => _encodeQueue.Enqueue(packet);
+
+        /// <inheritdoc />
+        public ConcurrentQueue<PacketStream> GetIncoming() => _incomingQueue;
+
+        /// <inheritdoc />
+        public ConcurrentQueue<BinaryStream> GetOutgoing() => _outgoingQueue;
+    }
+}

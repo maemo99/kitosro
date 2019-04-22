@@ -4,27 +4,27 @@ using System.Net.Sockets;
 namespace Phoenix.Framework.Network
 {
     /// <summary>
-    /// The socket listener startup result.
+    /// Socket listener startup result.
     /// </summary>
     public enum SocketListenerStartupResult
     {
         /// <summary>
-        /// Failed to bind the server socket.
+        /// Binding socket failed.
         /// </summary>
         BindGeneralFailure,
 
         /// <summary>
-        /// Failed to start because access denied (not running as admin?).
-        /// </summary>
-        InsufficentPrivileges,
-
-        /// <summary>
-        /// Failed to start listening the client socket.
+        /// Failed to start listening.
         /// </summary>
         ListenGeneralFailure,
 
         /// <summary>
-        /// Listener socket started successfully.
+        /// Access denied (running as administrator?).
+        /// </summary>
+        InsufficientPrivileges,
+
+        /// <summary>
+        /// Successfully started.
         /// </summary>
         Success
     }
@@ -37,14 +37,14 @@ namespace Phoenix.Framework.Network
     public delegate void SocketAcceptedEventHandler(ISocketListener sender, Socket client);
 
     /// <summary>
-    /// The socket listener interface.
+    /// Interface for socket listener.
     /// </summary>
     public interface ISocketListener : IDisposable
     {
         /// <summary>
         /// Gets the flag indicating if the socket listener is running.
         /// </summary>
-        bool IsRunning { get; }
+        bool Running { get; }
 
         /// <summary>
         /// Gets the flag indicating if <see cref="SocketAccepted"/> event will
@@ -58,13 +58,13 @@ namespace Phoenix.Framework.Network
         event SocketAcceptedEventHandler SocketAccepted;
 
         /// <summary>
-        /// Binds and starts listening for incoming client connections.
+        /// Binds the server socket and starts listening for incoming client connections.
         /// </summary>
-        /// <returns>The startup result.</returns>
+        /// <returns>The startup result. See <see cref="SocketListenerStartupResult"/>.</returns>
         SocketListenerStartupResult Start();
 
         /// <summary>
-        /// Shuts down the server listener socket and stops accepting any incoming connections.
+        /// Shuts the listener down.
         /// </summary>
         void Terminate();
     }

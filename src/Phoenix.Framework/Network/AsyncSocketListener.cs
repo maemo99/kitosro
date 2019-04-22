@@ -8,42 +8,45 @@ using System.Threading.Tasks;
 namespace Phoenix.Framework.Network
 {
     /// <summary>
-    /// The socket listener.
+    /// Socket listener implementation.
     /// </summary>
     public class AsyncSocketListener : ISocketListener
     {
         #region Private & static
 
+        private readonly IPEndPoint _endPoint;
         private Socket _listener;
-        private IPEndPoint _endPoint;
         private CancellationTokenSource _cancellationToken;
-        private bool _isDisposed;
+        private bool _disposed;
 
         #endregion Private & static
 
-        #region Constructors
+        #region Constructors & destructor
 
         /// <summary>
         /// Initializes a new instance of <see cref="AsyncSocketListener"/>.
         /// </summary>
-        public AsyncSocketListener()
+        /// <param name="endPoint">The local endpoint.</param>
+        public AsyncSocketListener(IPEndPoint endPoint)
         {
+            _endPoint = endPoint;
+            _listener = null;
             _cancellationToken = new CancellationTokenSource();
-            _isDisposed = false;
+            _disposed = false;
         }
 
+
         /// <summary>
-        /// Destructs a <see cref="AsyncSocketListener"/> instance.
+        /// Destructs an instance of <see cref="AsyncSocketListener"/>.
         /// </summary>
         ~AsyncSocketListener()
         {
             this.Dispose(false);
         }
 
-        public void Configure(IPEndPoint ipEndPoint)
-        {
-            _endPoint = ipEndPoint;
-        }
+        #endregion
+
+        #region AsyncSocketListener
 
         private async Task AcceptClientConnectionsAsync()
         {
@@ -54,56 +57,47 @@ namespace Phoenix.Framework.Network
                 try
                 {
                     client = await _listener.AcceptAsync().
-                        ConfigureAwait(false);
+                        ConfigureAwait(continueOnCapturedContext: false);
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("[AcceptClientConnectionsAsync] Exception in await, ex: {0}", ex);
+                    //TODO: Log
                 }
 
                 try
                 {
                     if (this.DispatchAcceptedSockets)
                         this.SocketAccepted?.Invoke(this, client);
+                    else client.CloseNoThrow();
                 }
                 catch (Exception ex)
                 {
-                    Console.WriteLine("[AcceptClientConnectionsAsync] Exception in SocketAccepted event call, ex: {0}", ex);
+                    //TODO: Log
                 }
             }
         }
 
-        #endregion Constructors
+        #endregion
 
         #region ISocketListener
 
-        /// <summary>
-        /// Gets the flag indicating if the socket listener is running.
-        /// </summary>
-        public bool IsRunning { get; private set; }
+        /// <inheritdoc />
+        public bool Running { get; private set; } = false;
 
-        /// <summary>
-        /// Gets the flag indicating if <see cref="SocketAccepted"/> event will
-        /// be fired once client socket is accepted.
-        /// </summary>
-        public bool DispatchAcceptedSockets { get; private set; }
+        /// <inheritdoc />
+        public bool DispatchAcceptedSockets { get; set; } = false;
 
-        /// <summary>
-        /// Fired once a client socket is accepted.
-        /// </summary>
+        /// <inheritdoc />
         public event SocketAcceptedEventHandler SocketAccepted = (s, e) => { };
 
-        /// <summary>
-        /// Binds and starts listening for incoming client connections.
-        /// </summary>
-        /// <returns>The startup result.</returns>
+        /// <inheritdoc />
         public SocketListenerStartupResult Start()
         {
             _listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 
             try { _listener.Bind(_endPoint); }
             catch (SecurityException)
-            { return SocketListenerStartupResult.InsufficentPrivileges; }
+            { return SocketListenerStartupResult.InsufficientPrivileges; }
             catch (Exception)
             { return SocketListenerStartupResult.BindGeneralFailure; }
 
@@ -113,25 +107,25 @@ namespace Phoenix.Framework.Network
 
             _ = AcceptClientConnectionsAsync();
 
-            this.IsRunning = true;
+            this.Running = true;
             return SocketListenerStartupResult.Success;
         }
 
-        /// <summary>
-        /// Shuts down the server listener socket and stops accepting any incoming connections.
-        /// </summary>
+        /// <inheritdoc />
         public void Terminate()
         {
             _cancellationToken.Cancel();
-            this.IsRunning = false;
+            _listener.CloseNoThrow();
+
+            this.Running = false;
         }
 
-        #endregion ISocketListener
+        #endregion
 
         #region IDisposable
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="AsyncSocketListener"/> class.
         /// </summary>
         public void Dispose()
         {
@@ -140,12 +134,13 @@ namespace Phoenix.Framework.Network
         }
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="AsyncSocketListener"/> class.
         /// </summary>
-        /// <param name="disposing">The disposal flag.</param>
+        /// <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+        /// <b>false</b> to release only unmanaged resources.</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (_isDisposed)
+            if (_disposed)
                 return;
 
             if (disposing)
@@ -157,9 +152,9 @@ namespace Phoenix.Framework.Network
                 _cancellationToken = null;
             }
 
-            _isDisposed = true;
+            _disposed = true;
         }
 
-        #endregion IDisposable
+        #endregion
     }
 }

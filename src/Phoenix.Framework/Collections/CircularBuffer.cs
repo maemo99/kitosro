@@ -4,15 +4,60 @@ using System.Collections.Concurrent;
 namespace Phoenix.Framework.Collections
 {
     /// <summary>
-    /// Simple circular buffer implementation.
-    /// If the capacity is reached oldest element gets removed.
+    /// Circular buffer implementation.
+    /// NOTE: .NET Framework does not yet support Clear methods for concurrent collections.
     /// </summary>
+    /// <typeparam name="T">The type of objects.</typeparam>
     public class CircularBuffer<T> : ICircularBuffer<T>
     {
-        #region Buffer actions queued for execution during snapshot operation
+        #region Private & static
+
+        private readonly int _capacity;
+        private ConcurrentQueue<T> _queue;
+        private ConcurrentQueue<BufferAction> _actionQueue;
+        private volatile bool _takingSnapshot;
+        private bool _disposed;
+
+        #endregion
+
+        #region Constructors & destructor
 
         /// <summary>
-        /// The circular buffer action type.
+        /// Initializes a new instance of <see cref="CircularBuffer{T}"/>.
+        /// </summary>
+        /// <param name="capacity">The buffer capacity.</param>
+        public CircularBuffer(int capacity)
+        {
+            _capacity = capacity;
+            _queue = new ConcurrentQueue<T>();
+            _actionQueue = new ConcurrentQueue<BufferAction>();
+            _takingSnapshot = false;
+            _disposed = false;
+        }
+
+        /// <summary>
+        /// Prevents initialization of a new instance of <see cref="CircularBuffer{T}"/>
+        /// without a valid constructor argument set supplied.
+        /// </summary>
+        private CircularBuffer()
+        {
+
+        }
+
+        /// <summary>
+        /// Destructs an instance of <see cref="CircularBuffer{T}"/>.
+        /// </summary>
+        ~CircularBuffer()
+        {
+            this.Dispose(false);
+        }
+
+        #endregion
+
+        #region BufferActionType & BufferAction
+
+        /// <summary>
+        /// Buffer action type.
         /// </summary>
         private enum BufferActionType
         {
@@ -22,25 +67,26 @@ namespace Phoenix.Framework.Collections
             PushObject,
 
             /// <summary>
-            /// Reset the buffer.
+            /// Clear the buffer.
             /// </summary>
-            Reset,
+            Clear,
         }
 
+
         /// <summary>
-        /// The buffer action class, used for scheduling during taking snapshot.
+        /// Buffer action scheduled during snapshot operation.
         /// </summary>
         private class BufferAction
         {
             /// <summary>
-            /// The buffer action type.
+            /// Gets the buffer action type.
             /// </summary>
             public BufferActionType ActionType { get; private set; }
 
             /// <summary>
-            /// The object.
+            /// Gets the object.
             /// </summary>
-            public T Obj { get; private set; }
+            public T Object { get; private set; }
 
             /// <summary>
             /// Initializes a new instance of <see cref="BufferAction"/>.
@@ -49,151 +95,117 @@ namespace Phoenix.Framework.Collections
             public BufferAction(BufferActionType actionType)
             {
                 if (actionType == BufferActionType.PushObject)
-                    throw new ArgumentException("You must use overloaded constructor which accepts object as argument.");
+                    throw new ArgumentException(
+                        "This action type requires object.");
 
                 this.ActionType = actionType;
             }
 
-            /// <summary>
-            /// Initializes a new instance of <see cref="BufferAction"/>.
-            /// </summary>
-            /// <param name="actionType">The action type.</param>
-            /// <param name="obj">The object.</param>
             public BufferAction(BufferActionType actionType, T obj)
             {
-                if (actionType == BufferActionType.Reset)
-                    throw new ArgumentException("You must use overloaded constructor which does not accept object as argument.");
+                if (actionType == BufferActionType.Clear)
+                    throw new ArgumentException(
+                        "This action type does not require object.");
 
                 this.ActionType = actionType;
-                this.Obj = obj;
+                this.Object = obj;
             }
 
             /// <summary>
-            /// Prevents initialization of <see cref="BufferAction"/> instance.
+            /// Prevents initialization of a new instance of <see cref="BufferAction"/>
+            /// without a valid constructor argument set supplied.
             /// </summary>
             private BufferAction()
             {
+
             }
         }
 
-        #endregion Buffer actions queued for execution during snapshot operation
-
-        #region Constructors
-
-        /// <summary>
-        /// Initializes a new instance of <see cref="CircularBuffer{T}"/>.
-        /// </summary>
-        /// <param name="capacity">The maximum buffer capacity.</param>
-        public CircularBuffer(int capacity)
-        {
-            _queue = new ConcurrentQueue<T>();
-            _capacity = capacity;
-            _actionQueue = new ConcurrentQueue<BufferAction>();
-        }
-
-        /// <summary>
-        /// Prevents initialization of a new instance of <see cref="CircularBuffer{T}"/>.
-        /// </summary>
-        private CircularBuffer()
-        {
-        }
-
-        #endregion Constructors
+        #endregion
 
         #region ICircularBuffer
 
-        private int _capacity;
-        private ConcurrentQueue<T> _queue;
-        private ConcurrentQueue<BufferAction> _actionQueue;
-        private bool _isDisposed;
-        private volatile bool _isTakingSnapshot;
+        /// <inheritdoc />
+        public bool Populated => _queue.Count == _capacity;
 
-        /// <summary>
-        /// Gets the flag indicating if the buffer is fully populated.
-        /// </summary>
-        public bool IsPopulated => _queue.Count == _capacity;
-
-        /// <summary>
-        /// Gets count of items in circular buffer (can obviously be lower than capacity).
-        /// </summary>
+        /// <inheritdoc />
         public int Count => _queue.Count;
 
-        /// <summary>
-        /// Adds value to the buffer, oldest element gets removed of capacity is reached.
-        /// </summary>
-        /// <param name="item"></param>
-        public void Push(T item)
+        /// <inheritdoc />
+        public void Push(in T obj)
         {
-            if (_isTakingSnapshot)
+            if (_takingSnapshot)
             {
                 _actionQueue.Enqueue(
-                    new BufferAction(BufferActionType.PushObject, item)
+                    new BufferAction(BufferActionType.PushObject, obj)
                     );
+
                 return;
             }
 
-            if (this.IsPopulated)
+            //Remove oldest.
+            if (this.Populated)
                 _queue.TryDequeue(out _);
-            _queue.Enqueue(item);
+
+            _queue.Enqueue(obj);
         }
 
-        /// <summary>
-        /// Resets the buffer.
-        /// </summary>
-        public void Reset()
+        /// <inheritdoc />
+        public void Clear()
         {
-            if (_isTakingSnapshot)
+            if (_takingSnapshot)
             {
                 _actionQueue.Enqueue(
-                    new BufferAction(BufferActionType.Reset)
-                    );
+                    new BufferAction(BufferActionType.Clear)
+                );
+
                 return;
             }
 
-            while (_queue.TryDequeue(out _)) ;
+            _queue.Clear();
         }
 
-        /// <summary>
-        /// Gets the snapshot of the buffer.
-        /// </summary>
-        /// <returns>The array of items.</returns>
+        /// <inheritdoc />
         public T[] GetSnapshot()
         {
-            _isTakingSnapshot = true;
+            _takingSnapshot = true;
 
-            T[] result = new T[this.Count];
+            var result = new T[this.Count];
 
             int index = 0;
-            foreach (var item in _queue)
-                result[index++] = item;
+            foreach (var obj in _queue)
+                result[index++] = obj;
 
-            _isTakingSnapshot = false;
+            _takingSnapshot = false;
 
             foreach (var action in _actionQueue)
             {
                 switch (action.ActionType)
                 {
                     case BufferActionType.PushObject:
-                        this.Push(action.Obj);
+                        this.Push(action.Object);
                         break;
-
-                    case BufferActionType.Reset:
-                        this.Reset();
+                    case BufferActionType.Clear:
+                        this.Clear();
                         break;
+                    default:
+                        throw new InvalidOperationException(
+                   $"Unknown action type: {action.ToString()}."
+                   );
                 }
             }
 
-            while (_actionQueue.TryDequeue(out _)) ;
+            _actionQueue.Clear();
 
             return result;
         }
 
-        #endregion ICircularBuffer
+        #endregion
 
         #region IDisposable
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="BinaryStream"/> class.
         /// </summary>
         public void Dispose()
         {
@@ -202,22 +214,27 @@ namespace Phoenix.Framework.Collections
         }
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation. This is here because we may want to have
-        /// a unmanaged implementation of circular buffer in future.
+        /// Releases all resources used by the current instance of <see cref="CircularBuffer{T}"/> class.
         /// </summary>
-        /// <param name="disposing">The disposal flag.</param>
+        /// <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+        /// <b>false</b> to release only unmanaged resources.</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (_isDisposed)
+            if (_disposed)
                 return;
 
             if (disposing)
             {
+                _queue?.Clear();
+                _actionQueue?.Clear();
+
+                _queue = null;
+                _actionQueue = null;
             }
 
-            _isDisposed = true;
+            _disposed = true;
         }
 
-        #endregion IDisposable
+        #endregion
     }
 }

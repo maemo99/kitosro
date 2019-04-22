@@ -7,163 +7,265 @@ using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
+    /// <summary>
+    /// Network connection implementation.
+    /// Client->Server connections can reconnect.
+    /// </summary>
     public class NetworkConnection : INetworkConnection
     {
         #region Private & static
 
-        private CancellationTokenSource _cancellationTokenSource;
         private Socket _socket;
+        private readonly Pipe _recvPipe;
+        private readonly Pipe _sendPipe;
+        private CancellationTokenSource _cancellationTokenSource;
+        private bool _terminated;
+        private volatile bool _flushingOutgoing;
+        private bool _disposed;
 
-        //Pipe & reader for the client -> server
-        private Pipe _recvPipe;
 
-        private Pipe _sendPipe;
-        private bool _isDisposed;
+        #endregion
 
-        #endregion Private & static
+        #region Constructors & destructor
 
-        public PipelinedPacketReader PacketReader { get; private set; }
-        public PipelinedPacketWriter PacketWriter { get; private set; }
-
-        #region Constructors
-
+        /// <summary>
+        /// Initializes a new instance of <see cref="NetworkConnection"/>.
+        /// </summary>
         public NetworkConnection(Socket socket)
         {
             _socket = socket;
-            _recvPipe = new Pipe(new PipeOptions(MemoryPool<byte>.Shared));
-            _sendPipe = new Pipe(new PipeOptions(MemoryPool<byte>.Shared));
-            _cancellationTokenSource = new CancellationTokenSource();
+            _recvPipe = new Pipe();
+            _sendPipe = new Pipe();
 
-            this.PacketReader = new PipelinedPacketReader(_recvPipe, _cancellationTokenSource);
-            this.PacketWriter = new PipelinedPacketWriter(_sendPipe, _cancellationTokenSource);
+            _cancellationTokenSource = new CancellationTokenSource();
+            _terminated = false;
+            _flushingOutgoing = false;
+            _disposed = false;
         }
 
-        public void StartDecodingPackets() => this.PacketReader.StartDecodingPacketsAsync();
+        /// <summary>
+        /// Destructs an instance of <see cref="NetworkConnection"/>.
+        /// </summary>
+        ~NetworkConnection()
+        {
+            this.Dispose(false);
+        }
 
-        #endregion Constructors
+        #endregion
 
         #region INetworkConnection
 
-        /// <summary>
-        /// Gets the flag indicating if the connection is established.
-        /// </summary>
-        public bool IsConnected { get; private set; }
+        /// <inheritdoc />
+        public bool Connected { get; private set; } = false;
 
-        /// <summary>
-        /// Fired once the connection is created.
-        /// </summary>
-        public event ConnectionStateChangedEventHandler Connected = (s, e) => { };
+        /// <inheritdoc />
+        public DateTime LastActivity { get; private set; } = DateTime.MinValue;
 
-        /// <summary>
-        /// Fired once the connection is dropped.
-        /// </summary>
-        public event ConnectionStateChangedEventHandler Disconnected = (s, e) => { };
+        /// <inheritdoc />
+        public DateTime LastDataProcessTime { get; private set; } = DateTime.MinValue;
 
-        /// <summary>
-        /// Fired once data chunk is received from the connection.
-        /// </summary>
+
+        /// <inheritdoc />
         public event DataReceivedEventHandler DataReceived = (s, e) => { };
 
-        /// <summary>
-        /// Starts receiving data from the client.
-        /// </summary>
-        /// <returns></returns>
+        /// <inheritdoc />
+        public event ConnectionTerminatedEventHandler Terminated = (s, e) => { };
+
+        /// <inheritdoc />
         public async Task StartReceivingData()
         {
-            //Start filling the recv pipe.
-            while (true)
+            if (_terminated)
+                throw new InvalidOperationException("Cannot start receiving data from a terminated connection.");
+
+            try
             {
-                Memory<byte> buffer = _recvPipe.Writer.GetMemory(512);
-
-                try
+                //Start filling the pipe.
+                while (!_cancellationTokenSource.IsCancellationRequested)
                 {
-                    int bytesRead = await _socket.ReceiveAsync(buffer, SocketFlags.None);
-                    if (bytesRead == 0)
+                    Memory<byte> buffer = _recvPipe.Writer.GetMemory(sizeHint: 512);
+
+
+                    int recvCount = await _socket.ReceiveAsync(buffer, SocketFlags.None, _cancellationTokenSource.Token)
+                        .ConfigureAwait(continueOnCapturedContext: false);
+
+                    if (recvCount == 0)
+                    {
+                        this.Terminate(ConnectionTerminationReason.ReceiveDataFailed);
                         break;
+                    }
 
-                    //Dispatch to serializer...
-                    _recvPipe.Writer.Advance(bytesRead);
+                    _recvPipe.Writer.Advance(recvCount);
+
+                    this.DataReceived?.Invoke(this, buffer.Slice(0, recvCount));
+
+                    this.LastActivity = DateTime.Now;
+                    this.LastDataProcessTime = DateTime.Now;
+
+                    FlushResult result = await _recvPipe.Writer.FlushAsync(_cancellationTokenSource.Token)
+                        .ConfigureAwait(continueOnCapturedContext: false);
+
+                    if (result.IsCompleted)
+                        break;
                 }
-                catch (Exception ex)
-                {
-                    Console.WriteLine(ex.ToString());
-                    break;
-                }
 
-                FlushResult result =
-                    await _recvPipe.Writer.FlushAsync().ConfigureAwait(false);
-
-                if (result.IsCompleted)
-                    break;
+                _recvPipe.Writer.Complete();
             }
-
-            _recvPipe.Writer.Complete();
+            catch (Exception ex)
+            {
+                this.Terminate(ConnectionTerminationReason.ReceiveDataFailed, ex);
+            }
         }
 
-        public async Task FlushOutgoingBuffers()
+        /// <inheritdoc />
+        public async Task SendData(ReadOnlyMemory<byte> data, bool flush = false)
         {
-            await this.PacketWriter.FillOutgoingDataPipeAsync().
-                ConfigureAwait(false);
+            if (_terminated)
+                throw new InvalidOperationException("Cannot send data to a terminated connection.");
 
-            ReadResult result = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token).
-                ConfigureAwait(false);
+            try
+            {
+                FlushResult result = await _sendPipe.Writer.WriteAsync(data, _cancellationTokenSource.Token)
+                    .ConfigureAwait(continueOnCapturedContext: false);
 
-            var sequencePosition = result.Buffer.Start;
-            while (result.Buffer.TryGet(ref sequencePosition, out ReadOnlyMemory<byte> memory, true))
-                await _socket.SendAsync(memory, SocketFlags.None).ConfigureAwait(false);
+                if (flush)
+                    await this.FlushOutgoing();
+            }
+            catch (Exception ex)
+            {
+                this.Terminate(ConnectionTerminationReason.SendDataFailed, ex);
+            }
 
-            //await _socket.SendAsync(readResult.Buffer.ToArray(), SocketFlags.None).
-            //    ConfigureAwait(false);
+            this.LastActivity = DateTime.Now;
+        }
 
-            //test
+        /// <inheritdoc />
+        public async Task FlushOutgoing()
+        {
+            if (_terminated)
+                throw new InvalidOperationException("Cannot flush data to a terminated connection.");
 
-            _sendPipe.Reader.AdvanceTo(result.Buffer.End);
+            //Check whether another flush operation is currently running.
+            //Not really sure if this is hackish, or supposed to be this way... anyway, that solves the 
+            //Concurrent IO exception being thrown...
+            if (_flushingOutgoing)
+                return;
+
+            try
+            {
+                _flushingOutgoing = true;
+
+                //FlushAsync flushes *all* buffers at once, no need to handle this.
+                FlushResult writerFlushResult = await _sendPipe.Writer.FlushAsync(_cancellationTokenSource.Token)
+                    .ConfigureAwait(continueOnCapturedContext: false);
+
+                ReadResult readResult = await _sendPipe.Reader.ReadAsync(_cancellationTokenSource.Token)
+                    .ConfigureAwait(continueOnCapturedContext: false);
+
+                int sentBytes = 0;
+
+                ReadOnlySequence<byte> buffer = readResult.Buffer;
+                SequencePosition endPosition = buffer.End;
+
+                while (sentBytes < readResult.Buffer.Length && !readResult.IsCompleted &&
+                       !_cancellationTokenSource.IsCancellationRequested)
+                {
+                    SequencePosition startPosition = buffer.Start;
+                    buffer.TryGet(ref startPosition, out ReadOnlyMemory<byte> memory, advance: false);
+
+                    //Send the data to socket.
+                    sentBytes += await _socket.SendAsync(memory, SocketFlags.None, _cancellationTokenSource.Token)
+                        .ConfigureAwait(continueOnCapturedContext: false);
+
+                    buffer = buffer.Slice(startPosition, buffer.GetPosition(memory.Length, startPosition));
+
+                    this.LastActivity = DateTime.Now;
+                }
+
+                _sendPipe.Reader.AdvanceTo(endPosition, endPosition);
+
+                _flushingOutgoing = false;
+            }
+            catch (Exception ex)
+            {
+                this.Terminate(ConnectionTerminationReason.FlushOutgoingFailed, ex);
+            }
+        }
+
+
+        /// <inheritdoc />
+        public void Terminate()
+        {
+            if (_terminated)
+                return;
+
+            _cancellationTokenSource?.Cancel();
+            _recvPipe?.Reset();
+            _sendPipe?.Reset();
+            _terminated = true;
+
+            this.Connected = false;
+
+            this.Terminated?.Invoke(this,
+                new ConnectionTerminatedEventArgs(ConnectionTerminationReason.TerminatedByUser));
         }
 
         /// <summary>
-        /// Disconnects the network connection socket.
+        /// Terminates the connection.
         /// </summary>
-        public void Disconnect()
+        /// <param name="reason">The termination reason.</param>
+        /// <param name="ex">The exception (if any).</param>
+        private void Terminate(ConnectionTerminationReason reason, Exception ex = null)
         {
-            _cancellationTokenSource.Cancel();
-            try
-            {
-                _socket.Close();
-            }
-            catch { }
+            if (_terminated)
+                return;
+
+            _cancellationTokenSource?.Cancel();
+            _recvPipe?.Reset();
+            _sendPipe?.Reset();
+            _terminated = true;
+
+            this.Connected = false;
+
+            this.Terminated?.Invoke(this,
+                new ConnectionTerminatedEventArgs(reason, ex));
         }
 
-        #endregion INetworkConnection
+        #endregion
 
         #region IDisposable
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="NetworkConnection"/> class.
         /// </summary>
         public void Dispose()
         {
-            Dispose(true);
+            this.Dispose(true);
             GC.SuppressFinalize(this);
         }
 
+
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="NetworkConnection"/> class.
         /// </summary>
-        /// <param name="disposing">The disposal flag.</param>
+        /// <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+        /// <b>false</b> to release only unmanaged resources.</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (_isDisposed)
+            if (_disposed)
                 return;
 
             if (disposing)
             {
                 _socket?.Dispose();
+                _cancellationTokenSource?.Dispose();
+
                 _socket = null;
+                _cancellationTokenSource = null;
             }
 
-            _isDisposed = true;
+            _disposed = true;
         }
 
-        #endregion IDisposable
+        #endregion
     }
 }

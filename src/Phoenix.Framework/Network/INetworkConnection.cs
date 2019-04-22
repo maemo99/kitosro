@@ -1,56 +1,80 @@
 ﻿using System;
-using System.Buffers;
 using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
     /// <summary>
-    /// The data received event handler delegate.
+    /// Data received event delegate.
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="data">The data.</param>
-    public delegate void DataReceivedEventHandler(INetworkConnection sender, ReadOnlySequence<byte> data);
+    public delegate void DataReceivedEventHandler(INetworkConnection sender, ReadOnlyMemory<byte> data);
 
     /// <summary>
-    /// The network connection state changed event handler delegate.
+    /// Connection state change event delegate.
     /// </summary>
     /// <param name="sender">The sender.</param>
-    /// <param name="e">The event args instance.</param>
-    public delegate void ConnectionStateChangedEventHandler(INetworkConnection sender, EventArgs e);
+    /// <param name="e">The event args.</param>
+    public delegate void ConnectionTerminatedEventHandler(INetworkConnection sender, ConnectionTerminatedEventArgs e);
+
 
     /// <summary>
-    /// The network connection interface.
+    /// Interface for a network connection.
     /// </summary>
     public interface INetworkConnection : IDisposable
     {
         /// <summary>
-        /// Gets the flag indicating if the connection is established.
+        /// Gets the flag indicating whether the underlying socket is connected.
         /// </summary>
-        bool IsConnected { get; }
+        bool Connected { get; }
 
         /// <summary>
-        /// Fired once the connection is created.
+        /// Gets last network IO time. Used for timeout / hang detection.
+        /// The initial value is set to DateTime.MinValue.
         /// </summary>
-        event ConnectionStateChangedEventHandler Connected;
+        DateTime LastActivity { get; }
 
         /// <summary>
-        /// Fired once the connection is dropped.
+        /// Gets the time <see cref="DataReceived"/> handlers were completed.
+        /// This is used to detect lags / hangs @ data processing logic.
+        /// The initial value is set to DateTime.MinValue.
         /// </summary>
-        event ConnectionStateChangedEventHandler Disconnected;
+        DateTime LastDataProcessTime { get; }
 
         /// <summary>
-        /// Fired once data chunk is received from the connection.
+        /// Incoming data handlers. Fired once data chunk has been received from the socket.
         /// </summary>
         event DataReceivedEventHandler DataReceived;
 
         /// <summary>
-        /// Starts receiving data from the client.
+        /// Fired once the connection was terminated.
         /// </summary>
+        event ConnectionTerminatedEventHandler Terminated;
+
+        /// <summary>
+        /// Starts receiving data from the socket.
+        /// </summary>
+        /// <returns>The task.</returns>
         Task StartReceivingData();
 
         /// <summary>
-        /// Disconnects the network connection socket.
+        /// Enqueues / sends (if the flush flag is set) data to the socket.
+        /// Normally flushing should be done by an explicit <see cref="FlushOutgoing"/> call.
         /// </summary>
-        void Disconnect();
+        /// <param name="data">The data.</param>
+        /// <param name="flush">The flag indicating whether data has to be flushed right away.</param>
+        /// <returns>The task.</returns>
+        Task SendData(ReadOnlyMemory<byte> data, bool flush = false);
+
+        /// <summary>
+        /// Flushes pending outgoing data to the socket.
+        /// </summary>
+        /// <returns>The task.</returns>
+        Task FlushOutgoing();
+
+        /// <summary>
+        /// Terminates the connection.
+        /// </summary>
+        void Terminate();
     }
 }

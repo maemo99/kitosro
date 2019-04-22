@@ -1,6 +1,8 @@
 ﻿using Phoenix.Framework.Network;
 
 using System;
+using System.Buffers;
+using System.IO;
 using System.Net;
 using System.Net.Sockets;
 using System.Threading;
@@ -8,91 +10,232 @@ using System.Threading.Tasks;
 
 namespace Phoenix.GlobalManager
 {
-    internal class Program
+    class GameConnection  : NetworkConnection
     {
-        private static TcpListener listener;
+        private GameProtocol _protocol;
 
-        private static async void worker()
+        public GameConnection(Socket socket) : base(socket)
         {
-            int count = 0;
-            while (true)
-            {
-                var client = listener.AcceptSocket();
-                // Console.WriteLine("accepted {0}", ++count);
-                Thread.Sleep(10);
-
-                var conn = new NetworkConnection(client);
-
-                _ = conn.StartReceivingData();
-                conn.StartDecodingPackets();
-
-                var packets = await conn.PacketReader.GetPacketsAsync();
-
-                Console.WriteLine("packet count {0}", packets.Count);
-
-                foreach (var packet in packets)
-                {
-                    conn.PacketWriter.EnqueuePacket(packet);
-                }
-
-                await conn.FlushOutgoingBuffers();
-
-                Thread.Sleep(10);
-               // conn.Dispose();
-                // conn.Dispose();
-            }
+            _protocol = new GameProtocol();
+            this.DataReceived += this.OnDataReceived;
+            this.StartReceivingData();
+            Thread.Sleep(1000);
+            this.InitHandshake();
+         
         }
 
+        
+        private async void InitHandshake()
+        {
+
+            var handshake = new PacketStream(0x5000);
+            handshake.Write<byte>(0x01);
+            _protocol.SendPacket(handshake);
+            await _protocol.EncodePacketsAsync();
+
+            var outgoing = _protocol.GetOutgoing();
+            foreach (var buf in outgoing)
+            {
+                var mem = buf.ReadArray<byte>(buf.Length);
+                await this.SendData(mem, true);
+            }
+
+            outgoing.Clear();
+        }
+
+        private async Task SendHandshakeConfirmation()
+        {
+            var handshake = new PacketStream(0x9000);
+            handshake.Write<ushort>(0x0000);
+
+            _protocol.SendPacket(handshake);
+            await _protocol.EncodePacketsAsync();
+
+            var outgoing = _protocol.GetOutgoing();
+            foreach (var buf in outgoing)
+            {
+                var mem = buf.ReadArray<byte>(buf.Length);
+                await this.SendData(mem, true);
+            }
+
+            outgoing.Clear();
+        }
+
+        private async Task SendServiceIdentity()
+        {
+            var identity = new PacketStream(0x2001);
+            identity.WriteStringASCII("GatewayServer");
+            identity.Write<byte>(0);
+
+            _protocol.SendPacket(identity);
+            await _protocol.EncodePacketsAsync();
+
+            var outgoing = _protocol.GetOutgoing();
+            foreach (var buf in outgoing)
+            {
+                var mem = buf.ReadArray<byte>(buf.Length);
+                await this.SendData(mem, true);
+            }
+
+            outgoing.Clear();
+        }
+
+        private async Task SendPatchInfo()
+        {
+            var patchInfo = new PacketStream(0xA100);
+            patchInfo.Write<byte>(1);
+
+            _protocol.SendPacket(patchInfo);
+            await _protocol.EncodePacketsAsync();
+
+            var outgoing = _protocol.GetOutgoing();
+            foreach (var buf in outgoing)
+            {
+                var mem = buf.ReadArray<byte>(buf.Length);
+                await this.SendData(mem, true);
+            }
+
+            outgoing.Clear();
+        }
+
+        private async void OnDataReceived(INetworkConnection sender, ReadOnlyMemory<byte> data)
+        {
+            var seq = new ReadOnlySequence<byte>(data);
+            await _protocol.DecodePacketsAsync(seq);
+            var incoming = _protocol.GetIncoming();
+            foreach (var packet in incoming)
+            {
+                Console.WriteLine("==========================");
+
+                Console.WriteLine("Opcode: {0:X}, Length: {1}", packet.Opcode, packet.Length);
+                var body = packet.ReadArray<byte>(packet.Length);
+                foreach (var bt in body)
+                    Console.Write("0x{0:X} ", bt);
+
+                Console.WriteLine();
+
+                packet.Seek(0, SeekOrigin.Begin);
+                if (packet.Opcode == 0x9000)
+                {
+                    Console.WriteLine("Sending hs confirmation");
+                    await SendHandshakeConfirmation();
+                }
+
+                if (packet.Opcode == 0x2001)
+                {
+                    Console.WriteLine("Name: {0}", packet.ReadStringASCII());
+                    Console.WriteLine("Sending service identification");
+                    await SendServiceIdentity();
+                }
+
+                if (packet.Opcode == 0x6100)
+                {
+                    Console.WriteLine("Sending patch info");
+                    //await SendPatchInfo();
+                }
+
+                
+            }
+
+            incoming.Clear();
+        }
+    }
+
+    class NetworkTest
+    {
+        private AsyncSocketListener _listener;
+
+
+        public NetworkTest()
+        {
+            _listener = new AsyncSocketListener(new IPEndPoint(IPAddress.Any, 5000));
+            _listener.Start();
+            _listener.SocketAccepted += this.SocketListener_OnSocketAccepted;
+            _listener.DispatchAcceptedSockets = true;
+
+        }
+
+        private async void SocketListener_OnSocketAccepted(ISocketListener sender, Socket client)
+        {
+            Console.WriteLine("Client accepted...");
+            var conn = new GameConnection(client);
+            
+        }
+    }
+    internal class Program
+    {
         private static void Main(string[] args)
         {
-            listener = new TcpListener(5000);
-            listener.Start();
 
-            Task.Factory.StartNew(worker);
+            //test
+            System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
 
-            int complete = 0;
-            for (int i = 0; i < 150; i++)
+            NetworkTest test = new NetworkTest();
+            Console.ReadLine();
+            byte[] data1 = new byte[]
+
             {
-                //Console.WriteLine("i = {0}", i);
-                byte[] data = new byte[]
-                {
-                        0x06, 0x00, //size
-                        0x02, 0xA1, //opcode
-                        0x00, 0x00,
-                        0xEE, 0xFF,
-                };
+                0x06, 0x00, //size
+                0x02, 0xA1, //opcode
+                0x00, 0x00,
+                0xEE, 0xFF,
 
-                //create tcp client
-                Task.Factory.StartNew(() =>
-                {
-                   // while (true)
-                    {
-                        Thread.Sleep(100);
-                        try
-                        {
-                            var tcpClient1 = new TcpClient();
-                            tcpClient1.Connect(new IPEndPoint(IPAddress.Parse("127.0.0.1"), 5000));
+                0x07, 0x00, //size
+                0x01, 0x50, //opcode
+                0x00, 0x00,
+                0x1, 0x2, 0x3
+            };
 
-                            tcpClient1.GetStream().Write(data);
+            byte[] data2 = new byte[]
+            {
+                0x07, 0x00, //size
+                0x00, 0x90, //opcode
+                0x00, 0x00,
+                0x4, 0x5, 0x6
+            };
 
-                            tcpClient1.GetStream().Flush();
+            //ok that works... BUT
+            GameProtocol protocol = new GameProtocol();
+            ReadOnlySequence<byte> seq = new ReadOnlySequence<byte>(data1);
+            protocol.DecodePacketsAsync(seq);
+            seq = new ReadOnlySequence<byte>(data2);
+            protocol.DecodePacketsAsync(seq);
 
-                            for (int j = 0; j < 8; j++)
-                            {
-                                //tcpClient1.GetStream().ReadByte();
-                                Console.Write("{0} -> {1:X} - ", i, tcpClient1.GetStream().ReadByte());
-                            }
+            var incoming = protocol.GetIncoming();
+            foreach (var packet in incoming)
+            {
+                Console.WriteLine("------------------");
+                Console.WriteLine("Opcode = {0:X}", packet.Opcode);
+                byte[] data = packet.ReadArray<byte>(packet.Length);
+                foreach (byte bt in data)
+                    Console.Write("0x{0:X} ", bt);
+                Console.WriteLine();
 
-                            //Console.WriteLine();
+            }
 
-                            complete++;
-                            Console.Title = complete.ToString();
-                           // tcpClient1.Close();
-                           // tcpClient1.Dispose();
-                        }
-                        catch { Console.WriteLine("err..."); }
-                    }
-                });
+            //test
+            System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+
+            var testPacket1 = new PacketStream(0x9001);
+            var testPacket2 = new PacketStream(0x5000);
+
+            testPacket1.WriteStringASCII("Testing ASCII strings.");
+            testPacket2.WriteArray<byte>(new byte[] { 1, 2, 3, 4, 5, 6, 7 }.AsSpan(0, 7));
+            protocol.SendPacket(testPacket1);
+            protocol.SendPacket(testPacket2);
+
+            protocol.EncodePacketsAsync();
+
+            var outgoing = protocol.GetOutgoing();
+            foreach (var packet in outgoing)
+            {
+                Console.WriteLine("------------------");
+                //Console.WriteLine("Opcode = {0:X}", packet.Opcode);
+                byte[] data = packet.ReadArray<byte>(packet.Length);
+                foreach (byte bt in data)
+                    Console.Write("0x{0:X} ", bt);
+                Console.WriteLine();
+
             }
 
             Console.ReadLine();

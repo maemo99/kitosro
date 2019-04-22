@@ -3,35 +3,36 @@
 namespace Phoenix.Framework.Collections
 {
     /// <summary>
-    /// The circular buffer interface.
+    /// Interface for a circular buffer.
     /// </summary>
+    /// <typeparam name="T">The type of objects.</typeparam>
     public interface ICircularBuffer<T> : IDisposable
     {
         /// <summary>
-        /// Gets the flag indicating if the buffer is fully populated.
+        /// Gets a value indicating whether this <see cref="ICircularBuffer{T}"/> is populated.
         /// </summary>
-        bool IsPopulated { get; }
+        bool Populated { get; }
 
         /// <summary>
-        /// Gets count of items in circular buffer (can obviously be lower than capacity).
+        /// Gets the count of items in the buffer.
         /// </summary>
         int Count { get; }
 
         /// <summary>
-        /// Adds value to the buffer, oldest element gets removed of capacity is reached.
+        /// Adds object to the buffer.
         /// </summary>
-        /// <param name="item"></param>
-        void Push(T item);
+        /// <param name="obj">The object.</param>
+        void Push(in T obj);
 
         /// <summary>
-        /// Resets the buffer.
+        /// Cleans the buffer.
         /// </summary>
-        void Reset();
+        void Clear();
 
         /// <summary>
-        /// Gets the snapshot of
+        /// Gets the buffer snapshot.
         /// </summary>
-        /// <returns>Array of elements.</returns>
+        /// <returns></returns>
         T[] GetSnapshot();
     }
 }

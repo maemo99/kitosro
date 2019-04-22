@@ -5,34 +5,37 @@ using System.Runtime.InteropServices;
 namespace Phoenix.Framework.Collections
 {
     /// <summary>
-    /// The simple binary stream implementation.
-    /// Thanks Daxter for the idea for this :).
+    /// Binary stream implementation.
+    /// Thanks to Daxter for the original impl with Span/Memory.
+    /// Note that .NET framework does not have support for memory marshal, unmanaged keyword
+    /// and CreateSpan (at least as far as I know).
     /// </summary>
     public class BinaryStream : IBinaryStream
     {
-        #region BinaryStream private & static
+        #region Private & static
 
         private MemoryStream _memoryStream;
         private BinaryReader _reader;
         private BinaryWriter _writer;
-        private bool _isDisposed;
+        private bool _disposed;
 
         #endregion
 
-        #region Constructors / destructors
+        #region Constructors & destructor
 
         /// <summary>
         /// Initializes a new instance of <see cref="BinaryStream"/>.
+        /// The stream is in write mode by default.
         /// </summary>
         public BinaryStream()
         {
             _memoryStream = new MemoryStream();
             _reader = null;
             _writer = new BinaryWriter(_memoryStream);
+            _disposed = false;
 
             this.Mode = BinaryStreamMode.Write;
         }
-
 
         /// <summary>
         /// Initializes a new instance of <see cref="BinaryStream"/>.
@@ -43,12 +46,13 @@ namespace Phoenix.Framework.Collections
             _memoryStream = new MemoryStream(memory.ToArray());
             _reader = new BinaryReader(_memoryStream);
             _writer = null;
+            _disposed = false;
 
             this.Mode = BinaryStreamMode.Read;
         }
 
         /// <summary>
-        /// Destructs an instance of <see cref="BinaryStream"/>.
+        /// Destructs an instance of <see cref="CircularBuffer{T}"/>.
         /// </summary>
         ~BinaryStream()
         {
@@ -63,51 +67,42 @@ namespace Phoenix.Framework.Collections
         public BinaryStreamMode Mode { get; private set; }
 
         /// <inheritdoc />
-        public int Length => (int)_memoryStream.Length;
+        public int Length => (int)(_memoryStream.Length);
 
         /// <inheritdoc />
-        public int Offset => (int)_memoryStream.Position;
+        public int Offset => (int)(_memoryStream.Position);
+
 
         /// <inheritdoc />
-        public int Remaining => (int)(_memoryStream.Length - _memoryStream.Position);
+        public void SwitchMode(BinaryStreamMode mode)
+        {
+            if (this.Mode == mode)
+                return;
+
+            //Must be set before the seek call, otherwise it will fail.
+            this.Mode = mode;
+
+            if (mode == BinaryStreamMode.Read)
+            {
+                if (_reader == null)
+                    _reader = new BinaryReader(_memoryStream);
+            }
+
+            if (mode == BinaryStreamMode.Write)
+            {
+                if (_writer == null)
+                    _writer = new BinaryWriter(_memoryStream);
+            }
+        }
 
         /// <inheritdoc />
         public void Seek(int offset, SeekOrigin seekOrigin = SeekOrigin.Begin)
         {
             if (offset > this.Length)
-                throw new IndexOutOfRangeException("Trying to seek outside stream bounds.");
+                throw new IndexOutOfRangeException("Cannot seek outside stream bounds.");
 
             _memoryStream.Seek(offset, seekOrigin);
         }
-
-        /// <inheritdoc />
-        public void SwitchMode(BinaryStreamMode newMode)
-        {
-            if (this.Mode == newMode)
-                return;
-
-            //Must be set before seek call, otherwise Seek will fail
-            this.Mode = newMode;
-
-            if (newMode == BinaryStreamMode.Read)
-            {
-                if (_reader == null)
-                    _reader = new BinaryReader(_memoryStream);
-
-                this.Seek(0, SeekOrigin.Begin);
-            }
-
-            if (newMode == BinaryStreamMode.Write)
-            {
-                if (_writer == null)
-                    _writer = new BinaryWriter(_memoryStream);
-
-                this.Seek(0, SeekOrigin.End);
-            }
-
-
-        }
-
 
         /// <inheritdoc />
         public T Read<T>()
@@ -116,25 +111,24 @@ namespace Phoenix.Framework.Collections
             if (this.Mode != BinaryStreamMode.Read)
                 throw new InvalidOperationException("The stream is not in read mode.");
 
-            var value = default(T);
-            var span = MemoryMarshal.CreateSpan(ref value, 1); // dunno about this
-            _memoryStream.Read(MemoryMarshal.Cast<T, byte>(span));
-            return value;
-        }
+            if (Marshal.SizeOf(typeof(T)) > this.Length)
+                throw new InvalidOperationException("Cannot read outside the stream bounds.");
 
-        /// <inheritdoc />
-        public void ReadArray<T>(in Memory<T> memory)
-            where T : unmanaged
-        {
-            this.ReadArray(memory.Span);
+            var value = default(T);
+            var span = MemoryMarshal.CreateSpan(ref value, 1);
+
+            _memoryStream.Read(MemoryMarshal.Cast<T, byte>(span));
+
+            return value;
         }
 
         /// <inheritdoc />
         public void ReadArray<T>(in Span<T> destination)
             where T : unmanaged
         {
-            if (destination.Length <= 0)
-                throw new IndexOutOfRangeException("Count of items must be positive.");
+            int totalSize = Marshal.SizeOf(typeof(T)) * destination.Length;
+            if (totalSize > this.Length)
+                throw new InvalidOperationException("Cannot read outside the stream bounds.");
 
             if (this.Mode != BinaryStreamMode.Read)
                 throw new InvalidOperationException("The stream is not in read mode.");
@@ -143,19 +137,24 @@ namespace Phoenix.Framework.Collections
         }
 
         /// <inheritdoc />
+        public void ReadArray<T>(in Memory<T> destination)
+            where T : unmanaged => this.ReadArray<T>(destination.Span);
+
+        /// <inheritdoc />
         public T[] ReadArray<T>(int count)
             where T : unmanaged
         {
+            int totalSize = Marshal.SizeOf(typeof(T)) * count;
+
+            if (totalSize > this.Length)
+                throw new InvalidOperationException("Cannot read outside the stream bounds.");
+
+            if (this.Mode != BinaryStreamMode.Read)
+                throw new InvalidOperationException("The stream is not in read mode.");
+
             var values = new T[count];
             this.ReadArray(values.AsSpan());
             return values;
-        }
-
-        /// <inheritdoc />
-        public void Write<T>(T value)
-            where T : unmanaged
-        {
-            this.Write(ref value);
         }
 
         /// <inheritdoc />
@@ -165,30 +164,13 @@ namespace Phoenix.Framework.Collections
             if (this.Mode != BinaryStreamMode.Write)
                 throw new InvalidOperationException("The stream is not in write mode.");
 
-            var span = MemoryMarshal.CreateReadOnlySpan(ref value, 1); // dunno about this
-            _memoryStream.Write(MemoryMarshal.Cast<T, byte>(span));
+            var span = MemoryMarshal.CreateReadOnlySpan(ref value, 1);
+            _writer.Write(MemoryMarshal.Cast<T, byte>(span));
         }
 
         /// <inheritdoc />
-        public void WriteArray<T>(in T[] values)
-            where T : unmanaged
-        {
-            this.WriteArray<T>(values.AsSpan());
-        }
-
-        /// <inheritdoc />
-        public void WriteArray<T>(in T[] values, int offset, int count)
-            where T : unmanaged
-        {
-            this.WriteArray<T>(values.AsSpan(offset, count));
-        }
-
-        /// <inheritdoc />
-        public void WriteArray<T>(in ReadOnlyMemory<T> source)
-            where T : unmanaged
-        {
-            this.WriteArray(source.Span);
-        }
+        public void Write<T>(T value)
+            where T : unmanaged => this.Write(ref value);
 
         /// <inheritdoc />
         public void WriteArray<T>(in ReadOnlySpan<T> source)
@@ -197,29 +179,44 @@ namespace Phoenix.Framework.Collections
             if (this.Mode != BinaryStreamMode.Write)
                 throw new InvalidOperationException("The stream is not in write mode.");
 
-            _memoryStream.Write(MemoryMarshal.Cast<T, byte>(source));
+            _writer.Write(MemoryMarshal.Cast<T, byte>(source));
         }
 
-        #endregion IBinaryStream
+        /// <inheritdoc />
+        public void WriteArray<T>(in ReadOnlyMemory<T> source)
+            where T : unmanaged => this.WriteArray<T>(source.Span);
+
+        /// <inheritdoc />
+        public void WriteArray<T>(in T[] source, int offset, int count)
+            where T : unmanaged
+        {
+            if ((offset + count) > source.Length)
+                throw new IndexOutOfRangeException("Offset / count above of source array length.");
+
+            this.WriteArray<T>(source.AsSpan(offset, count));
+        }
+
+        #endregion
 
         #region IDisposable
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="BinaryStream"/> class.
         /// </summary>
         public void Dispose()
         {
-            Dispose(true);
+            this.Dispose(true);
             GC.SuppressFinalize(this);
         }
 
         /// <summary>
-        /// The <see cref="IDisposable.Dispose"/> implementation.
+        /// Releases all resources used by the current instance of <see cref="BinaryStream"/> class.
         /// </summary>
-        /// <param name="disposing">The disposal flag.</param>
+        /// <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
+        /// <b>false</b> to release only unmanaged resources.</param>
         protected virtual void Dispose(bool disposing)
         {
-            if (_isDisposed)
+            if (_disposed)
                 return;
 
             if (disposing)
@@ -233,9 +230,9 @@ namespace Phoenix.Framework.Collections
                 _memoryStream = null;
             }
 
-            _isDisposed = true;
+            _disposed = true;
         }
 
-        #endregion IDisposable
+        #endregion
     }
 }
