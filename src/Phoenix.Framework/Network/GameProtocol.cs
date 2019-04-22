@@ -24,7 +24,9 @@ namespace Phoenix.Framework.Network
         private BinaryStream _tmpStream;
         private ushort _packetDataSize;
         private bool _packetDataSizeReceived;
-
+        private PacketStream _massivePacket;
+        private ushort _massiveCount;
+        
         private const int LengthPrefixSize = 2;
         private const int HeaderSize = 6;
 
@@ -86,17 +88,47 @@ namespace Phoenix.Framework.Network
                     ushort payloadSize = _tmpStream.Read<ushort>();
                     ushort opcode = _tmpStream.Read<ushort>();
                     ushort security = _tmpStream.Read<ushort>();
+                    byte[] body = new byte[0];
 
-                    byte[] body = _tmpStream.ReadArray<byte>(payloadSize);
+                    if (opcode == 0x600D)
+                    {
+                        bool isHeader = _tmpStream.Read<bool>();
+                        if (isHeader)
+                        {
+                            this._massiveCount = _tmpStream.Read<ushort>();
+                            ushort massiveOpcode = _tmpStream.Read<ushort>();
+                            this._massivePacket = new PacketStream(massiveOpcode, false, true);
+                        }
+                        else
+                        {
+                            if (this._massivePacket == null)
+                            {
+                                // throw Exception!
+                            }
+                            this._massivePacket.WriteArray<byte>(new ReadOnlyMemory<byte>(_tmpStream.ReadArray<byte>(_tmpStream.Length - 1)));
+                            this._massiveCount--;
+                            if (this._massiveCount == 0)
+                            {
+                                this._massivePacket.SwitchMode(BinaryStreamMode.Read);
+                                this._massivePacket.Seek(0, SeekOrigin.Begin);
+                                _incomingQueue.Enqueue(this._massivePacket);
+                                this._massivePacket = null;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        body = _tmpStream.ReadArray<byte>(payloadSize);
+                        
+                        //Create packet stream.
+                        var packet = new PacketStream(opcode);
+                        packet.WriteArray<byte>(body.AsSpan(0, body.Length));
+                        packet.SwitchMode(BinaryStreamMode.Read);
+                        packet.Seek(0, SeekOrigin.Begin);
 
-                    //Create packet stream.
-                    var packet = new PacketStream(opcode);
-                    packet.WriteArray<byte>(body.AsSpan(0, body.Length));
-                    packet.SwitchMode(BinaryStreamMode.Read);
-                    packet.Seek(0, SeekOrigin.Begin);
-
-                    _incomingQueue.Enqueue(packet);
-
+                        _incomingQueue.Enqueue(packet);
+                    }
+                    
                     //Prepare to decode next packet.
                     _tmpStream?.Dispose();
                     _tmpStream = new BinaryStream();
@@ -113,8 +145,6 @@ namespace Phoenix.Framework.Network
             {
                 packet.SwitchMode(BinaryStreamMode.Read);
                 packet.Seek(0, SeekOrigin.Begin);
-
-                
 
                 var rawStream = new BinaryStream();
                 rawStream.Write<ushort>((ushort)(packet.Length));
