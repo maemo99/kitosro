@@ -26,7 +26,7 @@ namespace Phoenix.Framework.Network
         private bool _packetDataSizeReceived;
         private PacketStream _massivePacket;
         private ushort _massiveCount;
-        
+
         private const int LengthPrefixSize = 2;
         private const int HeaderSize = 6;
 
@@ -74,8 +74,8 @@ namespace Phoenix.Framework.Network
 
                     remainRead -= chunk.Length;
                 }
-                
-                if(_tmpStream.Length == (_packetDataSize + HeaderSize))
+
+                if (_tmpStream.Length == (_packetDataSize + HeaderSize))
                 {
                     //The temporal stream size matched the excepted size, so the packet is completely received 
                     //and we need to put it to the incoming queue for further processing.
@@ -119,7 +119,7 @@ namespace Phoenix.Framework.Network
                     else
                     {
                         body = _tmpStream.ReadArray<byte>(payloadSize);
-                        
+
                         //Create packet stream.
                         var packet = new PacketStream(opcode);
                         packet.WriteArray<byte>(body.AsSpan(0, body.Length));
@@ -128,7 +128,7 @@ namespace Phoenix.Framework.Network
 
                         _incomingQueue.Enqueue(packet);
                     }
-                    
+
                     //Prepare to decode next packet.
                     _tmpStream?.Dispose();
                     _tmpStream = new BinaryStream();
@@ -143,24 +143,28 @@ namespace Phoenix.Framework.Network
         {
             foreach (var packet in _encodeQueue)
             {
-                packet.SwitchMode(BinaryStreamMode.Read);
-                packet.Seek(0, SeekOrigin.Begin);
+                if (packet.Massive)
+                {
+                    var massiveHeader = new PacketStream(0x600D);
+                    massiveHeader.Write<byte>(0x01);
+                    massiveHeader.Write<byte>(0x01);
+                    massiveHeader.Write<ushort>(packet.Opcode);
 
-                var rawStream = new BinaryStream();
-                rawStream.Write<ushort>((ushort)(packet.Length));
-                rawStream.Write<ushort>(packet.Opcode);
-                rawStream.Write<ushort>(0x0000);
-                byte[] body = packet.ReadArray<byte>(packet.Length);
+                    var massiveBody = new PacketStream(0x600D);
+                    massiveBody.Write<byte>(0x00);
+                    massiveBody.WriteArray<byte>(new ReadOnlyMemory<byte>(packet.GetBytes()));
 
-                rawStream.WriteArray<byte>(body.AsSpan(0, body.Length));
-                
-                rawStream.SwitchMode(BinaryStreamMode.Read);
-                rawStream.Seek(0, SeekOrigin.Begin);
+                    _outgoingQueue.Enqueue(massiveHeader.ToBinaryStream());
+                    _outgoingQueue.Enqueue(massiveBody.ToBinaryStream());
+                }
+                else
+                {
+                    _outgoingQueue.Enqueue(packet.ToBinaryStream());
+                }
 
-                _outgoingQueue.Enqueue(rawStream);
             }
 
-           
+
             _encodeQueue.Clear();
         }
 
