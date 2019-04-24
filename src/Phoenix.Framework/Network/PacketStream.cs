@@ -104,6 +104,11 @@ namespace Phoenix.Framework.Network
         public PacketStream(ushort opcode, bool encrypted, bool massive) :
             base()
         {
+            if (encrypted && massive)
+            {
+                throw new InvaildPacketStreamException("The packet cannot be both encrypted and massive at the same time!");
+            }
+
             this.Opcode = opcode;
             this.Encrypted = encrypted;
             this.Massive = massive;
@@ -190,6 +195,75 @@ namespace Phoenix.Framework.Network
             this.WriteArray<byte>(Encoding.Unicode.GetBytes(str).AsSpan());
         }
 
+        /// <inheritdoc />
+        public byte[] GetBytes()
+        {
+            // Save current mode and offset.
+            var oldMode = this.Mode;
+            var oldOffset = this.Offset;
+
+            // Make sure that the stream is readable and reset the offset to zero.
+            this.SwitchMode(BinaryStreamMode.Read);
+            this.Seek(0, SeekOrigin.Begin);
+
+            // Read the body that we want!
+            var body = this.ReadArray<byte>(this.Length);
+
+            // Restore the old mode and offset.
+            this.SwitchMode(oldMode);
+            this.Seek(oldOffset, SeekOrigin.Begin);
+
+            return body;
+        }
+
+        /// <inheritdoc />
+        public BinaryStream ToBinaryStream()
+        {
+            // Save current mode and offset.
+            var oldMode = this.Mode;
+            var oldOffset = this.Offset;
+
+            // Make sure that the stream is readable and reset the offset to zero.
+            this.SwitchMode(BinaryStreamMode.Read);
+            this.Seek(0, SeekOrigin.Begin);
+
+            // Create the stream and fill it.
+            var rawStream = new BinaryStream();
+            rawStream.Write<ushort>((ushort)(this.Length));
+            rawStream.Write<ushort>(this.Opcode);
+            rawStream.Write<ushort>(0x0000);
+            byte[] body = this.ReadArray<byte>(this.Length);
+
+            rawStream.WriteArray<byte>(body.AsSpan(0, body.Length));
+
+            rawStream.SwitchMode(BinaryStreamMode.Read);
+            rawStream.Seek(0, SeekOrigin.Begin);
+
+            // Restore the old mode and offset.
+            this.SwitchMode(oldMode);
+            this.Seek(oldOffset, SeekOrigin.Begin);
+
+            return rawStream;
+        }
+
+        /// <inheritdoc />
+        public void ParseBinaryStream(byte[] stream)
+        {
+            // TODO
+        }
+
         #endregion
+    }
+
+    public class InvaildPacketStreamException : Exception
+    {
+        public InvaildPacketStreamException(string message) : base(message)
+        {
+
+        }
+        public InvaildPacketStreamException(string message, Exception innerException) : base(message, innerException)
+        {
+
+        }
     }
 }

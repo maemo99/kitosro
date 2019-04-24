@@ -47,5 +47,22 @@ namespace Phoenix.Framework.Network
         /// </summary>
         /// <param name="str"></param>
         void WriteStringUnicode(string str);
+
+        /// <summary>
+        /// Gets all the bytes inside the stream.
+        /// </summary>
+        /// <returns></returns>
+        byte[] GetBytes();
+
+        /// <summary>
+        /// Convert the packet into binary stream packet.
+        /// </summary>
+        /// <returns></returns>
+        BinaryStream ToBinaryStream();
+
+        /// <summary>
+        /// Create the packet from the binary stream.
+        /// </summary>
+        void ParseBinaryStream(byte[] stream);
     }
 }
