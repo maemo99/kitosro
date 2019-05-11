@@ -2,7 +2,7 @@
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace Bloody.Framework.Collections
+namespace Phoenix.Framework.Collections
 {
     /// <summary>
     /// Binary stream implementation.

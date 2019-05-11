@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Net.Sockets;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Socket listener startup result.

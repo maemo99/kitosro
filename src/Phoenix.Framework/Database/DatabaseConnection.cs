@@ -5,7 +5,7 @@ using System.Data.SqlClient;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Bloody.Framework.Database
+namespace Phoenix.Framework.Database
 {
     /// <summary>
     /// Database connection.

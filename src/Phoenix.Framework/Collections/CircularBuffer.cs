@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 
-namespace Bloody.Framework.Collections
+namespace Phoenix.Framework.Collections
 {
     /// <summary>
     /// Circular buffer implementation.

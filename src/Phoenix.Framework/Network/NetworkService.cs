@@ -1,6 +1,6 @@
 ﻿using NLog;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Network service class.

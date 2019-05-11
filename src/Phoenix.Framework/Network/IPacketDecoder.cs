@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Concurrent;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Interface for packet decoder.

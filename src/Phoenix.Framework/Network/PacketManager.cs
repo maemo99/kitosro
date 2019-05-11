@@ -2,7 +2,7 @@
 using System.Linq;
 using System.Threading;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// The packet manager.

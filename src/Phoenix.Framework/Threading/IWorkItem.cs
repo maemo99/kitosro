@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
-namespace Bloody.Framework.Threading
+namespace Phoenix.Framework.Threading
 {
     /// <summary>
     /// Delegate for work item execution timeout.

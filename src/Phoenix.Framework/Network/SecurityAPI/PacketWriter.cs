@@ -4,7 +4,7 @@ using System.Linq;
 using System.Text;
 using System.IO;
 
-namespace Bloody.Framework.Network.SecurityAPI
+namespace Phoenix.Framework.Network.SecurityAPI
 {
     internal class PacketWriter : BinaryWriter
     {

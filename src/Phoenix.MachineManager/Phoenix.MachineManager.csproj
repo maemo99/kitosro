@@ -10,4 +10,8 @@
     <DocumentationFile>..\..\doc\Phoenix.MachineManager.xml</DocumentationFile>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="NLog" Version="4.6.3" />
+  </ItemGroup>
+
 </Project>

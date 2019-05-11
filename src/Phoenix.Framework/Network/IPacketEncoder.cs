@@ -1,8 +1,8 @@
 ﻿using System.Buffers;
 using System.Collections.Concurrent;
-using Bloody.Framework.Collections;
+using Phoenix.Framework.Collections;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Interface for packet encoder.

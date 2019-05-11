@@ -1,4 +1,4 @@
-﻿namespace Bloody.Framework.Network.SecurityAPI
+﻿namespace Phoenix.Framework.Network.SecurityAPI
 {
     public class TransferBuffer
     {

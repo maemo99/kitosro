@@ -1,7 +1,7 @@
-﻿using Bloody.Framework.Threading;
+﻿using Phoenix.Framework.Threading;
 using System;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Packet handler work item.

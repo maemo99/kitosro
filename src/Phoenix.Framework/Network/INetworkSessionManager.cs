@@ -1,6 +1,6 @@
 ﻿using System.Threading.Tasks;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Interface for network session manager.

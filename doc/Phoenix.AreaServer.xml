@@ -4,10 +4,5 @@
         <name>Phoenix.AreaServer</name>
     </assembly>
     <members>
-        <member name="T:Phoenix.AreaServer.Tasks.MovementTask">
-            <summary>
-            The movement task.
-            </summary>
-        </member>
     </members>
 </doc>

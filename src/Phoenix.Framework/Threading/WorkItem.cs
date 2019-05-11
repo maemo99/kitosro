@@ -2,7 +2,7 @@
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Bloody.Framework.Threading
+namespace Phoenix.Framework.Threading
 {
     /// <summary>
     /// Work item base class.
