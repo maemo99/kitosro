@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Reason for network connection termination.
@@ -8,22 +8,22 @@ namespace Phoenix.Framework.Network
     public enum ConnectionTerminationReason
     {
         /// <summary>
-        /// Terminated due to error in recv logic.
+        /// Error occured while receiving data.
         /// </summary>
         ReceiveDataFailed,
 
         /// <summary>
-        /// Terminated due to error while filling send pipe.
+        /// Error occured while sending data.
         /// </summary>
         SendDataFailed,
 
         /// <summary>
-        /// Terminated due to error flushing pending outgoing data.
+        /// Error occured while flushing outgoing data.
         /// </summary>
         FlushOutgoingFailed,
 
         /// <summary>
-        /// Normal termination by user request.
+        /// Terminated normally.
         /// </summary>
         TerminatedByUser,
     }
@@ -55,8 +55,7 @@ namespace Phoenix.Framework.Network
         }
 
         /// <summary>
-        /// Prevents initialization of <see cref="ConnectionTerminatedEventArgs"/> without valid
-        /// constructor arguments supplied.
+        /// Prevents initialization of <see cref="ConnectionTerminatedEventArgs"/> instance without valid constructor arguments supplied.
         /// </summary>
         private ConnectionTerminatedEventArgs()
         {

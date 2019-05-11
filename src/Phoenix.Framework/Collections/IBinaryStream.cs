@@ -1,7 +1,7 @@
 ﻿using System;
 using System.IO;
 
-namespace Phoenix.Framework.Collections
+namespace Bloody.Framework.Collections
 {
     /// <summary>
     /// Binary stream mode.

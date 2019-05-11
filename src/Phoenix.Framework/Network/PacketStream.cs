@@ -1,9 +1,10 @@
-﻿using Phoenix.Framework.Collections;
+﻿using Bloody.Framework.Collections;
 using System;
+using System.Buffers;
 using System.IO;
 using System.Text;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Packet stream implementation.
@@ -64,6 +65,26 @@ namespace Phoenix.Framework.Network
             this.Seek(0, SeekOrigin.Begin);
         }
 
+        /// <summary>
+        /// Legacy SSA GetBytes method.
+        /// </summary>
+        /// <returns></returns>
+        public byte[] GetBytes()
+        {
+            int originalPos = this.Offset;
+
+            this.Lock();
+            this.Seek(0, SeekOrigin.Begin);
+
+            byte[] bytes = new byte[this.Length];
+            var memory = new Memory<byte>(bytes);
+            this.ReadArray<byte>(memory);
+
+            this.Seek(originalPos);
+
+            return bytes;
+        }
+
 #endif
 
         #endregion
@@ -104,11 +125,6 @@ namespace Phoenix.Framework.Network
         public PacketStream(ushort opcode, bool encrypted, bool massive) :
             base()
         {
-            if (encrypted && massive)
-            {
-                throw new InvaildPacketStreamException("The packet cannot be both encrypted and massive at the same time!");
-            }
-
             this.Opcode = opcode;
             this.Encrypted = encrypted;
             this.Massive = massive;
@@ -195,75 +211,6 @@ namespace Phoenix.Framework.Network
             this.WriteArray<byte>(Encoding.Unicode.GetBytes(str).AsSpan());
         }
 
-        /// <inheritdoc />
-        public byte[] GetBytes()
-        {
-            // Save current mode and offset.
-            var oldMode = this.Mode;
-            var oldOffset = this.Offset;
-
-            // Make sure that the stream is readable and reset the offset to zero.
-            this.SwitchMode(BinaryStreamMode.Read);
-            this.Seek(0, SeekOrigin.Begin);
-
-            // Read the body that we want!
-            var body = this.ReadArray<byte>(this.Length);
-
-            // Restore the old mode and offset.
-            this.SwitchMode(oldMode);
-            this.Seek(oldOffset, SeekOrigin.Begin);
-
-            return body;
-        }
-
-        /// <inheritdoc />
-        public BinaryStream ToBinaryStream()
-        {
-            // Save current mode and offset.
-            var oldMode = this.Mode;
-            var oldOffset = this.Offset;
-
-            // Make sure that the stream is readable and reset the offset to zero.
-            this.SwitchMode(BinaryStreamMode.Read);
-            this.Seek(0, SeekOrigin.Begin);
-
-            // Create the stream and fill it.
-            var rawStream = new BinaryStream();
-            rawStream.Write<ushort>((ushort)(this.Length));
-            rawStream.Write<ushort>(this.Opcode);
-            rawStream.Write<ushort>(0x0000);
-            byte[] body = this.ReadArray<byte>(this.Length);
-
-            rawStream.WriteArray<byte>(body.AsSpan(0, body.Length));
-
-            rawStream.SwitchMode(BinaryStreamMode.Read);
-            rawStream.Seek(0, SeekOrigin.Begin);
-
-            // Restore the old mode and offset.
-            this.SwitchMode(oldMode);
-            this.Seek(oldOffset, SeekOrigin.Begin);
-
-            return rawStream;
-        }
-
-        /// <inheritdoc />
-        public void ParseBinaryStream(byte[] stream)
-        {
-            // TODO
-        }
-
         #endregion
-    }
-
-    public class InvaildPacketStreamException : Exception
-    {
-        public InvaildPacketStreamException(string message) : base(message)
-        {
-
-        }
-        public InvaildPacketStreamException(string message, Exception innerException) : base(message, innerException)
-        {
-
-        }
     }
 }

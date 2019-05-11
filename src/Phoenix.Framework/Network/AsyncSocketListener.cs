@@ -1,11 +1,12 @@
-﻿using System;
+﻿using NLog;
+using System;
 using System.Net;
 using System.Net.Sockets;
 using System.Security;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Socket listener implementation.
@@ -18,6 +19,8 @@ namespace Phoenix.Framework.Network
         private Socket _listener;
         private CancellationTokenSource _cancellationToken;
         private bool _disposed;
+
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         #endregion Private & static
 
@@ -61,7 +64,7 @@ namespace Phoenix.Framework.Network
                 }
                 catch (Exception ex)
                 {
-                    //TODO: Log
+                    Logger.Warn(ex);
                 }
 
                 try
@@ -72,7 +75,7 @@ namespace Phoenix.Framework.Network
                 }
                 catch (Exception ex)
                 {
-                    //TODO: Log
+                    Logger.Warn(ex);
                 }
             }
         }
