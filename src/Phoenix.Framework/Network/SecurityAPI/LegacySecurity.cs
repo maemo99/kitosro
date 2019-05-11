@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 
-namespace Bloody.Framework.Network.SecurityAPI
+namespace Phoenix.Framework.Network.SecurityAPI
 {
 
     /// <summary>

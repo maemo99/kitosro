@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Reason for network connection termination.

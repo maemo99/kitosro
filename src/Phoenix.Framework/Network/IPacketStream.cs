@@ -1,6 +1,6 @@
-﻿using Bloody.Framework.Collections;
+﻿using Phoenix.Framework.Collections;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Interface for a packet stream.

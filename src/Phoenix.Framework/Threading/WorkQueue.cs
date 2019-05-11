@@ -1,6 +1,6 @@
 ﻿using System.Collections.Concurrent;
 
-namespace Bloody.Framework.Threading
+namespace Phoenix.Framework.Threading
 {
     /// <summary>
     /// Work queue implementation using ConcurrentQueue.

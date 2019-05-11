@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
-namespace Bloody.Framework.Database
+namespace Phoenix.Framework.Database
 {
     /// <summary>
     /// Delegate for database connection loss event.

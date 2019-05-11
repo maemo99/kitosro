@@ -4,20 +4,5 @@
         <name>Phoenix.GlobalManager</name>
     </assembly>
     <members>
-        <member name="T:Phoenix.GlobalManager.Managers.GatewayServerCordManager">
-            <summary>
-            The gateway server cord manager.
-            </summary>
-        </member>
-        <member name="T:Phoenix.GlobalManager.Managers.MachineCordManager">
-            <summary>
-            The machine cord manager.
-            </summary>
-        </member>
-        <member name="T:Phoenix.GlobalManager.Managers.ServerCordManager">
-            <summary>
-            The server cord manager.
-            </summary>
-        </member>
     </members>
 </doc>

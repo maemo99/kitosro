@@ -1,10 +1,10 @@
-﻿using Bloody.Framework.Collections;
+﻿using Phoenix.Framework.Collections;
 using System;
 using System.Buffers;
 using System.IO;
 using System.Text;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Packet stream implementation.

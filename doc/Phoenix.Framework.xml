@@ -86,7 +86,6 @@
         <member name="T:Phoenix.Framework.Collections.CircularBuffer`1">
             <summary>
             Circular buffer implementation.
-            NOTE: .NET Framework does not yet support Clear methods for concurrent collections.
             </summary>
             <typeparam name="T">The type of objects.</typeparam>
         </member>
@@ -323,82 +322,60 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="T:Phoenix.Framework.Database.IAsyncQuery">
+        <member name="T:Phoenix.Framework.Database.DatabaseConnection">
             <summary>
-            The async database query interface.
+            Database connection.
             </summary>
         </member>
-        <member name="T:Phoenix.Framework.Database.DatabaseConnectionResult">
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.#ctor(System.String)">
             <summary>
-            The result of database connection establishment attempt.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Database.DatabaseConnection"/>.
+            <param name="connectionString">The connection string.</param>
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.InvalidConnectionString">
-            <summary>
-            The connection string is invalid.
-            </summary>
+        <member name="P:Phoenix.Framework.Database.DatabaseConnection.Connected">
+            <inheritdoc />
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.AuthenticationFailure">
-            <summary>
-            Could not authenticate. Invalid credentials or the connection is not trusted (MSSQL).
-            </summary>
+        <member name="P:Phoenix.Framework.Database.DatabaseConnection.Reconnect">
+            <inheritdoc />
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.ConnectionTimeout">
-            <summary>
-            Failed due to connection timeout.
-            </summary>
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.Connect">
+            <inheritdoc />
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.Success">
-            <summary>
-            Connection successfully established.
-            </summary>
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.Disconnect">
+            <inheritdoc />
         </member>
-        <member name="T:Phoenix.Framework.Database.DatabaseConnectionStateChangedEventHandler">
+        <member name="T:Phoenix.Framework.Database.DatabaseConnectionLostEventHandler">
             <summary>
-            The database connection state changed event handler delegate.
+            Delegate for database connection loss event.
             </summary>
             <param name="sender">The sender.</param>
             <param name="e">The event args.</param>
         </member>
         <member name="T:Phoenix.Framework.Database.IDatabaseConnection">
             <summary>
-            The database connection interface.
+            Interface for SQL DB connection.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.IsConnected">
+        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.Connected">
             <summary>
-            Gets the flag indicating the database connection is established.
+            Gets the value indicating whether the database connection is established.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.ExecutingQueryCount">
+        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.Reconnect">
             <summary>
-            Gets the count of queries which are currently being executed.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.ConnectionString">
-            <summary>
-            Gets the database connection string.
-            </summary>
-        </member>
-        <member name="E:Phoenix.Framework.Database.IDatabaseConnection.Connected">
-            <summary>
-            Fired once the database connection is established.
-            </summary>
-        </member>
-        <member name="E:Phoenix.Framework.Database.IDatabaseConnection.Disconnected">
-            <summary>
-            Fired once the database connection got dropped (for ex due to network conn drop).
+            Gets the value indicating whether reconnection is enabled.
             </summary>
         </member>
         <member name="M:Phoenix.Framework.Database.IDatabaseConnection.Connect">
             <summary>
-            Establishes connection to the database server.
+            Attempts to establish a database connection.
             </summary>
-            <returns>The connection establishment result.</returns>
+            <returns>True if successful, otherwise false.</returns>
         </member>
         <member name="M:Phoenix.Framework.Database.IDatabaseConnection.Disconnect">
             <summary>
-            Drops the database server connection.
+            Drops the database connection.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Network.AsyncSocketListener">
@@ -451,22 +428,22 @@
         </member>
         <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.ReceiveDataFailed">
             <summary>
-            Terminated due to error in recv logic.
+            Error occured while receiving data.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.SendDataFailed">
             <summary>
-            Terminated due to error while filling send pipe.
+            Error occured while sending data.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.FlushOutgoingFailed">
             <summary>
-            Terminated due to error flushing pending outgoing data.
+            Error occured while flushing outgoing data.
             </summary>
         </member>
         <member name="F:Phoenix.Framework.Network.ConnectionTerminationReason.TerminatedByUser">
             <summary>
-            Normal termination by user request.
+            Terminated normally.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs">
@@ -493,65 +470,8 @@
         </member>
         <member name="M:Phoenix.Framework.Network.ConnectionTerminatedEventArgs.#ctor">
             <summary>
-            Prevents initialization of <see cref="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs"/> without valid
-            constructor arguments supplied.
+            Prevents initialization of <see cref="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs"/> instance without valid constructor arguments supplied.
             </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Network.GameProtocol">
-            <summary>
-            Game protocol core class. Encrypted packets are currently unsupported.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.GameProtocol.#ctor">
-            <summary>
-            initializes a new instance of <see cref="T:Phoenix.Framework.Network.GameProtocol"/>.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.GameProtocol.DecodePacketsAsync(System.Buffers.ReadOnlySequence{System.Byte})">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.GameProtocol.EncodePacketsAsync">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.GameProtocol.SendPacket(Phoenix.Framework.Network.PacketStream)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.GameProtocol.GetIncoming">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.GameProtocol.GetOutgoing">
-            <inheritdoc />
-        </member>
-        <member name="T:Phoenix.Framework.Network.IGameProtocol">
-            <summary>
-            Interface for game protocol.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IGameProtocol.DecodePacketsAsync(System.Buffers.ReadOnlySequence{System.Byte})">
-            <summary>
-            Decodes raw data.
-            </summary>
-            <param name="data"></param>
-            <returns></returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IGameProtocol.EncodePacketsAsync">
-            <summary>
-            Encodes packets queued by <see cref="M:Phoenix.Framework.Network.IGameProtocol.SendPacket(Phoenix.Framework.Network.PacketStream)"/> method for outgoing.
-            </summary>
-            <returns></returns>
-        </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.IGameProtocol.SendPacket(Phoenix.Framework.Network.PacketStream)" -->
-        <member name="M:Phoenix.Framework.Network.IGameProtocol.GetIncoming">
-            <summary>
-            Gets the packets that were decoded and need to be processed.
-            </summary>
-            <returns>Queue of packet streams for processing.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IGameProtocol.GetOutgoing">
-            <summary>
-            Gets the buffers ready to be sent to the network. 
-            </summary>
-            <returns>Queue of binary streams for sending.</returns>
         </member>
         <member name="T:Phoenix.Framework.Network.DataReceivedEventHandler">
             <summary>
@@ -608,7 +528,7 @@
         </member>
         <member name="M:Phoenix.Framework.Network.INetworkConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
             <summary>
-            Enqueues / sends (if the flush flag is set) data to the socket.
+            Queues / sends (if the flush flag is set) data to the socket.
             Normally flushing should be done by an explicit <see cref="M:Phoenix.Framework.Network.INetworkConnection.FlushOutgoing"/> call.
             </summary>
             <param name="data">The data.</param>
@@ -626,10 +546,280 @@
             Terminates the connection.
             </summary>
         </member>
+        <member name="T:Phoenix.Framework.Network.INetworkService">
+            <summary>
+            Interface for network service.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkService.Configure(Phoenix.Framework.Network.INetworkSessionManager,Phoenix.Framework.Network.IPacketManager,Phoenix.Framework.Network.IPacketProcessor)">
+            <summary>
+            Configures the network service. Not done through constructor
+            because some interfaces/class like <see cref="T:Phoenix.Framework.Network.IPacketProcessor"/> require
+            INetworkService being passed as constructor argument.
+            </summary>
+            <param name="sessionManager">The session manager.</param>
+            <param name="packetManager">The packet manager.</param>
+            <param name="packetProcessor">The packet processor.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkService.SessionManager">
+            <summary>
+            Gets the session manager instance.
+            </summary> 
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkService.PacketManager">
+            <summary>
+            Gets the packet manager instance.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkService.PacketProcessor">
+            <summary>
+            Gets the packet processor instance.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkService.Run">
+            <summary>
+            Starts the network service.
+            </summary>
+            <returns>The service startup result.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetworkServiceFactory`1">
+            <summary>
+            Interface for network service factory.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkServiceFactory`1.CreateService">
+            <summary>
+            Creates an network service.
+            </summary>
+            <returns>The network service.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetworkSessionTerminateCaller">
+            <summary>
+            Source of Terminate() call.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetworkSessionTerminateCaller.SessionManager">
+            <summary>
+            The terminate method was called from session manager.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetworkSessionTerminateCaller.NetworkConnection">
+            <summary>
+            The terminate method was called from session instance itself.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetworkSessionTerminateCaller.NetworkSession">
+            <summary>
+            The terminate method was called by session itself.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetworkSession">
+            <summary>
+            Interface for network session (context).
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkSession.Service">
+            <summary>
+            Gets the network service.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkSession.PacketDecoder">
+            <summary>
+            Gets the packet decoder.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkSession.PacketEncoder">
+            <summary>
+            Gets the packet encoder.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkSession.UniqueId">
+            <summary>
+            Gets the unique session identifier.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkSession.Connection">
+            <summary>
+            Gets the network connection.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSession.Start">
+            <summary>
+            Starts the session.
+            </summary>
+            <returns>The task.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSession.Terminate(Phoenix.Framework.Network.NetworkSessionTerminateCaller)">
+            <summary>
+            Terminates the session.
+            </summary>
+            <param name="caller">The caller.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSession.SendPacket(Phoenix.Framework.Network.PacketStream,System.Boolean)">
+            <summary>
+            Queues / sends packet to the network (after encoding with <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>).
+            </summary>
+            <param name="packet"></param>
+            <param name="flush"></param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSession.FlushOutgoingPackets">
+            <summary>
+            Flushes all data pending at <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetworkSessionFactory`1">
+            <summary>
+            Interface for a network session factory.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSessionFactory`1.CreateSession(Phoenix.Framework.Network.INetworkService,System.Guid,System.Net.Sockets.Socket)">
+            <summary>
+            Creates a new instance of <see cref="T:Phoenix.Framework.Network.INetworkSession"/>.
+            </summary>
+            <param name="service">The service.</param>
+            <param name="id">The guid.</param>
+            <param name="socket">The socket.</param>
+            <returns>The session.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetworkSessionManager">
+            <summary>
+            Interface for network session manager.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetworkSessionManager.SessionCount">
+            <summary>
+            Gets the count of currently active sessions.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSessionManager.StartSession(Phoenix.Framework.Network.INetworkSession)">
+            <summary>
+            Starts the session.
+            </summary>
+            <param name="session">The session.</param>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSessionManager.TerminateSession(Phoenix.Framework.Network.INetworkSession)">
+            <summary>
+            Terminates the session.
+            </summary>
+            <param name="session">The session.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetworkSessionManager.TerminateAll">
+            <summary>
+            Terminates all currently active sessions.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.IPacketDecoder">
+            <summary>
+            Interface for packet decoder.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketDecoder.Decode(System.ReadOnlyMemory{System.Byte})">
+            <summary>
+            Decodes packets from raw network IO input.
+            </summary>
+            <param name="data">The network raw data.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketDecoder.GetPackets">
+            <summary>
+            Gets the decoded packets ready for processing.
+            </summary>
+            <returns>The packet queue.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.IPacketEncoder">
+            <summary>
+            Interface for packet encoder.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketEncoder.Encode(Phoenix.Framework.Network.IPacketStream)">
+            <summary>
+            Prepares given packets for sending.
+            </summary>
+            <param name="packet"></param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketEncoder.GetOutgoingBuffer">
+            <summary>
+            Gets the encoded packets ready for raw net IO output.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.IPacketHandler">
+            <summary>
+            Interface for packet handler.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketHandler.Execute(Phoenix.Framework.Network.INetworkService,Phoenix.Framework.Network.INetworkSession,Phoenix.Framework.Network.IPacketStream)">
+            <summary>
+            Executes the handler.
+            </summary>
+            <param name="service">The network service.</param>
+            <param name="session">The session.</param>
+            <param name="packet">The packet.</param>
+            <returns></returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.IPacketManager">
+            <summary>
+            Interface for packet manager.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketManager.GetHandler(System.UInt16)">
+            <summary>
+            Gets the packet handler.
+            </summary>
+            <param name="opcode">The opcode.</param>
+            <returns>The packet handler.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketManager.RegisterHandler(System.UInt16,Phoenix.Framework.Network.IPacketHandler)">
+            <summary>
+            Registers a packet handler.
+            </summary>
+            <param name="opcode">The opcode.</param>
+            <param name="handler">The handler.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.IPacketProcessor">
+            <summary>
+            Interface for packet processor.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.IPacketProcessor.ProcessingQueueSize">
+            <summary>
+            Gets the count of items pending for processing in the work queue.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketProcessor.CreateProcessingTasks(System.Int32)">
+            <summary>
+            Creates the msg processing workers.
+            </summary>
+            <param name="count">The count of workers.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketProcessor.EnqueueForProcessing(Phoenix.Framework.Network.INetworkSession,Phoenix.Framework.Network.IPacketStream)">
+            <summary>
+            Queues a packet for processing.
+            </summary>
+            <param name="session">The session.</param>
+            <param name="packet">The packet.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketProcessor.ClearProcessingQueue">
+            <summary>
+            Clears the processing queue.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.IPacketProcessor.Terminate" -->
         <member name="T:Phoenix.Framework.Network.IPacketStream">
             <summary>
             Interface for a packet stream.
             </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketStream.Lock">
+            <summary>
+            Legacy SSA Lock method.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketStream.GetBytes">
+            <summary>
+            Legacy SSA GetBytes method.
+            </summary>
+            <returns></returns>
         </member>
         <member name="P:Phoenix.Framework.Network.IPacketStream.Opcode">
             <summary>
@@ -798,10 +988,230 @@
             <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
             <b>false</b> to release only unmanaged resources.</param>
         </member>
+        <member name="T:Phoenix.Framework.Network.NetworkService">
+            <summary>
+            Network service class.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkService.Configure(Phoenix.Framework.Network.INetworkSessionManager,Phoenix.Framework.Network.IPacketManager,Phoenix.Framework.Network.IPacketProcessor)">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkService.SessionManager">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkService.PacketManager">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkService.PacketProcessor">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkService.Run">
+            <summary>
+            Starts the network service.
+            </summary>
+            <returns>The service startup result.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetworkSession">
+            <summary>
+            Base class for network sessions.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSession.#ctor(Phoenix.Framework.Network.INetworkService,Phoenix.Framework.Network.IPacketDecoder,Phoenix.Framework.Network.IPacketEncoder,System.Guid,System.Net.Sockets.Socket)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetworkSession"/>.
+            </summary>
+            <param name="service">The service.</param>
+            <param name="packetDecoder">The packet decoder.</param>
+            <param name="packetEncoder">The packet encoder.</param>
+            <param name="id">The guid.</param>
+            <param name="socket">The socket.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSession.Service">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSession.PacketDecoder">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSession.PacketEncoder">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSession.UniqueId">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSession.Connection">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSession.Start">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSession.Terminate(Phoenix.Framework.Network.NetworkSessionTerminateCaller)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSession.SendPacket(Phoenix.Framework.Network.PacketStream,System.Boolean)">
+            <summary>
+            Queues / sends packet to the network (after encoding with <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>).
+            </summary>
+            <param name="packet">The packet.</param>
+            <param name="flush">The flush flag.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSession.FlushOutgoingPackets">
+            <summary>
+            Flushes all data pending at <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetworkSessionManager">
+            <summary>
+            Base for network session managers.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSessionManager.SessionStorageLock">
+            <summary>
+            Gets the object for session storage locking.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSessionManager.Sessions">
+            <summary>
+            Gets the session storage.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetworkSessionManager"/>.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetworkSessionManager.SessionCount">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.StartSession(Phoenix.Framework.Network.INetworkSession)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.TerminateSession(Phoenix.Framework.Network.INetworkSession)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.TerminateAll">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.PacketHandlerWorkItem">
+            <summary>
+            Packet handler work item.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketHandlerWorkItem.#ctor(System.TimeSpan,System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketHandlerWorkItem"/>.
+            </summary>
+            <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketHandlerWorkItem.#ctor(System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketHandlerWorkItem"/>.
+            </summary>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.PacketManager">
+            <summary>
+            The packet manager.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketManager.#ctor(Phoenix.Framework.Network.IPacketHandler)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketManager"/>.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketManager.GetHandler(System.UInt16)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketManager.RegisterHandler(System.UInt16,Phoenix.Framework.Network.IPacketHandler)">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.PacketProcessor">
+            <summary>
+            Packet processor.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketProcessor.PacketDecoder">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketProcessor.PacketEncoder">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.PacketProcessor.ProcessingQueueSize">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessor.#ctor(Phoenix.Framework.Network.INetworkService,System.Int32,System.Int32,System.Boolean)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketProcessor"/>.
+            </summary>
+            <param name="service">The network service.</param>
+            <param name="handlerExecutionTimeout">The handler execution timeout.</param>
+            <param name="workItemCountPerTask">The work item count to obtain per worker task iteration.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessor.CreateProcessingTasks(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessor.EnqueueForProcessing(Phoenix.Framework.Network.INetworkSession,Phoenix.Framework.Network.IPacketStream)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessor.ClearProcessingQueue">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessor.Terminate">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.PacketProcessorWorkItem">
+            <summary>
+            Work item for packet processor.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessorWorkItem.#ctor(System.TimeSpan,System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketProcessorWorkItem"/>.
+            </summary>
+            <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketProcessorWorkItem.#ctor(System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketProcessorWorkItem"/>.
+            </summary>
+            <param name="workMethod">The worker method.</param>
+        </member>
         <member name="T:Phoenix.Framework.Network.PacketStream">
             <summary>
             Packet stream implementation.
             </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean,System.Boolean,System.Byte[])">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            </summary>
+            <param name="opcode">The opcode.</param>
+            <param name="encrypted">The encryption flag.</param>
+            <param name="massive">The massive flag.</param>
+            <param name="source">The source array.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean,System.Boolean,System.Byte[],System.Int32,System.Int32)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            </summary>
+            <param name="opcode">The opcode.</param>
+            <param name="encrypted">The encryption flag.</param>
+            <param name="massive">The massive flag.</param>
+            <param name="source">The source array.</param>
+            <param name="offset">The offset.</param>
+            <param name="count">The count of bytes.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.Lock">
+            <summary>
+            Switches the packet stream to read mode and seeks to its beginning.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.GetBytes">
+            <summary>
+            Legacy SSA GetBytes method.
+            </summary>
+            <returns></returns>
         </member>
         <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16)">
             <summary>
@@ -845,6 +1255,14 @@
         <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringUnicode(System.String)">
             <inheritdoc />
         </member>
+        <member name="T:Phoenix.Framework.Network.SecurityAPI.LegacySecurity">
+            <summary>
+            NOTE: Old silkroad protocol implementation. Currently used only for relay service
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.SecurityAPI.LegacySecurity.m_massive_count">
+            * Chernobyl: Fix massive msg fragmentation
+        </member>
         <member name="T:Phoenix.Framework.Network.SocketExtensions">
             <summary>
             Socket extensions.
@@ -856,396 +1274,156 @@
             </summary>
             <param name="socket">The socket.</param>
         </member>
-        <member name="T:Phoenix.Framework.Threading.IManageableTask">
+        <member name="T:Phoenix.Framework.Threading.WorkItemExecutionTimedOutEventHandler">
             <summary>
-            The interface for manageable task.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Threading.IManageableTask.IsRunning">
-            <summary>
-            Gets the flag indicating whether the task is currently running.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.IManageableTask.Run(System.Boolean)">
-            <summary>
-            Starts the task execution.
-            </summary>
-            <param name="waitForStart">Indicates if the method will block until task is actually started.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.IManageableTask.Terminate(Phoenix.Framework.Threading.TaskTerminationReason,System.Exception)">
-            <summary>
-            Terminates the task execution.
-            </summary>
-            <param name="reason">The termination reason.</param>
-            <param name="ex">Exception (if any).</param>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.ITaskManager`1">
-            <summary>
-            The task manager interface.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.Run(`0,System.Boolean)">
-            <summary>
-            Starts execution of given task.
-            </summary>
-            <param name="task">The task.</param>
-            <param name="waitForStart">Determines whether we block until the underlying task is actally started.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.Terminate(`0,Phoenix.Framework.Threading.TaskTerminationReason,System.Exception)">
-            <summary>
-            Terminates the given task.
-            </summary>
-            <param name="task">The task.</param>
-            <param name="reason">The task termination reason.</param>
-            <param name="ex">The exception if any.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.ITaskManager`1.TerminateAll">
-            <summary>
-            Terminates all tasks.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.OverlappedJob">
-            <summary>
-            The overlapped job implementation.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.#ctor">
-            <summary>
-            Initialies a new instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJob"/>.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.OverlappedJob.OverlappedJobTickEventHandler">
-            <summary>
-            The delegate for the worker tick event.
+            Delegate for work item execution timeout.
             </summary>
             <param name="sender">The sender.</param>
-            <param name="e">The event args. See <see cref="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs"/>.</param>
+            <param name="e">The event args.</param>
         </member>
-        <member name="E:Phoenix.Framework.Threading.OverlappedJob.OnTick">
+        <member name="T:Phoenix.Framework.Threading.WorkItemExecutionCompletedEventHandler">
             <summary>
-            Fired once the worker task context interval elapses.
-            </summary>
-        </member>
-        <member name="E:Phoenix.Framework.Threading.OverlappedJob.OnTerminated">
-            <summary>
-            The event that gets fired when the task is terminated.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Configure(System.Boolean,System.TimeSpan,System.Boolean)">
-            <summary>
-            Configures the overlapped job instance.
-            </summary>
-            <param name="isDelayedStart">The flag indating whether the first execution should be delayed by the interval.</param>
-            <param name="interval">The interval between firing <see cref="E:Phoenix.Framework.Threading.OverlappedJob.OnTick"/> event handlers.</param>
-            <param name="terminateOnTickEventException">Determines if the job should be terminated
-            if tick event handler fired an exception.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Pause">
-            <summary>
-            Pauses firing of events.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Resume">
-            <summary>
-            Resumes firing of events.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.GetTickDelta">
-            <summary>
-            Gets the tick delta time.
-            </summary>
-            <returns>The delta time.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.WorkerTaskContext">
-            <summary>
-            The worker task context.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Threading.OverlappedJob.IsRunning">
-            <summary>
-            Gets the flag indicating whether the task is currently running.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Run(System.Boolean)">
-            <summary>
-            Starts the task execution.
-            </summary>
-            <param name="waitForStart">Indicates if the method will block until task is actually started.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Terminate(Phoenix.Framework.Threading.TaskTerminationReason,System.Exception)">
-            <summary>
-            Terminates the task execution.
-            </summary>
-            <param name="reason">The termination reason.</param>
-            <param name="ex">Exception (if any).</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Dispose">
-            <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJob.Dispose(System.Boolean)">
-            <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
-            </summary>
-            <param name="disposing"></param>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.OverlappedJobManager">
-            <summary>
-            The overlapped job manager.
-            </summary>
-        </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Threading.OverlappedJobManager.CreateJob(System.Boolean,System.TimeSpan)" -->
-        <member name="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs">
-            <summary>
-            The overlapped job tick event args.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Threading.OverlappedJobTickEventArgs.DeltaTime">
-            <summary>
-            The time elapsed since last execution.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJobTickEventArgs.#ctor(System.TimeSpan)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs"/>.
-            </summary>
-            <param name="deltaTime">The delta time.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.OverlappedJobTickEventArgs.#ctor">
-            <summary>
-            Prevents initialization of new instance of <see cref="T:Phoenix.Framework.Threading.OverlappedJobTickEventArgs"/>.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.ScheduledJobEventHandler">
-            <summary>
-            The delegate for scheduled job events.
+            Delegate for work completion event.
             </summary>
             <param name="sender">The sender.</param>
-            <param name="e">The event args. See <see cref="T:Phoenix.Framework.Threading.ScheduledJobEventArgs"/>.</param>
+            <param name="e">The event args.</param>
         </member>
-        <member name="T:Phoenix.Framework.Threading.ScheduledJob">
+        <member name="T:Phoenix.Framework.Threading.IWorkItem">
             <summary>
-            The scheduled job implementation.
+            Interface for work items.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.#ctor">
+        <member name="P:Phoenix.Framework.Threading.IWorkItem.ExecutionStartTime">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ScheduledJob"/>.
+            Gets the time when work item execution started.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.Finalize">
+        <member name="P:Phoenix.Framework.Threading.IWorkItem.ExecutionEndTime">
             <summary>
-            The destructor for <see cref="T:Phoenix.Framework.Threading.ScheduledJob"/>.
+            Gets the time when work item execution finished.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.Configure(Phoenix.Framework.Threading.OverlappedJobManager,System.DateTime,System.TimeSpan,System.Boolean)">
+        <member name="P:Phoenix.Framework.Threading.IWorkItem.ExecutionTimeout">
             <summary>
-            Configures the <see cref="T:Phoenix.Framework.Threading.ScheduledJob"/> instance.
-            </summary>
-            <param name="overlappedJobMgr">The overlapped job manager.</param>
-            <param name="firstStartTime">The time when the job starts firing <see cref="E:Phoenix.Framework.Threading.ScheduledJob.OnStateChanged"/> events.</param>
-            <param name="duration">The job duration.</param>
-            <param name="isSingleRun">Flag indicating if the job should be only executed once.</param>
-        </member>
-        <member name="P:Phoenix.Framework.Threading.ScheduledJob.IsSingleRun">
-            <summary>
-            Indicates whether the job should be ran only once, or in intervals.
+            Gets the time after which the work execution is aborted and <see cref="E:Phoenix.Framework.Threading.IWorkItem.TimedOut"/> event is fired.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Threading.ScheduledJob.FirstStartTime">
+        <member name="E:Phoenix.Framework.Threading.IWorkItem.TimedOut">
             <summary>
-            The time when the job should be ran for the first time.
+            Fired if the work execution is taking more than specified by <see cref="P:Phoenix.Framework.Threading.IWorkItem.ExecutionTimeout"/>.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Threading.ScheduledJob.Duration">
+        <member name="E:Phoenix.Framework.Threading.IWorkItem.Completed">
             <summary>
-            The job duration.
+            Fired once the work execution is completed.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Threading.ScheduledJob.OnStateChanged">
+        <member name="M:Phoenix.Framework.Threading.IWorkItem.Run">
             <summary>
-            Fired once the job state is changed.
+            Starts the work execution.
+            Non-blocking. Await *can* be done by the work manager... or not.
+            </summary>
+            <returns>The task.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.IWorkItem.Abort">
+            <summary>
+            Aborts the work execution.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Threading.ScheduledJob.OnTerminated">
+        <member name="T:Phoenix.Framework.Threading.IWorkQueue`1">
             <summary>
-            The event that gets fired when the task is terminated.
+            Interface for work queue.
+            </summary>
+            <typeparam name="TWorkItem">The worker item type.</typeparam>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.IWorkQueue`1.Count">
+            <summary>
+            Gets the count of items in queue.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Threading.ScheduledJob.IsRunning">
+        <member name="M:Phoenix.Framework.Threading.IWorkQueue`1.AddWork(`0)">
             <summary>
-            Gets the flag indicating whether the task is currently running.
+            Adds an work item to the queue.
+            </summary>
+            <param name="workItem">The work item.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.IWorkQueue`1.GetWork(System.Int32)">
+            <summary>
+            Gets work from the queue.
+            </summary>
+            <param name="maxWorkItemCount">The maximum count of work items to obtain from the queue.</param>
+            <returns>The workitem queue.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.IWorkQueue`1.Clear">
+            <summary>
+            Clears the queue.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.Run(System.Boolean)">
+        <member name="T:Phoenix.Framework.Threading.WorkItem">
             <summary>
-            Starts the task execution.
-            </summary>
-            <param name="waitForStart">Indicates if the method will block until task is actually started.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.Terminate(Phoenix.Framework.Threading.TaskTerminationReason,System.Exception)">
-            <summary>
-            Terminates the task.
-            </summary>
-            <param name="reason">The termination reason.</param>
-            <param name="ex">Exception (if any).</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.Dispose">
-            <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Work item base class.
+            TODO: Maybe, make work item restartable.
+            TODO: Add arg etc for the worker. Maybe Func{Task}
+            NOTE: TimedOut being fired means that work was terminated
+            by the work item itself.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJob.Dispose(System.Boolean)">
+        <member name="M:Phoenix.Framework.Threading.WorkItem.#ctor(System.TimeSpan,System.Action)">
             <summary>
-            The <see cref="M:System.IDisposable.Dispose"/> implementation.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.WorkItem"/>.
             </summary>
-            <param name="disposing"></param>
+            <param name="executionTimeout">The timeout after <see cref="E:Phoenix.Framework.Threading.WorkItem.TimedOut"/> will be
+            fired if the execution took too long.</param>
+            <param name="workMethod">The method that runs the actual work.</param>
         </member>
-        <member name="T:Phoenix.Framework.Threading.ScheduledJobEventKind">
+        <member name="M:Phoenix.Framework.Threading.WorkItem.#ctor(System.Action)">
             <summary>
-            The kind of scheduled job event.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Threading.ScheduledJobEventKind.Started">
-            <summary>
-            The job was started.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.WorkItem"/>.
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Threading.ScheduledJobEventKind.Ended">
+        <member name="P:Phoenix.Framework.Threading.WorkItem.ExecutionStartTime">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Threading.WorkItem.ExecutionEndTime">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Threading.WorkItem.ExecutionTimeout">
+            <inheritdoc />
+        </member>
+        <member name="E:Phoenix.Framework.Threading.WorkItem.TimedOut">
+            <inheritdoc />
+        </member>
+        <member name="E:Phoenix.Framework.Threading.WorkItem.Completed">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Threading.WorkItem.Run">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Threading.WorkItem.Abort">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Threading.WorkQueue`1">
             <summary>
-            The job execution is over.
+            Work queue implementation using ConcurrentQueue.
+            </summary>
+            <typeparam name="TWorkItem">The type of work items.</typeparam>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.WorkQueue`1.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.WorkQueue`1"/>.
             </summary>
         </member>
-        <member name="T:Phoenix.Framework.Threading.ScheduledJobEventArgs">
-            <summary>
-            The event args for <see cref="T:Phoenix.Framework.Threading.ScheduledJob"/>.
-            </summary>
+        <member name="P:Phoenix.Framework.Threading.WorkQueue`1.Count">
+            <inheritdoc />
         </member>
-        <member name="P:Phoenix.Framework.Threading.ScheduledJobEventArgs.Kind">
-            <summary>
-            The kind of event.
-            </summary>
+        <member name="M:Phoenix.Framework.Threading.WorkQueue`1.AddWork(`0)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJobEventArgs.#ctor(Phoenix.Framework.Threading.ScheduledJobEventKind)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ScheduledJobEventArgs"/>.
-            </summary>
-            <param name="kind">The event kind.</param>
+        <member name="M:Phoenix.Framework.Threading.WorkQueue`1.GetWork(System.Int32)">
+            <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJobEventArgs.#ctor">
-            <summary>
-            Prevents initialization of <see cref="T:Phoenix.Framework.Threading.ScheduledJobEventArgs"/> instance.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.ScheduledJobManager">
-            <summary>
-            The scheduled job manager.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.ScheduledJobManager.#ctor">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ScheduledJobManager"/>.
-            </summary>
-        </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Threading.ScheduledJobManager.Configure(Phoenix.Framework.Threading.OverlappedJobManager,System.TimeSpan)" -->
-        <member name="T:Phoenix.Framework.Threading.TaskManager`1">
-            <summary>
-            The task manager base.
-            </summary>
-            <typeparam name="TManageableTask">The type of manageable task.</typeparam>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskManager`1.#ctor">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.TaskManager`1"/>.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskManager`1.Register(`0)">
-            <summary>
-            Registers a task.
-            </summary>
-            <param name="task">The task.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskManager`1.Unregister(`0)">
-            <summary>
-            Unregisters a task.
-            </summary>
-            <param name="task">The task.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskManager`1.Run(`0,System.Boolean)">
-            <summary>
-            Starts execution of given task.
-            </summary>
-            <param name="task">The task.</param>
-            <param name="waitForStart">Determines whether we block until the underlying task is actally started.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskManager`1.Terminate(`0,Phoenix.Framework.Threading.TaskTerminationReason,System.Exception)">
-            <summary>
-            Terminates the given task.
-            </summary>
-            <param name="task">The task.</param>
-            <param name="reason">The task termination reason.</param>
-            <param name="ex">The exception (if any).</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskManager`1.TerminateAll">
-            <summary>
-            Terminates all tasks.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.TaskTerminationReason">
-            <summary>
-            The reason for task termination.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Threading.TaskTerminationReason.ByUser">
-            <summary>
-            The task was terminated by the user.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Threading.TaskTerminationReason.HandlerThrewException">
-            <summary>
-            Tick event handler threw an exception.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.TaskTerminatedEventHandler">
-            <summary>
-            The handler delegate for task termination events.
-            </summary>
-            <param name="sender">The sender task instance.</param>
-            <param name="e">The event args <see cref="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs"/>.</param>
-        </member>
-        <member name="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs">
-            <summary>
-            The event args for manageable task termination callback.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Threading.TaskTerminatedEventArgs.Reason">
-            <summary>
-            The reason for task termination.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Threading.TaskTerminatedEventArgs.Exception">
-            <summary>
-            The <see cref="T:System.Exception"/> instance.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskTerminatedEventArgs.#ctor(Phoenix.Framework.Threading.TaskTerminationReason)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs"/>.
-            </summary>
-            <param name="reason">The reason for task termination.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskTerminatedEventArgs.#ctor(System.Exception)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs"/>.
-            </summary>
-            <param name="ex">The <see cref="T:System.Exception"/> instance.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Threading.TaskTerminatedEventArgs.#ctor">
-            <summary>
-            Prevents initialization of a new instance of <see cref="T:Phoenix.Framework.Threading.TaskTerminatedEventArgs"/> if
-            no valid constructor argument supplied.
-            </summary>
+        <member name="M:Phoenix.Framework.Threading.WorkQueue`1.Clear">
+            <inheritdoc />
         </member>
     </members>
 </doc>

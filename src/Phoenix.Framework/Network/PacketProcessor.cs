@@ -1,4 +1,4 @@
-﻿using Bloody.Framework.Threading;
+﻿using Phoenix.Framework.Threading;
 using NLog;
 using System;
 using System.Collections.Concurrent;
@@ -6,9 +6,9 @@ using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
-using Bloody.Framework.Collections;
+using Phoenix.Framework.Collections;
 
-namespace Bloody.Framework.Network
+namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Packet processor.
