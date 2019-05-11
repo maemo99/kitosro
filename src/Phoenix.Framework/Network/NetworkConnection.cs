@@ -5,7 +5,7 @@ using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Network connection implementation.
@@ -97,7 +97,7 @@ namespace Phoenix.Framework.Network
                     _recvPipe.Writer.Advance(recvCount);
 
                     this.DataReceived?.Invoke(this, buffer.Slice(0, recvCount));
-
+                   
                     this.LastActivity = DateTime.Now;
                     this.LastDataProcessTime = DateTime.Now;
 
@@ -110,7 +110,7 @@ namespace Phoenix.Framework.Network
 
                 _recvPipe.Writer.Complete();
             }
-            catch (Exception ex)
+            catch(Exception ex)
             {
                 this.Terminate(ConnectionTerminationReason.ReceiveDataFailed, ex);
             }
@@ -146,14 +146,14 @@ namespace Phoenix.Framework.Network
 
             //Check whether another flush operation is currently running.
             //Not really sure if this is hackish, or supposed to be this way... anyway, that solves the 
-            //Concurrent IO exception being thrown...
+            //thread concurrent io exception.
             if (_flushingOutgoing)
                 return;
 
             try
             {
                 _flushingOutgoing = true;
-
+            
                 //FlushAsync flushes *all* buffers at once, no need to handle this.
                 FlushResult writerFlushResult = await _sendPipe.Writer.FlushAsync(_cancellationTokenSource.Token)
                     .ConfigureAwait(continueOnCapturedContext: false);
@@ -162,7 +162,7 @@ namespace Phoenix.Framework.Network
                     .ConfigureAwait(continueOnCapturedContext: false);
 
                 int sentBytes = 0;
-
+                
                 ReadOnlySequence<byte> buffer = readResult.Buffer;
                 SequencePosition endPosition = buffer.End;
 
@@ -170,6 +170,7 @@ namespace Phoenix.Framework.Network
                        !_cancellationTokenSource.IsCancellationRequested)
                 {
                     SequencePosition startPosition = buffer.Start;
+
                     buffer.TryGet(ref startPosition, out ReadOnlyMemory<byte> memory, advance: false);
 
                     //Send the data to socket.
@@ -198,14 +199,15 @@ namespace Phoenix.Framework.Network
             if (_terminated)
                 return;
 
+            _socket.CloseNoThrow();
             _cancellationTokenSource?.Cancel();
-            _recvPipe?.Reset();
-            _sendPipe?.Reset();
             _terminated = true;
+
+            //TODO: Reset pipes?
 
             this.Connected = false;
 
-            this.Terminated?.Invoke(this,
+            this.Terminated?.Invoke(this, 
                 new ConnectionTerminatedEventArgs(ConnectionTerminationReason.TerminatedByUser));
         }
 
@@ -218,15 +220,16 @@ namespace Phoenix.Framework.Network
         {
             if (_terminated)
                 return;
-
+        
+            _socket.CloseNoThrow();
             _cancellationTokenSource?.Cancel();
-            _recvPipe?.Reset();
-            _sendPipe?.Reset();
             _terminated = true;
+
+            //TODO: Reset pipes ?
 
             this.Connected = false;
 
-            this.Terminated?.Invoke(this,
+            this.Terminated?.Invoke(this, 
                 new ConnectionTerminatedEventArgs(reason, ex));
         }
 
@@ -258,7 +261,7 @@ namespace Phoenix.Framework.Network
             {
                 _socket?.Dispose();
                 _cancellationTokenSource?.Dispose();
-
+                
                 _socket = null;
                 _cancellationTokenSource = null;
             }

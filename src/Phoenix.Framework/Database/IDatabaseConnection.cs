@@ -1,78 +1,38 @@
 ﻿using System;
+using System.Threading.Tasks;
 
-namespace Phoenix.Framework.Database
+namespace Bloody.Framework.Database
 {
     /// <summary>
-    /// The result of database connection establishment attempt.
-    /// </summary>
-    public enum DatabaseConnectionResult
-    {
-        /// <summary>
-        /// The connection string is invalid.
-        /// </summary>
-        InvalidConnectionString,
-
-        /// <summary>
-        /// Could not authenticate. Invalid credentials or the connection is not trusted (MSSQL).
-        /// </summary>
-        AuthenticationFailure,
-
-        /// <summary>
-        /// Failed due to connection timeout.
-        /// </summary>
-        ConnectionTimeout,
-
-        /// <summary>
-        /// Connection successfully established.
-        /// </summary>
-        Success,
-    }
-
-    /// <summary>
-    /// The database connection state changed event handler delegate.
+    /// Delegate for database connection loss event.
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The event args.</param>
-    public delegate void DatabaseConnectionStateChangedEventHandler(object sender, EventArgs e);
+    public delegate void DatabaseConnectionLostEventHandler(IDatabaseConnection sender, EventArgs e);
 
     /// <summary>
-    /// The database connection interface.
+    /// Interface for SQL DB connection.
     /// </summary>
-    public interface IDatabaseConnection : IDisposable
+    public interface IDatabaseConnection
     {
         /// <summary>
-        /// Gets the flag indicating the database connection is established.
+        /// Gets the value indicating whether the database connection is established.
         /// </summary>
-        bool IsConnected { get; }
+        bool Connected { get; }
 
         /// <summary>
-        /// Gets the count of queries which are currently being executed.
+        /// Gets the value indicating whether reconnection is enabled.
         /// </summary>
-        int ExecutingQueryCount { get; }
+        bool Reconnect { get; set; }
 
         /// <summary>
-        /// Gets the database connection string.
+        /// Attempts to establish a database connection.
         /// </summary>
-        string ConnectionString { get; }
+        /// <returns>True if successful, otherwise false.</returns>
+        Task<bool> Connect();
 
         /// <summary>
-        /// Fired once the database connection is established.
-        /// </summary>
-        event DatabaseConnectionStateChangedEventHandler Connected;
-
-        /// <summary>
-        /// Fired once the database connection got dropped (for ex due to network conn drop).
-        /// </summary>
-        event DatabaseConnectionStateChangedEventHandler Disconnected;
-
-        /// <summary>
-        /// Establishes connection to the database server.
-        /// </summary>
-        /// <returns>The connection establishment result.</returns>
-        DatabaseConnectionResult Connect();
-
-        /// <summary>
-        /// Drops the database server connection.
+        /// Drops the database connection.
         /// </summary>
         void Disconnect();
     }

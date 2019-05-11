@@ -1,6 +1,6 @@
 ﻿using System.Net.Sockets;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Socket extensions.

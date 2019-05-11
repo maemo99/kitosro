@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Data received event delegate.
@@ -16,7 +16,6 @@ namespace Phoenix.Framework.Network
     /// <param name="sender">The sender.</param>
     /// <param name="e">The event args.</param>
     public delegate void ConnectionTerminatedEventHandler(INetworkConnection sender, ConnectionTerminatedEventArgs e);
-
 
     /// <summary>
     /// Interface for a network connection.
@@ -58,7 +57,7 @@ namespace Phoenix.Framework.Network
         Task StartReceivingData();
 
         /// <summary>
-        /// Enqueues / sends (if the flush flag is set) data to the socket.
+        /// Queues / sends (if the flush flag is set) data to the socket.
         /// Normally flushing should be done by an explicit <see cref="FlushOutgoing"/> call.
         /// </summary>
         /// <param name="data">The data.</param>

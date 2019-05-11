@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Net.Sockets;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Socket listener startup result.
@@ -50,7 +50,7 @@ namespace Phoenix.Framework.Network
         /// Gets the flag indicating if <see cref="SocketAccepted"/> event will
         /// be fired once client socket is accepted.
         /// </summary>
-        bool DispatchAcceptedSockets { get; }
+        bool DispatchAcceptedSockets { get; set; }
 
         /// <summary>
         /// Fired once a client socket is accepted.

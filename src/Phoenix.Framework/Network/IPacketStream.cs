@@ -1,12 +1,27 @@
-﻿using Phoenix.Framework.Collections;
+﻿using Bloody.Framework.Collections;
 
-namespace Phoenix.Framework.Network
+namespace Bloody.Framework.Network
 {
     /// <summary>
     /// Interface for a packet stream.
     /// </summary>
     public interface IPacketStream : IBinaryStream
     {
+#if SSA_LEGACY
+
+        /// <summary>
+        /// Legacy SSA Lock method.
+        /// </summary>
+        void Lock();
+
+        /// <summary>
+        /// Legacy SSA GetBytes method.
+        /// </summary>
+        /// <returns></returns>
+        byte[] GetBytes();
+
+#endif
+
         /// <summary>
         /// Gets the opcode.
         /// </summary>
@@ -47,22 +62,5 @@ namespace Phoenix.Framework.Network
         /// </summary>
         /// <param name="str"></param>
         void WriteStringUnicode(string str);
-
-        /// <summary>
-        /// Gets all the bytes inside the stream.
-        /// </summary>
-        /// <returns></returns>
-        byte[] GetBytes();
-
-        /// <summary>
-        /// Convert the packet into binary stream packet.
-        /// </summary>
-        /// <returns></returns>
-        BinaryStream ToBinaryStream();
-
-        /// <summary>
-        /// Create the packet from the binary stream.
-        /// </summary>
-        void ParseBinaryStream(byte[] stream);
     }
 }

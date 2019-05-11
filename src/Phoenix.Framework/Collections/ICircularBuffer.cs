@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace Phoenix.Framework.Collections
+namespace Bloody.Framework.Collections
 {
     /// <summary>
     /// Interface for a circular buffer.

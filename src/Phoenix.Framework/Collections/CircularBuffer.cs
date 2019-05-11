@@ -1,11 +1,10 @@
 ﻿using System;
 using System.Collections.Concurrent;
 
-namespace Phoenix.Framework.Collections
+namespace Bloody.Framework.Collections
 {
     /// <summary>
     /// Circular buffer implementation.
-    /// NOTE: .NET Framework does not yet support Clear methods for concurrent collections.
     /// </summary>
     /// <typeparam name="T">The type of objects.</typeparam>
     public class CircularBuffer<T> : ICircularBuffer<T>
