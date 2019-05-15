@@ -11,7 +11,7 @@ namespace Phoenix.Framework.Network
     /// Network connection implementation.
     /// Client->Server connections can reconnect.
     /// </summary>
-    public class NetworkConnection : INetworkConnection
+    public class NetConnection : INetConnection
     {
         #region Private & static
 
@@ -29,9 +29,9 @@ namespace Phoenix.Framework.Network
         #region Constructors & destructor
 
         /// <summary>
-        /// Initializes a new instance of <see cref="NetworkConnection"/>.
+        /// Initializes a new instance of <see cref="NetConnection"/>.
         /// </summary>
-        public NetworkConnection(Socket socket)
+        public NetConnection(Socket socket)
         {
             _socket = socket;
             _recvPipe = new Pipe();
@@ -44,16 +44,16 @@ namespace Phoenix.Framework.Network
         }
 
         /// <summary>
-        /// Destructs an instance of <see cref="NetworkConnection"/>.
+        /// Destructs an instance of <see cref="NetConnection"/>.
         /// </summary>
-        ~NetworkConnection()
+        ~NetConnection()
         {
             this.Dispose(false);
         }
 
         #endregion
 
-        #region INetworkConnection
+        #region INetConnection
 
         /// <inheritdoc />
         public bool Connected { get; private set; } = false;
@@ -238,7 +238,7 @@ namespace Phoenix.Framework.Network
         #region IDisposable
 
         /// <summary>
-        /// Releases all resources used by the current instance of <see cref="NetworkConnection"/> class.
+        /// Releases all resources used by the current instance of <see cref="NetConnection"/> class.
         /// </summary>
         public void Dispose()
         {
@@ -248,7 +248,7 @@ namespace Phoenix.Framework.Network
 
 
         /// <summary>
-        /// Releases all resources used by the current instance of <see cref="NetworkConnection"/> class.
+        /// Releases all resources used by the current instance of <see cref="NetConnection"/> class.
         /// </summary>
         /// <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
         /// <b>false</b> to release only unmanaged resources.</param>

@@ -4,11 +4,10 @@ using System.Collections.Concurrent;
 namespace Phoenix.Framework.Network
 {
     /// <summary>
-    /// Interface for packet decoder.
+    /// Interface for network msg decoder.
     /// </summary>
-    public interface IPacketDecoder
-    { 
-
+    public interface INetMsgDecoder
+    {
         /// <summary>
         /// Decodes packets from raw network IO input.
         /// </summary>
@@ -19,6 +18,6 @@ namespace Phoenix.Framework.Network
         /// Gets the decoded packets ready for processing.
         /// </summary>
         /// <returns>The packet queue.</returns>
-        ConcurrentQueue<IPacketStream> GetPackets();
+        ConcurrentQueue<INetMsg> GetPackets();
     }
 }

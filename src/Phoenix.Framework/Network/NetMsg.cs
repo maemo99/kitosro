@@ -1,28 +1,27 @@
 ﻿using Phoenix.Framework.Collections;
 using System;
-using System.Buffers;
 using System.IO;
 using System.Text;
 
 namespace Phoenix.Framework.Network
 {
     /// <summary>
-    /// Packet stream implementation.
+    /// Net msg implementation based on binary stream.
     /// </summary>
-    public class PacketStream : BinaryStream, IPacketStream
+    public class NetMsg : BinaryStream, INetMsg
     {
         #region SSA Legacy constructors
 
 #if SSA_LEGACY
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketStream"/>.
+        /// Initializes a new instance of <see cref="NetMsg"/>.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
         /// <param name="encrypted">The encryption flag.</param>
         /// <param name="massive">The massive flag.</param>
         /// <param name="source">The source array.</param>
-        public PacketStream(ushort opcode, bool encrypted, bool massive, byte[] source) :
+        public NetMsg(ushort opcode, bool encrypted, bool massive, byte[] source) :
             this(opcode, encrypted, massive)
         {
             this.SwitchMode(BinaryStreamMode.Write);
@@ -30,7 +29,7 @@ namespace Phoenix.Framework.Network
         }
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketStream"/>.
+        /// Initializes a new instance of <see cref="NetMsg"/>.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
         /// <param name="encrypted">The encryption flag.</param>
@@ -38,7 +37,7 @@ namespace Phoenix.Framework.Network
         /// <param name="source">The source array.</param>
         /// <param name="offset">The offset.</param>
         /// <param name="count">The count of bytes.</param>
-        public PacketStream(ushort opcode, bool encrypted, bool massive, byte[] source, int offset, int count) :
+        public NetMsg(ushort opcode, bool encrypted, bool massive, byte[] source, int offset, int count) :
             this(opcode, encrypted, massive)
         {
             if ((offset + count) > source.Length)
@@ -92,50 +91,53 @@ namespace Phoenix.Framework.Network
         #region Constructors & destructor
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketStream"/>.
+        /// Initializes a new instance of <see cref="NetMsg"/>.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
-        public PacketStream(ushort opcode) :
+        public NetMsg(ushort opcode) :
             base()
         {
-            this.Opcode = opcode;
+            this.MsgID = new NetMsgID(opcode);
+
             this.Encrypted = false;
             this.Massive = false;
         }
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketStream"/>.
+        /// Initializes a new instance of <see cref="NetMsg"/>.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
         /// <param name="encrypted">The encryption flag.</param>
-        public PacketStream(ushort opcode, bool encrypted) :
+        public NetMsg(ushort opcode, bool encrypted) :
             base()
         {
-            this.Opcode = opcode;
+            this.MsgID = new NetMsgID(opcode);
+
             this.Encrypted = encrypted;
             this.Massive = false;
         }
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketStream"/>.
+        /// Initializes a new instance of <see cref="NetMsg"/>.
         /// </summary>
         /// <param name="opcode">The opcode.</param>
         /// <param name="encrypted">The encryption flag.</param>
         /// <param name="massive">The massive flag.</param>
-        public PacketStream(ushort opcode, bool encrypted, bool massive) :
+        public NetMsg(ushort opcode, bool encrypted, bool massive) :
             base()
         {
-            this.Opcode = opcode;
+            this.MsgID = new NetMsgID(opcode);
+
             this.Encrypted = encrypted;
             this.Massive = massive;
         }
 
         #endregion
 
-        #region IPacketStream
+        #region INetMsg
 
         /// <inheritdoc />
-        public ushort Opcode { get; private set; }
+        public NetMsgID MsgID { get; private set; }
 
         /// <inheritdoc />
         public bool Encrypted { get; private set; }

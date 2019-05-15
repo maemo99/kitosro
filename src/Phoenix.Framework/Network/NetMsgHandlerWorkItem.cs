@@ -4,27 +4,27 @@ using System;
 namespace Phoenix.Framework.Network
 {
     /// <summary>
-    /// Packet handler work item.
+    /// Net msg handler work item.
     /// </summary>
-    public class PacketHandlerWorkItem : WorkItem
+    public class NetMsgHandlerWorkItem : WorkItem
     {
         #region WorkItem constructors
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketHandlerWorkItem"/>.
+        /// Initializes a new instance of <see cref="NetMsgHandlerWorkItem"/>.
         /// </summary>
         /// <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
         /// <param name="workMethod">The worker method.</param>
-        public PacketHandlerWorkItem(TimeSpan executionTimeout, Action workMethod) :
+        public NetMsgHandlerWorkItem(TimeSpan executionTimeout, Action workMethod) :
             base(executionTimeout, workMethod)
         {
         }
 
         /// <summary>
-        /// Initializes a new instance of <see cref="PacketHandlerWorkItem"/>.
+        /// Initializes a new instance of <see cref="NetMsgHandlerWorkItem"/>.
         /// </summary>
         /// <param name="workMethod">The worker method.</param>
-        public PacketHandlerWorkItem(Action workMethod) :
+        public NetMsgHandlerWorkItem(Action workMethod) :
             base(workMethod)
         {
         }
