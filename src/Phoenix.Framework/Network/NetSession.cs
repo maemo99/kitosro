@@ -1,67 +1,67 @@
-﻿using System;
+﻿using Phoenix.Framework.Collections;
+using System;
 using System.Net.Sockets;
 using System.Threading.Tasks;
-using Phoenix.Framework.Collections;
 
 namespace Phoenix.Framework.Network
 {
     /// <summary>
     /// Base class for network sessions.
     /// </summary>
-    public abstract class NetworkSession : INetworkSession
+    public abstract class NetSession : INetSession
     {
         #region Constructors
 
         /// <summary>
-        /// Initializes a new instance of <see cref="NetworkSession"/>.
+        /// Initializes a new instance of <see cref="NetSession"/>.
         /// </summary>
         /// <param name="service">The service.</param>
-        /// <param name="packetDecoder">The packet decoder.</param>
-        /// <param name="packetEncoder">The packet encoder.</param>
+        /// <param name="msgDecoder">The msg decoder.</param>
+        /// <param name="msgEncoder">The msg encoder.</param>
         /// <param name="id">The guid.</param>
         /// <param name="socket">The socket.</param>
-        protected NetworkSession(
-            INetworkService service,
-            IPacketDecoder packetDecoder,
-            IPacketEncoder packetEncoder,
+        protected NetSession(
+            INetService service,
+            INetMsgDecoder msgDecoder,
+            INetMsgEncoder msgEncoder,
             Guid id,
             Socket socket)
         {
             this.Service = service;
             this.UniqueId = id;
-            this.Connection = new NetworkConnection(socket);
-            this.PacketDecoder = packetDecoder;
-            this.PacketEncoder = packetEncoder;
+            this.Connection = new NetConnection(socket);
+            this.MsgDecoder = msgDecoder;
+            this.MsgEncoder = msgEncoder;
         }
 
         #endregion
 
-        #region INetworkSession
+        #region INetSession
 
         /// <inheritdoc />
-        public INetworkService Service { get; private set; }
+        public INetService Service { get; private set; }
 
         /// <inheritdoc />
-        public IPacketDecoder PacketDecoder { get; private set; }
+        public INetMsgDecoder MsgDecoder { get; private set; }
 
         /// <inheritdoc />
-        public IPacketEncoder PacketEncoder { get; private set; }
+        public INetMsgEncoder MsgEncoder { get; private set; }
 
         /// <inheritdoc />
         public Guid UniqueId { get; private set; }
 
         /// <inheritdoc />
-        public INetworkConnection Connection { get; private set; }
+        public INetConnection Connection { get; private set; }
 
         /// <inheritdoc />
         public abstract Task<bool> Start();
 
         /// <inheritdoc />
-        public virtual void Terminate(NetworkSessionTerminateCaller caller)
+        public virtual void Terminate(NetSessionTerminateCaller caller)
         {
             switch (caller)
             {
-                case NetworkSessionTerminateCaller.SessionManager:
+                case NetSessionTerminateCaller.SessionManager:
                 {
                     Console.WriteLine("NetworkSession - terminate called by session mgr.");
                     this.Connection.Terminate();
@@ -72,14 +72,14 @@ namespace Phoenix.Framework.Network
                 }
                     break;
 
-                case NetworkSessionTerminateCaller.NetworkConnection:
+                case NetSessionTerminateCaller.NetworkConnection:
                 {
                     Console.WriteLine("NetworkSession - terminate called by NetworkConnection, making call from SessionManager.");
                     this.Service.SessionManager.TerminateSession(this);
                 }
                     break;
 
-                case NetworkSessionTerminateCaller.NetworkSession:
+                case NetSessionTerminateCaller.NetworkSession:
                 {
                     Console.WriteLine("NetworkSession - terminate called by session itself, making call from SessionManager.");
                     this.Service.SessionManager.TerminateSession(this);
@@ -93,23 +93,23 @@ namespace Phoenix.Framework.Network
         }
 
         /// <summary>
-        /// Queues / sends packet to the network (after encoding with <see cref="IPacketEncoder"/>).
+        /// Queues / sends packet to the network (after encoding with <see cref="INetMsgEncoder"/>).
         /// </summary>
         /// <param name="packet">The packet.</param>
         /// <param name="flush">The flush flag.</param>
-        public void SendPacket(PacketStream packet, bool flush = false)
+        public void SendPacket(NetMsg packet, bool flush = false)
         {
-            this.PacketEncoder.Encode(packet);
+            this.MsgEncoder.Encode(packet);
             if(flush)
                 this.FlushOutgoingPackets();
         }
 
         /// <summary>
-        /// Flushes all data pending at <see cref="IPacketEncoder"/>.
+        /// Flushes all data pending at <see cref="INetMsgEncoder"/>.
         /// </summary>
         public void FlushOutgoingPackets()
         {
-            IBinaryStream buffer = this.PacketEncoder.GetOutgoingBuffer();
+            IBinaryStream buffer = this.MsgEncoder.GetOutgoingBuffer();
             Memory<byte> memory = buffer.ReadArray<byte>(buffer.Length);
 
             this.Connection.SendData(memory, true);

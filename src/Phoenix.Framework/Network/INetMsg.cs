@@ -5,7 +5,7 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// Interface for a packet stream.
     /// </summary>
-    public interface IPacketStream : IBinaryStream
+    public interface INetMsg : IBinaryStream
     {
 #if SSA_LEGACY
 
@@ -23,9 +23,11 @@ namespace Phoenix.Framework.Network
 #endif
 
         /// <summary>
-        /// Gets the opcode.
+        /// Gets the message identifier.
         /// </summary>
-        ushort Opcode { get; }
+        NetMsgID MsgID { get; }
+
+        #region SSA legacy properties
 
         /// <summary>
         /// Gets the flag indicating whether the packet is massive.
@@ -36,6 +38,8 @@ namespace Phoenix.Framework.Network
         /// Gets the flag indicating whether the packet is encrypted.
         /// </summary>
         bool Encrypted { get; }
+
+        #endregion
 
         /// <summary>
         /// Reads an ASCII string from the stream.

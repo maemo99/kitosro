@@ -6,7 +6,7 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// Source of Terminate() call.
     /// </summary>
-    public enum NetworkSessionTerminateCaller
+    public enum NetSessionTerminateCaller
     {
         /// <summary>
         /// The terminate method was called from session manager.
@@ -27,22 +27,22 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// Interface for network session (context).
     /// </summary>
-    public interface INetworkSession
+    public interface INetSession
     {
         /// <summary>
         /// Gets the network service.
         /// </summary>
-        INetworkService Service { get; }
+        INetService Service { get; }
 
         /// <summary>
-        /// Gets the packet decoder.
+        /// Gets the msg decoder.
         /// </summary>
-        IPacketDecoder PacketDecoder { get; }
+        INetMsgDecoder MsgDecoder { get; }
 
         /// <summary>
         /// Gets the packet encoder.
         /// </summary>
-        IPacketEncoder PacketEncoder { get; }
+        INetMsgEncoder MsgEncoder { get; }
 
         /// <summary>
         /// Gets the unique session identifier.
@@ -52,7 +52,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Gets the network connection.
         /// </summary>
-        INetworkConnection Connection { get; }
+        INetConnection Connection { get; }
 
         /// <summary>
         /// Starts the session.
@@ -64,17 +64,17 @@ namespace Phoenix.Framework.Network
         /// Terminates the session.
         /// </summary>
         /// <param name="caller">The caller.</param>
-        void Terminate(NetworkSessionTerminateCaller caller);
+        void Terminate(NetSessionTerminateCaller caller);
 
         /// <summary>
-        /// Queues / sends packet to the network (after encoding with <see cref="IPacketEncoder"/>).
+        /// Queues / sends packet to the network (after encoding with <see cref="INetMsgEncoder"/>).
         /// </summary>
         /// <param name="packet"></param>
         /// <param name="flush"></param>
-        void SendPacket(PacketStream packet, bool flush = false);
+        void SendPacket(NetMsg packet, bool flush = false);
 
         /// <summary>
-        /// Flushes all data pending at <see cref="IPacketEncoder"/>.
+        /// Flushes all data pending at <see cref="INetMsgEncoder"/>.
         /// </summary>
         void FlushOutgoingPackets();
     }

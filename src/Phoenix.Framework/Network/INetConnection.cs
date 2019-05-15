@@ -8,19 +8,19 @@ namespace Phoenix.Framework.Network
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="data">The data.</param>
-    public delegate void DataReceivedEventHandler(INetworkConnection sender, ReadOnlyMemory<byte> data);
+    public delegate void DataReceivedEventHandler(INetConnection sender, ReadOnlyMemory<byte> data);
 
     /// <summary>
     /// Connection state change event delegate.
     /// </summary>
     /// <param name="sender">The sender.</param>
     /// <param name="e">The event args.</param>
-    public delegate void ConnectionTerminatedEventHandler(INetworkConnection sender, ConnectionTerminatedEventArgs e);
+    public delegate void ConnectionTerminatedEventHandler(INetConnection sender, ConnectionTerminatedEventArgs e);
 
     /// <summary>
     /// Interface for a network connection.
     /// </summary>
-    public interface INetworkConnection : IDisposable
+    public interface INetConnection : IDisposable
     {
         /// <summary>
         /// Gets the flag indicating whether the underlying socket is connected.

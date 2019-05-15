@@ -5,7 +5,7 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// Interface for network session manager.
     /// </summary>
-    public interface INetworkSessionManager
+    public interface INetSessionManager
     {
         /// <summary>
         /// Gets the count of currently active sessions.
@@ -17,13 +17,13 @@ namespace Phoenix.Framework.Network
         /// </summary>
         /// <param name="session">The session.</param>
         /// <returns></returns>
-        Task<bool> StartSession(INetworkSession session);
+        Task<bool> StartSession(INetSession session);
 
         /// <summary>
         /// Terminates the session.
         /// </summary>
         /// <param name="session">The session.</param>
-        void TerminateSession(INetworkSession session);
+        void TerminateSession(INetSession session);
 
         /// <summary>
         /// Terminates all currently active sessions.

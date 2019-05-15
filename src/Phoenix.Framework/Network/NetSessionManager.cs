@@ -6,11 +6,11 @@ namespace Phoenix.Framework.Network
     /// <summary>
     /// Base for network session managers.
     /// </summary>
-    public abstract class NetworkSessionManager : INetworkSessionManager
+    public abstract class NetSessionManager : INetSessionManager
     {
         #region Private & static
 
-        private readonly ICollection<INetworkSession> _sessions;
+        private readonly ICollection<INetSession> _sessions;
         private readonly object _sessionStorageLock;
 
         #endregion
@@ -24,29 +24,29 @@ namespace Phoenix.Framework.Network
         /// Gets the session storage.
         /// </summary>
         // ReSharper disable once InconsistentlySynchronizedField
-        protected ICollection<INetworkSession> Sessions => _sessions;
+        protected ICollection<INetSession> Sessions => _sessions;
 
         #region Constructors
 
         /// <summary>
-        /// Initializes a new instance of <see cref="NetworkSessionManager"/>.
+        /// Initializes a new instance of <see cref="NetSessionManager"/>.
         /// </summary>
-        protected NetworkSessionManager()
+        protected NetSessionManager()
         {
-            _sessions = new List<INetworkSession>();
+            _sessions = new List<INetSession>();
             _sessionStorageLock = new object();
         }
 
         #endregion
 
-        #region INetworkSessionManager
+        #region INetSessionManager
 
         /// <inheritdoc />
         // ReSharper disable once InconsistentlySynchronizedField
         public int SessionCount => _sessions.Count;
 
         /// <inheritdoc />
-        public async Task<bool> StartSession(INetworkSession session)
+        public async Task<bool> StartSession(INetSession session)
         {
             bool started = await session.Start().
                 ConfigureAwait(continueOnCapturedContext: false);
@@ -61,9 +61,9 @@ namespace Phoenix.Framework.Network
         }
 
         /// <inheritdoc />
-        public void TerminateSession(INetworkSession session)
+        public void TerminateSession(INetSession session)
         {
-            session.Terminate(NetworkSessionTerminateCaller.SessionManager);
+            session.Terminate(NetSessionTerminateCaller.SessionManager);
 
             lock (_sessionStorageLock)
                 _sessions.Remove(session);
@@ -75,7 +75,7 @@ namespace Phoenix.Framework.Network
             lock (_sessionStorageLock)
             {
                 foreach (var session in _sessions)
-                    session.Terminate(NetworkSessionTerminateCaller.SessionManager);
+                    session.Terminate(NetSessionTerminateCaller.SessionManager);
             }
 
             lock (_sessionStorageLock)

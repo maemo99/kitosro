@@ -286,8 +286,8 @@ namespace Phoenix.Framework.Network.SecurityAPI
         byte m_identity_flag;
         string m_identity_name;
 
-        List<PacketStream> m_incoming_packets;
-        List<PacketStream> m_outgoing_packets;
+        List<NetMsg> m_incoming_packets;
+        List<NetMsg> m_outgoing_packets;
 
         List<ushort> m_enc_opcodes;
 
@@ -298,7 +298,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
 
         ///* Chernobyl: Fix massive msg fragmentation
         ushort m_massive_count;
-        PacketStream m_massive_packet;
+        NetMsg m_massive_packet;
         //*/
         object m_class_lock;
 
@@ -407,7 +407,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
             m_security_flags = flags;
             m_client_security = true;
 
-            PacketStream response = new PacketStream(0x5000);
+            NetMsg response = new NetMsg(0x5000);
 
             response.Write<Byte>(m_security_flag);
 
@@ -553,7 +553,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
                 tmp_flags.handshake_response = 1;
                 byte tmp_flag = FromSecurityFlags(tmp_flags);
 
-                PacketStream response = new PacketStream(0x5000);
+                NetMsg response = new NetMsg(0x5000);
                 response.Write<Byte>(tmp_flag);
                 response.Write<UInt64>(m_challenge_key);
                 m_outgoing_packets.Add(response);
@@ -638,7 +638,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
                     }
 
                     // Handshake challenge
-                    PacketStream response = new PacketStream(0x5000);
+                    NetMsg response = new NetMsg(0x5000);
                     response.Write<UInt32>(m_value_B);
                     response.Write<UInt64>(m_client_key);
                     m_outgoing_packets.Insert(0, response);
@@ -655,10 +655,10 @@ namespace Phoenix.Framework.Network.SecurityAPI
                     }
 
                     // Handshake accepted
-                    PacketStream response1 = new PacketStream(0x9000);
+                    NetMsg response1 = new NetMsg(0x9000);
 
                     // Identify
-                    PacketStream response2 = new PacketStream(0x2001, true, false);
+                    NetMsg response2 = new NetMsg(0x2001, true, false);
                     response2.WriteStringASCII(m_identity_name);
                     response2.Write<Byte>(m_identity_flag);
 
@@ -769,8 +769,8 @@ namespace Phoenix.Framework.Network.SecurityAPI
             }
 
             // Otherwise, check to see if we have pending handshake packets to send
-            PacketStream packet = m_outgoing_packets[0];
-            if (packet.Opcode == 0x5000 || packet.Opcode == 0x9000)
+            NetMsg packet = m_outgoing_packets[0];
+            if (packet.MsgID.Value == 0x5000 || packet.MsgID.Value == 0x9000)
             {
                 return true;
             }
@@ -779,14 +779,14 @@ namespace Phoenix.Framework.Network.SecurityAPI
             return false;
         }
 
-        KeyValuePair<TransferBuffer, PacketStream> GetPacketToSend()
+        KeyValuePair<TransferBuffer, NetMsg> GetPacketToSend()
         {
             if (m_outgoing_packets.Count == 0)
             {
                 throw (new Exception("[SecurityAPI::GetPacketToSend] No packets are avaliable to send."));
             }
 
-            PacketStream packet = m_outgoing_packets[0];
+            NetMsg packet = m_outgoing_packets[0];
             m_outgoing_packets.RemoveAt(0);
 
             if (packet.Massive)
@@ -823,7 +823,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
                 PacketWriter final_header = new PacketWriter();
                 final_header.Write((byte)1); // Header flag
                 final_header.Write((short)parts);
-                final_header.Write(packet.Opcode);
+                final_header.Write(packet.MsgID.Value);
                 final.Write(FormatPacket(0x600D, final_header.GetBytes(), false));
 
                 // Finish the large packet of all the data
@@ -832,21 +832,21 @@ namespace Phoenix.Framework.Network.SecurityAPI
                 // Return the collated data
                 byte[] raw_bytes = final.GetBytes();
                 packet.Lock();
-                return new KeyValuePair<TransferBuffer, PacketStream>(new TransferBuffer(raw_bytes, 0, raw_bytes.Length, true), packet);
+                return new KeyValuePair<TransferBuffer, NetMsg>(new TransferBuffer(raw_bytes, 0, raw_bytes.Length, true), packet);
             }
             else
             {
                 bool encrypted = packet.Encrypted;
                 if (!m_client_security)
                 {
-                    if (m_enc_opcodes.Contains(packet.Opcode))
+                    if (m_enc_opcodes.Contains(packet.MsgID.Value))
                     {
                         encrypted = true;
                     }
                 }
-                byte[] raw_bytes = FormatPacket(packet.Opcode, packet.GetBytes(), encrypted);
+                byte[] raw_bytes = FormatPacket(packet.MsgID.Value, packet.GetBytes(), encrypted);
                 packet.Lock();
-                return new KeyValuePair<TransferBuffer, PacketStream>(new TransferBuffer(raw_bytes, 0, raw_bytes.Length, true), packet);
+                return new KeyValuePair<TransferBuffer, NetMsg>(new TransferBuffer(raw_bytes, 0, raw_bytes.Length, true), packet);
             }
         }
         #endregion
@@ -879,8 +879,8 @@ namespace Phoenix.Framework.Network.SecurityAPI
             m_identity_flag = 0;
             m_identity_name = "SR_Client";
 
-            m_outgoing_packets = new List<PacketStream>();
-            m_incoming_packets = new List<PacketStream>();
+            m_outgoing_packets = new List<NetMsg>();
+            m_incoming_packets = new List<NetMsg>();
 
             m_enc_opcodes = new List<ushort>();
             m_enc_opcodes.Add(0x2001);
@@ -959,9 +959,9 @@ namespace Phoenix.Framework.Network.SecurityAPI
 
         // Queues a packet for processing to be sent. The data is simply formatted and processed during
         // the next call to TransferOutgoing.
-        public void Send(PacketStream packet)
+        public void Send(NetMsg packet)
         {
-            if (packet.Opcode == 0x5000 || packet.Opcode == 0x9000)
+            if (packet.MsgID.Value == 0x5000 || packet.MsgID.Value == 0x9000)
             {
                 throw (new Exception("[SecurityAPI::Send] Handshake packets cannot be sent through this function."));
             }
@@ -1171,7 +1171,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
                             // They do not need to actually do anything with them. This was added to
                             // help debugging and make output logs complete.
 
-                            PacketStream packet = new PacketStream(packet_opcode, packet_encrypted, false, buffer.Buffer, 6, packet_size);
+                            NetMsg packet = new NetMsg(packet_opcode, packet_encrypted, false, buffer.Buffer, 6, packet_size);
                             packet.Lock();
                             m_incoming_packets.Add(packet);
                         }
@@ -1194,7 +1194,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
                                 {
                                     m_massive_count = packet_data.ReadUInt16();
                                     ushort contained_packet_opcode = packet_data.ReadUInt16();
-                                    m_massive_packet = new PacketStream(contained_packet_opcode, packet_encrypted, true);
+                                    m_massive_packet = new NetMsg(contained_packet_opcode, packet_encrypted, true);
 
                                 }
                                 else
@@ -1220,7 +1220,7 @@ namespace Phoenix.Framework.Network.SecurityAPI
                             }
                             else
                             {
-                                PacketStream packet = new PacketStream(packet_opcode, packet_encrypted, false, buffer.Buffer, 6, packet_size);
+                                NetMsg packet = new NetMsg(packet_opcode, packet_encrypted, false, buffer.Buffer, 6, packet_size);
                                 packet.Lock();
                                 m_incoming_packets.Add(packet);
                             }
@@ -1232,14 +1232,14 @@ namespace Phoenix.Framework.Network.SecurityAPI
 
         // Returns a list of buffers that is ready to be sent. These buffers must be sent in order.
         // If no buffers are available for sending, null is returned.
-        public List<KeyValuePair<TransferBuffer, PacketStream>> TransferOutgoing()
+        public List<KeyValuePair<TransferBuffer, NetMsg>> TransferOutgoing()
         {
-            List<KeyValuePair<TransferBuffer, PacketStream>> buffers = null;
+            List<KeyValuePair<TransferBuffer, NetMsg>> buffers = null;
             lock (m_class_lock)
             {
                 if (HasPacketToSend())
                 {
-                    buffers = new List<KeyValuePair<TransferBuffer, PacketStream>>();
+                    buffers = new List<KeyValuePair<TransferBuffer, NetMsg>>();
                     while (HasPacketToSend())
                     {
                         buffers.Add(GetPacketToSend());
@@ -1251,15 +1251,15 @@ namespace Phoenix.Framework.Network.SecurityAPI
 
         // Returns a list of all packets that are ready for processing. If no packets are available,
         // null is returned.
-        public List<PacketStream> TransferIncoming()
+        public List<NetMsg> TransferIncoming()
         {
-            List<PacketStream> packets = null;
+            List<NetMsg> packets = null;
             lock (m_class_lock)
             {
                 if (m_incoming_packets.Count > 0)
                 {
                     packets = m_incoming_packets;
-                    m_incoming_packets = new List<PacketStream>();
+                    m_incoming_packets = new List<NetMsg>();
                 }
             }
             return packets;

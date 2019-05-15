@@ -29,7 +29,7 @@ namespace Phoenix.Framework.Network
     }
 
     /// <summary>
-    /// Connection termination event args for INetworkConnection.
+    /// Connection termination event args for INetConnection.
     /// </summary>
     public class ConnectionTerminatedEventArgs : EventArgs
     {

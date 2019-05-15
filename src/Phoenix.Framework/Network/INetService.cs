@@ -3,36 +3,36 @@
     /// <summary>
     /// Interface for network service.
     /// </summary>
-    public interface INetworkService
+    public interface INetService
     {
         /// <summary>
         /// Configures the network service. Not done through constructor
-        /// because some interfaces/class like <see cref="IPacketProcessor"/> require
-        /// INetworkService being passed as constructor argument.
+        /// because some interfaces/class like <see cref="INetMsgProcessor"/> require
+        /// INetService being passed as constructor argument.
         /// </summary>
         /// <param name="sessionManager">The session manager.</param>
-        /// <param name="packetManager">The packet manager.</param>
-        /// <param name="packetProcessor">The packet processor.</param>
+        /// <param name="msgManager">The net msg manager.</param>
+        /// <param name="msgProcessor">The msg processor.</param>
         void Configure(
-            INetworkSessionManager sessionManager,
-            IPacketManager packetManager,
-            IPacketProcessor packetProcessor);
+            INetSessionManager sessionManager,
+            INetMsgManager msgManager,
+            INetMsgProcessor msgProcessor);
 
 
         /// <summary>
         /// Gets the session manager instance.
         /// </summary> 
-        INetworkSessionManager SessionManager { get; }
+        INetSessionManager SessionManager { get; }
 
         /// <summary>
         /// Gets the packet manager instance.
         /// </summary>
-        IPacketManager PacketManager { get; }
+        INetMsgManager MsgManager { get; }
 
         /// <summary>
         /// Gets the packet processor instance.
         /// </summary>
-        IPacketProcessor PacketProcessor { get; }
+        INetMsgProcessor MsgProcessor { get; }
 
         /// <summary>
         /// Starts the network service.
