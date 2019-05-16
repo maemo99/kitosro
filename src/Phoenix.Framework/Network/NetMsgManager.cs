@@ -59,7 +59,7 @@ namespace Phoenix.Framework.Network
         /// <inheritdoc />
         public INetMsgHandler GetHandler(NetMsgID msgID)
         {
-            INetMsgHandler handler = _handlers.FirstOrDefault(item =>
+       _handlers.TryGetValue(msgID, out INetMsgHandler handler)
                 item.MsgID == msgID).MsgHandler;
 
             return handler ?? _defaultHandler;
