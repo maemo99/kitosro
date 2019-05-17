@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System.Net.Sockets;
+using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
 {
@@ -11,6 +12,14 @@ namespace Phoenix.Framework.Network
         /// Gets the count of currently active sessions.
         /// </summary>
         int SessionCount { get; }
+
+        /// <summary>
+        /// Creates a network session.
+        /// </summary>
+        /// <param name="service">The associated network service.</param>
+        /// <param name="socket">The socket.</param>
+        /// <returns></returns>
+        INetSession CreateSession(INetService service, Socket socket);
 
         /// <summary>
         /// Starts the session.

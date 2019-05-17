@@ -15,9 +15,9 @@ namespace Phoenix.Framework.Network
         void Decode(ReadOnlyMemory<byte> data);
 
         /// <summary>
-        /// Gets the decoded packets ready for processing.
+        /// Gets the decoded msgs ready for processing.
         /// </summary>
         /// <returns>The packet queue.</returns>
-        ConcurrentQueue<INetMsg> GetPackets();
+        ConcurrentQueue<INetMsg> GetMsgs();
     }
 }

@@ -47,7 +47,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Gets the unique session identifier.
         /// </summary>
-        Guid UniqueId { get; }
+        uint UniqueId { get; }
 
         /// <summary>
         /// Gets the network connection.
@@ -58,7 +58,7 @@ namespace Phoenix.Framework.Network
         /// Starts the session.
         /// </summary>
         /// <returns>The task.</returns>
-        Task<bool> Start();
+        Task<bool> Run();
 
         /// <summary>
         /// Terminates the session.
@@ -69,13 +69,13 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Queues / sends packet to the network (after encoding with <see cref="INetMsgEncoder"/>).
         /// </summary>
-        /// <param name="packet"></param>
+        /// <param name="msg"></param>
         /// <param name="flush"></param>
-        void SendPacket(NetMsg packet, bool flush = false);
+        void SendMsg(NetMsg msg, bool flush = false);
 
         /// <summary>
         /// Flushes all data pending at <see cref="INetMsgEncoder"/>.
         /// </summary>
-        void FlushOutgoingPackets();
+        void FlushOutgoingMsgs();
     }
 }

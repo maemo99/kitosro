@@ -41,7 +41,7 @@ namespace Phoenix.Framework.Network
         /// Starts the network service.
         /// </summary>
         /// <returns>The service startup result.</returns>
-        public bool Run()
+        public virtual bool Run()
         {
             this.MsgProcessor.CreateProcessingTasks(4);
             return true;

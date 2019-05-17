@@ -94,7 +94,7 @@ namespace Phoenix.Framework.Network
         public event SocketAcceptedEventHandler SocketAccepted = (s, e) => { };
 
         /// <inheritdoc />
-        public SocketListenerStartupResult Start()
+        public SocketListenerStartupResult Run()
         {
             _listener = new Socket(AddressFamily.InterNetwork, SocketType.Stream, ProtocolType.Tcp);
 

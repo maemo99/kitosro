@@ -33,7 +33,7 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{DCB29324
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Framework", "Framework", "{9F132D18-633B-4305-8914-999FC258996A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Phoenix.Framework.Tests", "Phoenix.Framework.Tests\Phoenix.Framework.Tests.csproj", "{9CAD14FD-EC3A-464C-B138-D02BD14ECD32}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Phoenix.Framework.Tests", "Phoenix.Framework.Tests\Phoenix.Framework.Tests.csproj", "{9CAD14FD-EC3A-464C-B138-D02BD14ECD32}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Server", "Server", "{5F5396CD-A584-4890-8D71-9D10FC460332}"
 EndProject
@@ -41,9 +41,13 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Common", "Common", "{7EBC78
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Shard", "Shard", "{2CFEFB9E-5766-4685-89BD-FD43069E4BBF}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Phoenix.GlobalManager.Tests", "Phoenix.GlobalManager.Tests\Phoenix.GlobalManager.Tests.csproj", "{A56DE414-E146-4939-B1B8-EB3B42321C3A}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Phoenix.GlobalManager.Tests", "Phoenix.GlobalManager.Tests\Phoenix.GlobalManager.Tests.csproj", "{A56DE414-E146-4939-B1B8-EB3B42321C3A}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Phoenix.GatewayServer.Tests", "Phoenix.GatewayServer.Tests\Phoenix.GatewayServer.Tests.csproj", "{CBEA0F06-56A5-4261-948C-0DE5AB79047D}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Phoenix.GatewayServer.Tests", "Phoenix.GatewayServer.Tests\Phoenix.GatewayServer.Tests.csproj", "{CBEA0F06-56A5-4261-948C-0DE5AB79047D}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Example", "Example", "{DADA1444-7A04-45F2-AFE1-5871D8892430}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Phoenix.ServerSample1", "Phoenix.ServerSample1\Phoenix.ServerSample1.csproj", "{E45E649D-1988-4FC6-A8E1-4C49DF831483}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -95,6 +99,10 @@ Global
 		{CBEA0F06-56A5-4261-948C-0DE5AB79047D}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{CBEA0F06-56A5-4261-948C-0DE5AB79047D}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{CBEA0F06-56A5-4261-948C-0DE5AB79047D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E45E649D-1988-4FC6-A8E1-4C49DF831483}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E45E649D-1988-4FC6-A8E1-4C49DF831483}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E45E649D-1988-4FC6-A8E1-4C49DF831483}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E45E649D-1988-4FC6-A8E1-4C49DF831483}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -117,6 +125,8 @@ Global
 		{2CFEFB9E-5766-4685-89BD-FD43069E4BBF} = {5F5396CD-A584-4890-8D71-9D10FC460332}
 		{A56DE414-E146-4939-B1B8-EB3B42321C3A} = {7EBC7895-E524-4497-BE40-3DF1E861754B}
 		{CBEA0F06-56A5-4261-948C-0DE5AB79047D} = {7EBC7895-E524-4497-BE40-3DF1E861754B}
+		{DADA1444-7A04-45F2-AFE1-5871D8892430} = {31908AB7-3663-487C-AE1C-ADE222030E50}
+		{E45E649D-1988-4FC6-A8E1-4C49DF831483} = {DADA1444-7A04-45F2-AFE1-5871D8892430}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {5F20A0E3-C0A2-48E9-816F-DFDA25F1240C}
