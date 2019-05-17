@@ -93,6 +93,48 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Initializes a new instance of <see cref="NetMsg"/>.
         /// </summary>
+        /// <param name="msgID">The message id.</param>
+        /// <param name="encrypted">The encryption flag.</param>
+        /// <param name="massive">The massive flag.</param>
+        public NetMsg(
+            NetMsgID msgID,
+            bool encrypted = false,
+            bool massive = false)
+        {
+            if (encrypted && massive)
+                throw new ArgumentException("Net msgs cannot be both encrypted and massive.");
+
+            this.MsgID = msgID;
+            this.Encrypted = encrypted;
+            this.Massive = massive;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of <see cref="NetMsg"/>.
+        /// </summary>
+        /// <param name="direction">The msg direction.</param>
+        /// <param name="appID">The app id.</param>
+        /// <param name="operation">The operation.</param>
+        /// <param name="encrypted">The encryption flag.</param>
+        /// <param name="massive">The massive flag.</param>
+        public NetMsg(
+            NetMsgDirection direction,
+            NetMsgAppID appID,
+            ushort operation,
+            bool encrypted = false,
+            bool massive = false)
+        {
+            if (encrypted && massive)
+                throw new ArgumentException("Net msgs cannot be both encrypted and massive.");
+
+            this.MsgID = new NetMsgID(direction, appID, operation);
+            this.Encrypted = encrypted;
+            this.Massive = massive;
+        }
+
+        /// <summary>
+        /// Initializes a new instance of <see cref="NetMsg"/>.
+        /// </summary>
         /// <param name="opcode">The opcode.</param>
         public NetMsg(ushort opcode) :
             base()

@@ -6,6 +6,11 @@
     public interface INetMsgManager
     {
         /// <summary>
+        /// Gets or sets the default message handler.
+        /// </summary>
+        INetMsgHandler DefaultHandler { get; set; }
+
+        /// <summary>
         /// Gets the packet handler.
         /// </summary>
         /// <param name="msgID">The message identifier.</param>

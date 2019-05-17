@@ -82,22 +82,22 @@ namespace Phoenix.Framework.Network
         }
 
         /// <inheritdoc />
-        public void EnqueueForProcessing(INetSession session, INetMsg packet)
+        public void EnqueueForProcessing(INetSession session, INetMsg msg)
         {
-            INetMsgHandler handler = _service.MsgManager.GetHandler(packet.MsgID);
+            INetMsgHandler handler = _service.MsgManager.GetHandler(msg.MsgID);
 
             //TODO: Async or not, should be configurable.
             var workItem = new NetMsgHandlerWorkItem(_handlerExecutionTimeout,
                 () =>
                 {
                     //TODO: Log handler execution failure.
-                    bool success = handler.Execute(_service, session, packet);
+                    bool success = handler.Execute(_service, session, msg);
                     if (!success)
                     {
                         Console.WriteLine(
                             "Failed to execute handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
-                            packet.MsgID.Value, packet.Massive, packet.Encrypted,
-                            packet.Length, (packet.Length - packet.Offset));
+                            msg.MsgID.Value, msg.Massive, msg.Encrypted,
+                            msg.Length, (msg.Length - msg.Offset));
 
                         //Drop connection
                         _service.SessionManager.TerminateSession(session);
@@ -106,14 +106,14 @@ namespace Phoenix.Framework.Network
                     {
                         Console.WriteLine(
                             "Executed handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
-                            packet.MsgID.Value, packet.Massive, packet.Encrypted,
-                            packet.Length, (packet.Length - packet.Offset));
+                            msg.MsgID.Value, msg.Massive, msg.Encrypted,
+                            msg.Length, (msg.Length - msg.Offset));
                     }
 
                     //Flush enforcement if you are not willing to flush data manually @ each packet handler.
                     //Enabling this is good for debugging, but may be not so good performance wise.
                     if(_autoFlushOutgoing)
-                        session.FlushOutgoingPackets();
+                        session.FlushOutgoingMsgs();
                 });
 
             _processingQueue.AddWork(workItem);

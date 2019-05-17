@@ -61,7 +61,7 @@ namespace Phoenix.Framework.Network
         /// Binds the server socket and starts listening for incoming client connections.
         /// </summary>
         /// <returns>The startup result. See <see cref="SocketListenerStartupResult"/>.</returns>
-        SocketListenerStartupResult Start();
+        SocketListenerStartupResult Run();
 
         /// <summary>
         /// Shuts the listener down.

@@ -403,7 +403,7 @@
         <member name="E:Phoenix.Framework.Network.AsyncSocketListener.SocketAccepted">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Start">
+        <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Run">
             <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.AsyncSocketListener.Terminate">
@@ -448,7 +448,7 @@
         </member>
         <member name="T:Phoenix.Framework.Network.ConnectionTerminatedEventArgs">
             <summary>
-            Connection termination event args for INetworkConnection.
+            Connection termination event args for INetConnection.
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Network.ConnectionTerminatedEventArgs.Reason">
@@ -487,380 +487,393 @@
             <param name="sender">The sender.</param>
             <param name="e">The event args.</param>
         </member>
-        <member name="T:Phoenix.Framework.Network.INetworkConnection">
+        <member name="T:Phoenix.Framework.Network.INetConnection">
             <summary>
             Interface for a network connection.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.INetworkConnection.Connected">
+        <member name="P:Phoenix.Framework.Network.INetConnection.Connected">
             <summary>
             Gets the flag indicating whether the underlying socket is connected.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.INetworkConnection.LastActivity">
+        <member name="P:Phoenix.Framework.Network.INetConnection.LastActivity">
             <summary>
             Gets last network IO time. Used for timeout / hang detection.
             The initial value is set to DateTime.MinValue.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.INetworkConnection.LastDataProcessTime">
+        <member name="P:Phoenix.Framework.Network.INetConnection.LastDataProcessTime">
             <summary>
-            Gets the time <see cref="E:Phoenix.Framework.Network.INetworkConnection.DataReceived"/> handlers were completed.
+            Gets the time <see cref="E:Phoenix.Framework.Network.INetConnection.DataReceived"/> handlers were completed.
             This is used to detect lags / hangs @ data processing logic.
             The initial value is set to DateTime.MinValue.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Network.INetworkConnection.DataReceived">
+        <member name="E:Phoenix.Framework.Network.INetConnection.DataReceived">
             <summary>
             Incoming data handlers. Fired once data chunk has been received from the socket.
             </summary>
         </member>
-        <member name="E:Phoenix.Framework.Network.INetworkConnection.Terminated">
+        <member name="E:Phoenix.Framework.Network.INetConnection.Terminated">
             <summary>
             Fired once the connection was terminated.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.StartReceivingData">
+        <member name="M:Phoenix.Framework.Network.INetConnection.StartReceivingData">
             <summary>
             Starts receiving data from the socket.
             </summary>
             <returns>The task.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
+        <member name="M:Phoenix.Framework.Network.INetConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
             <summary>
             Queues / sends (if the flush flag is set) data to the socket.
-            Normally flushing should be done by an explicit <see cref="M:Phoenix.Framework.Network.INetworkConnection.FlushOutgoing"/> call.
+            Normally flushing should be done by an explicit <see cref="M:Phoenix.Framework.Network.INetConnection.FlushOutgoing"/> call.
             </summary>
             <param name="data">The data.</param>
             <param name="flush">The flag indicating whether data has to be flushed right away.</param>
             <returns>The task.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.FlushOutgoing">
+        <member name="M:Phoenix.Framework.Network.INetConnection.FlushOutgoing">
             <summary>
             Flushes pending outgoing data to the socket.
             </summary>
             <returns>The task.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.INetworkConnection.Terminate">
+        <member name="M:Phoenix.Framework.Network.INetConnection.Terminate">
             <summary>
             Terminates the connection.
             </summary>
         </member>
-        <member name="T:Phoenix.Framework.Network.INetworkService">
-            <summary>
-            Interface for network service.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkService.Configure(Phoenix.Framework.Network.INetworkSessionManager,Phoenix.Framework.Network.IPacketManager,Phoenix.Framework.Network.IPacketProcessor)">
-            <summary>
-            Configures the network service. Not done through constructor
-            because some interfaces/class like <see cref="T:Phoenix.Framework.Network.IPacketProcessor"/> require
-            INetworkService being passed as constructor argument.
-            </summary>
-            <param name="sessionManager">The session manager.</param>
-            <param name="packetManager">The packet manager.</param>
-            <param name="packetProcessor">The packet processor.</param>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkService.SessionManager">
-            <summary>
-            Gets the session manager instance.
-            </summary> 
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkService.PacketManager">
-            <summary>
-            Gets the packet manager instance.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkService.PacketProcessor">
-            <summary>
-            Gets the packet processor instance.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkService.Run">
-            <summary>
-            Starts the network service.
-            </summary>
-            <returns>The service startup result.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.INetworkServiceFactory`1">
-            <summary>
-            Interface for network service factory.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkServiceFactory`1.CreateService">
-            <summary>
-            Creates an network service.
-            </summary>
-            <returns>The network service.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.NetworkSessionTerminateCaller">
-            <summary>
-            Source of Terminate() call.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Network.NetworkSessionTerminateCaller.SessionManager">
-            <summary>
-            The terminate method was called from session manager.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Network.NetworkSessionTerminateCaller.NetworkConnection">
-            <summary>
-            The terminate method was called from session instance itself.
-            </summary>
-        </member>
-        <member name="F:Phoenix.Framework.Network.NetworkSessionTerminateCaller.NetworkSession">
-            <summary>
-            The terminate method was called by session itself.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Network.INetworkSession">
-            <summary>
-            Interface for network session (context).
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkSession.Service">
-            <summary>
-            Gets the network service.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkSession.PacketDecoder">
-            <summary>
-            Gets the packet decoder.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkSession.PacketEncoder">
-            <summary>
-            Gets the packet encoder.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkSession.UniqueId">
-            <summary>
-            Gets the unique session identifier.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkSession.Connection">
-            <summary>
-            Gets the network connection.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSession.Start">
-            <summary>
-            Starts the session.
-            </summary>
-            <returns>The task.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSession.Terminate(Phoenix.Framework.Network.NetworkSessionTerminateCaller)">
-            <summary>
-            Terminates the session.
-            </summary>
-            <param name="caller">The caller.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSession.SendPacket(Phoenix.Framework.Network.PacketStream,System.Boolean)">
-            <summary>
-            Queues / sends packet to the network (after encoding with <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>).
-            </summary>
-            <param name="packet"></param>
-            <param name="flush"></param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSession.FlushOutgoingPackets">
-            <summary>
-            Flushes all data pending at <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Network.INetworkSessionFactory`1">
-            <summary>
-            Interface for a network session factory.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSessionFactory`1.CreateSession(Phoenix.Framework.Network.INetworkService,System.Guid,System.Net.Sockets.Socket)">
-            <summary>
-            Creates a new instance of <see cref="T:Phoenix.Framework.Network.INetworkSession"/>.
-            </summary>
-            <param name="service">The service.</param>
-            <param name="id">The guid.</param>
-            <param name="socket">The socket.</param>
-            <returns>The session.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.INetworkSessionManager">
-            <summary>
-            Interface for network session manager.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.INetworkSessionManager.SessionCount">
-            <summary>
-            Gets the count of currently active sessions.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSessionManager.StartSession(Phoenix.Framework.Network.INetworkSession)">
-            <summary>
-            Starts the session.
-            </summary>
-            <param name="session">The session.</param>
-            <returns></returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSessionManager.TerminateSession(Phoenix.Framework.Network.INetworkSession)">
-            <summary>
-            Terminates the session.
-            </summary>
-            <param name="session">The session.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetworkSessionManager.TerminateAll">
-            <summary>
-            Terminates all currently active sessions.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Network.IPacketDecoder">
-            <summary>
-            Interface for packet decoder.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketDecoder.Decode(System.ReadOnlyMemory{System.Byte})">
-            <summary>
-            Decodes packets from raw network IO input.
-            </summary>
-            <param name="data">The network raw data.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketDecoder.GetPackets">
-            <summary>
-            Gets the decoded packets ready for processing.
-            </summary>
-            <returns>The packet queue.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.IPacketEncoder">
-            <summary>
-            Interface for packet encoder.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketEncoder.Encode(Phoenix.Framework.Network.IPacketStream)">
-            <summary>
-            Prepares given packets for sending.
-            </summary>
-            <param name="packet"></param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketEncoder.GetOutgoingBuffer">
-            <summary>
-            Gets the encoded packets ready for raw net IO output.
-            </summary>
-            <returns></returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.IPacketHandler">
-            <summary>
-            Interface for packet handler.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketHandler.Execute(Phoenix.Framework.Network.INetworkService,Phoenix.Framework.Network.INetworkSession,Phoenix.Framework.Network.IPacketStream)">
-            <summary>
-            Executes the handler.
-            </summary>
-            <param name="service">The network service.</param>
-            <param name="session">The session.</param>
-            <param name="packet">The packet.</param>
-            <returns></returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.IPacketManager">
-            <summary>
-            Interface for packet manager.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketManager.GetHandler(System.UInt16)">
-            <summary>
-            Gets the packet handler.
-            </summary>
-            <param name="opcode">The opcode.</param>
-            <returns>The packet handler.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketManager.RegisterHandler(System.UInt16,Phoenix.Framework.Network.IPacketHandler)">
-            <summary>
-            Registers a packet handler.
-            </summary>
-            <param name="opcode">The opcode.</param>
-            <param name="handler">The handler.</param>
-        </member>
-        <member name="T:Phoenix.Framework.Network.IPacketProcessor">
-            <summary>
-            Interface for packet processor.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.IPacketProcessor.ProcessingQueueSize">
-            <summary>
-            Gets the count of items pending for processing in the work queue.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketProcessor.CreateProcessingTasks(System.Int32)">
-            <summary>
-            Creates the msg processing workers.
-            </summary>
-            <param name="count">The count of workers.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketProcessor.EnqueueForProcessing(Phoenix.Framework.Network.INetworkSession,Phoenix.Framework.Network.IPacketStream)">
-            <summary>
-            Queues a packet for processing.
-            </summary>
-            <param name="session">The session.</param>
-            <param name="packet">The packet.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.IPacketProcessor.ClearProcessingQueue">
-            <summary>
-            Clears the processing queue.
-            </summary>
-        </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.IPacketProcessor.Terminate" -->
-        <member name="T:Phoenix.Framework.Network.IPacketStream">
+        <member name="T:Phoenix.Framework.Network.INetMsg">
             <summary>
             Interface for a packet stream.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.Lock">
+        <member name="M:Phoenix.Framework.Network.INetMsg.Lock">
             <summary>
             Legacy SSA Lock method.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.GetBytes">
+        <member name="M:Phoenix.Framework.Network.INetMsg.GetBytes">
             <summary>
             Legacy SSA GetBytes method.
             </summary>
             <returns></returns>
         </member>
-        <member name="P:Phoenix.Framework.Network.IPacketStream.Opcode">
+        <member name="P:Phoenix.Framework.Network.INetMsg.MsgID">
             <summary>
-            Gets the opcode.
+            Gets the message identifier.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.IPacketStream.Massive">
+        <member name="P:Phoenix.Framework.Network.INetMsg.Massive">
             <summary>
             Gets the flag indicating whether the packet is massive.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.IPacketStream.Encrypted">
+        <member name="P:Phoenix.Framework.Network.INetMsg.Encrypted">
             <summary>
             Gets the flag indicating whether the packet is encrypted.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.ReadStringASCII(System.Int32)">
+        <member name="M:Phoenix.Framework.Network.INetMsg.ReadStringASCII(System.Int32)">
             <summary>
             Reads an ASCII string from the stream.
             </summary>
             <param name="codepage">The codepage.</param>
             <returns>The string.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.WriteStringASCII(System.String,System.Int32)">
+        <member name="M:Phoenix.Framework.Network.INetMsg.WriteStringASCII(System.String,System.Int32)">
             <summary>
             Writes an ASCII string to the stream.
             </summary>
             <param name="str">The string.</param>
             <param name="codepage">The codepage.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.ReadStringUnicode">
+        <member name="M:Phoenix.Framework.Network.INetMsg.ReadStringUnicode">
             <summary>
             Reads an unicode string from the stream.
             </summary>
             <returns>The string.</returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.IPacketStream.WriteStringUnicode(System.String)">
+        <member name="M:Phoenix.Framework.Network.INetMsg.WriteStringUnicode(System.String)">
             <summary>
             Writes an unicode string to the stream.
             </summary>
             <param name="str"></param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetMsgDecoder">
+            <summary>
+            Interface for network msg decoder.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgDecoder.Decode(System.ReadOnlyMemory{System.Byte})">
+            <summary>
+            Decodes packets from raw network IO input.
+            </summary>
+            <param name="data">The network raw data.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgDecoder.GetMsgs">
+            <summary>
+            Gets the decoded msgs ready for processing.
+            </summary>
+            <returns>The packet queue.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetMsgEncoder">
+            <summary>
+            Interface for net msg encoder.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgEncoder.Encode(Phoenix.Framework.Network.INetMsg)">
+            <summary>
+            Prepares given packets for sending.
+            </summary>
+            <param name="msg"></param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgEncoder.GetOutgoingBuffer">
+            <summary>
+            Gets the encoded packets ready for raw net IO output.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetMsgHandler">
+            <summary>
+            Interface for packet handler.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgHandler.Execute(Phoenix.Framework.Network.INetService,Phoenix.Framework.Network.INetSession,Phoenix.Framework.Network.INetMsg)">
+            <summary>
+            Executes the handler.
+            </summary>
+            <param name="service">The network service.</param>
+            <param name="session">The session.</param>
+            <param name="msg">The net msg.</param>
+            <returns></returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetMsgManager">
+            <summary>
+            Interface for network msg manager.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetMsgManager.DefaultHandler">
+            <summary>
+            Gets or sets the default message handler.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgManager.GetHandler(Phoenix.Framework.Network.NetMsgID)">
+            <summary>
+            Gets the packet handler.
+            </summary>
+            <param name="msgID">The message identifier.</param>
+            <returns>The msg handler.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgManager.RegisterHandler(Phoenix.Framework.Network.NetMsgID,Phoenix.Framework.Network.INetMsgHandler)">
+            <summary>
+            Registers a packet handler.
+            </summary>
+            <param name="msgID">The message identifier.</param>
+            <param name="handler">The handler.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetMsgProcessor">
+            <summary>
+            Interface for net msg processor.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetMsgProcessor.ProcessingQueueSize">
+            <summary>
+            Gets the count of items pending for processing in the work queue.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgProcessor.CreateProcessingTasks(System.Int32)">
+            <summary>
+            Creates the msg processing workers.
+            </summary>
+            <param name="count">The count of workers.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgProcessor.EnqueueForProcessing(Phoenix.Framework.Network.INetSession,Phoenix.Framework.Network.INetMsg)">
+            <summary>
+            Queues a network msg for processing.
+            </summary>
+            <param name="session">The session.</param>
+            <param name="packet">The packet.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetMsgProcessor.ClearProcessingQueue">
+            <summary>
+            Clears the processing queue.
+            </summary>
+        </member>
+        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.INetMsgProcessor.Terminate" -->
+        <member name="T:Phoenix.Framework.Network.INetService">
+            <summary>
+            Interface for network service.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetService.Configure(Phoenix.Framework.Network.INetSessionManager,Phoenix.Framework.Network.INetMsgManager,Phoenix.Framework.Network.INetMsgProcessor)">
+            <summary>
+            Configures the network service. Not done through constructor
+            because some interfaces/class like <see cref="T:Phoenix.Framework.Network.INetMsgProcessor"/> require
+            INetService being passed as constructor argument.
+            </summary>
+            <param name="sessionManager">The session manager.</param>
+            <param name="msgManager">The net msg manager.</param>
+            <param name="msgProcessor">The msg processor.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetService.SessionManager">
+            <summary>
+            Gets the session manager instance.
+            </summary> 
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetService.MsgManager">
+            <summary>
+            Gets the packet manager instance.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetService.MsgProcessor">
+            <summary>
+            Gets the packet processor instance.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetService.Run">
+            <summary>
+            Starts the network service.
+            </summary>
+            <returns>The service startup result.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetServiceFactory`1">
+            <summary>
+            Interface for network service factory.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetServiceFactory`1.CreateService">
+            <summary>
+            Creates an network service.
+            </summary>
+            <returns>The network service.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetSessionTerminateCaller">
+            <summary>
+            Source of Terminate() call.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetSessionTerminateCaller.SessionManager">
+            <summary>
+            The terminate method was called from session manager.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetSessionTerminateCaller.NetworkConnection">
+            <summary>
+            The terminate method was called from session instance itself.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetSessionTerminateCaller.NetworkSession">
+            <summary>
+            The terminate method was called by session itself.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetSession">
+            <summary>
+            Interface for network session (context).
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetSession.Service">
+            <summary>
+            Gets the network service.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetSession.MsgDecoder">
+            <summary>
+            Gets the msg decoder.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetSession.MsgEncoder">
+            <summary>
+            Gets the packet encoder.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetSession.UniqueId">
+            <summary>
+            Gets the unique session identifier.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetSession.Connection">
+            <summary>
+            Gets the network connection.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSession.Run">
+            <summary>
+            Starts the session.
+            </summary>
+            <returns>The task.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSession.Terminate(Phoenix.Framework.Network.NetSessionTerminateCaller)">
+            <summary>
+            Terminates the session.
+            </summary>
+            <param name="caller">The caller.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSession.SendMsg(Phoenix.Framework.Network.NetMsg,System.Boolean)">
+            <summary>
+            Queues / sends packet to the network (after encoding with <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>).
+            </summary>
+            <param name="msg"></param>
+            <param name="flush"></param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSession.FlushOutgoingMsgs">
+            <summary>
+            Flushes all data pending at <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetSessionFactory`1">
+            <summary>
+            Interface for a network session factory.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSessionFactory`1.CreateSession(Phoenix.Framework.Network.INetService,System.Guid,System.Net.Sockets.Socket)">
+            <summary>
+            Creates a new instance of <see cref="T:Phoenix.Framework.Network.INetSession"/>.
+            </summary>
+            <param name="service">The service.</param>
+            <param name="id">The guid.</param>
+            <param name="socket">The socket.</param>
+            <returns>The session.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.INetSessionManager">
+            <summary>
+            Interface for network session manager.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.INetSessionManager.SessionCount">
+            <summary>
+            Gets the count of currently active sessions.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSessionManager.CreateSession(Phoenix.Framework.Network.INetService,System.Net.Sockets.Socket)">
+            <summary>
+            Creates a network session.
+            </summary>
+            <param name="service">The associated network service.</param>
+            <param name="socket">The socket.</param>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSessionManager.StartSession(Phoenix.Framework.Network.INetSession)">
+            <summary>
+            Starts the session.
+            </summary>
+            <param name="session">The session.</param>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSessionManager.TerminateSession(Phoenix.Framework.Network.INetSession)">
+            <summary>
+            Terminates the session.
+            </summary>
+            <param name="session">The session.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.INetSessionManager.TerminateAll">
+            <summary>
+            Terminates all currently active sessions.
+            </summary>
         </member>
         <member name="T:Phoenix.Framework.Network.SocketListenerStartupResult">
             <summary>
@@ -915,7 +928,7 @@
             Fired once a client socket is accepted.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.ISocketListener.Start">
+        <member name="M:Phoenix.Framework.Network.ISocketListener.Run">
             <summary>
             Binds the server socket and starts listening for incoming client connections.
             </summary>
@@ -926,274 +939,115 @@
             Shuts the listener down.
             </summary>
         </member>
-        <member name="T:Phoenix.Framework.Network.NetworkConnection">
+        <member name="T:Phoenix.Framework.Network.LegacyNetMsgDecoder">
+            <summary>
+            Network msg decoder dispatching calls to old
+            SSA methods.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.LegacyNetMsgDecoder.#ctor(Phoenix.Framework.Network.SecurityAPI.LegacySecurity)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.LegacyNetMsgDecoder.Decode(System.ReadOnlyMemory{System.Byte})">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.LegacyNetMsgDecoder.GetMsgs">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.LegacyNetMsgEncoder">
+            <summary>
+            Network msg encoder dispatching calls to old
+            SSA methods.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.LegacyNetMsgEncoder.#ctor(Phoenix.Framework.Network.SecurityAPI.LegacySecurity)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.LegacyNetMsgEncoder.Encode(Phoenix.Framework.Network.INetMsg)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.LegacyNetMsgEncoder.GetOutgoingBuffer">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetConnection">
             <summary>
             Network connection implementation.
             Client->Server connections can reconnect.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.#ctor(System.Net.Sockets.Socket)">
+        <member name="M:Phoenix.Framework.Network.NetConnection.#ctor(System.Net.Sockets.Socket)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/>.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetConnection"/>.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.Finalize">
+        <member name="M:Phoenix.Framework.Network.NetConnection.Finalize">
             <summary>
-            Destructs an instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/>.
+            Destructs an instance of <see cref="T:Phoenix.Framework.Network.NetConnection"/>.
             </summary>
         </member>
-        <member name="P:Phoenix.Framework.Network.NetworkConnection.Connected">
+        <member name="P:Phoenix.Framework.Network.NetConnection.Connected">
             <inheritdoc />
         </member>
-        <member name="P:Phoenix.Framework.Network.NetworkConnection.LastActivity">
+        <member name="P:Phoenix.Framework.Network.NetConnection.LastActivity">
             <inheritdoc />
         </member>
-        <member name="P:Phoenix.Framework.Network.NetworkConnection.LastDataProcessTime">
+        <member name="P:Phoenix.Framework.Network.NetConnection.LastDataProcessTime">
             <inheritdoc />
         </member>
-        <member name="E:Phoenix.Framework.Network.NetworkConnection.DataReceived">
+        <member name="E:Phoenix.Framework.Network.NetConnection.DataReceived">
             <inheritdoc />
         </member>
-        <member name="E:Phoenix.Framework.Network.NetworkConnection.Terminated">
+        <member name="E:Phoenix.Framework.Network.NetConnection.Terminated">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.StartReceivingData">
+        <member name="M:Phoenix.Framework.Network.NetConnection.StartReceivingData">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
+        <member name="M:Phoenix.Framework.Network.NetConnection.SendData(System.ReadOnlyMemory{System.Byte},System.Boolean)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.FlushOutgoing">
+        <member name="M:Phoenix.Framework.Network.NetConnection.FlushOutgoing">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.Terminate">
+        <member name="M:Phoenix.Framework.Network.NetConnection.Terminate">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.Terminate(Phoenix.Framework.Network.ConnectionTerminationReason,System.Exception)">
+        <member name="M:Phoenix.Framework.Network.NetConnection.Terminate(Phoenix.Framework.Network.ConnectionTerminationReason,System.Exception)">
             <summary>
             Terminates the connection.
             </summary>
             <param name="reason">The termination reason.</param>
             <param name="ex">The exception (if any).</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.Dispose">
+        <member name="M:Phoenix.Framework.Network.NetConnection.Dispose">
             <summary>
-            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/> class.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.NetConnection"/> class.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkConnection.Dispose(System.Boolean)">
+        <member name="M:Phoenix.Framework.Network.NetConnection.Dispose(System.Boolean)">
             <summary>
-            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.NetworkConnection"/> class.
+            Releases all resources used by the current instance of <see cref="T:Phoenix.Framework.Network.NetConnection"/> class.
             </summary>
             <param name="disposing"><b>true</b> to release both managed and unmanaged resource,
             <b>false</b> to release only unmanaged resources.</param>
         </member>
-        <member name="T:Phoenix.Framework.Network.NetworkService">
+        <member name="T:Phoenix.Framework.Network.NetMsg">
             <summary>
-            Network service class.
+            Net msg implementation based on binary stream.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetworkService.Configure(Phoenix.Framework.Network.INetworkSessionManager,Phoenix.Framework.Network.IPacketManager,Phoenix.Framework.Network.IPacketProcessor)">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkService.SessionManager">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkService.PacketManager">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkService.PacketProcessor">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkService.Run">
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(System.UInt16,System.Boolean,System.Boolean,System.Byte[])">
             <summary>
-            Starts the network service.
-            </summary>
-            <returns>The service startup result.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.NetworkSession">
-            <summary>
-            Base class for network sessions.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSession.#ctor(Phoenix.Framework.Network.INetworkService,Phoenix.Framework.Network.IPacketDecoder,Phoenix.Framework.Network.IPacketEncoder,System.Guid,System.Net.Sockets.Socket)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetworkSession"/>.
-            </summary>
-            <param name="service">The service.</param>
-            <param name="packetDecoder">The packet decoder.</param>
-            <param name="packetEncoder">The packet encoder.</param>
-            <param name="id">The guid.</param>
-            <param name="socket">The socket.</param>
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSession.Service">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSession.PacketDecoder">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSession.PacketEncoder">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSession.UniqueId">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSession.Connection">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSession.Start">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSession.Terminate(Phoenix.Framework.Network.NetworkSessionTerminateCaller)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSession.SendPacket(Phoenix.Framework.Network.PacketStream,System.Boolean)">
-            <summary>
-            Queues / sends packet to the network (after encoding with <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>).
-            </summary>
-            <param name="packet">The packet.</param>
-            <param name="flush">The flush flag.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSession.FlushOutgoingPackets">
-            <summary>
-            Flushes all data pending at <see cref="T:Phoenix.Framework.Network.IPacketEncoder"/>.
-            </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Network.NetworkSessionManager">
-            <summary>
-            Base for network session managers.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSessionManager.SessionStorageLock">
-            <summary>
-            Gets the object for session storage locking.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSessionManager.Sessions">
-            <summary>
-            Gets the session storage.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.#ctor">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetworkSessionManager"/>.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.NetworkSessionManager.SessionCount">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.StartSession(Phoenix.Framework.Network.INetworkSession)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.TerminateSession(Phoenix.Framework.Network.INetworkSession)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetworkSessionManager.TerminateAll">
-            <inheritdoc />
-        </member>
-        <member name="T:Phoenix.Framework.Network.PacketHandlerWorkItem">
-            <summary>
-            Packet handler work item.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketHandlerWorkItem.#ctor(System.TimeSpan,System.Action)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketHandlerWorkItem"/>.
-            </summary>
-            <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
-            <param name="workMethod">The worker method.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketHandlerWorkItem.#ctor(System.Action)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketHandlerWorkItem"/>.
-            </summary>
-            <param name="workMethod">The worker method.</param>
-        </member>
-        <member name="T:Phoenix.Framework.Network.PacketManager">
-            <summary>
-            The packet manager.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketManager.#ctor(Phoenix.Framework.Network.IPacketHandler)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketManager"/>.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketManager.GetHandler(System.UInt16)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketManager.RegisterHandler(System.UInt16,Phoenix.Framework.Network.IPacketHandler)">
-            <inheritdoc />
-        </member>
-        <member name="T:Phoenix.Framework.Network.PacketProcessor">
-            <summary>
-            Packet processor.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Network.PacketProcessor.PacketDecoder">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.PacketProcessor.PacketEncoder">
-            <inheritdoc />
-        </member>
-        <member name="P:Phoenix.Framework.Network.PacketProcessor.ProcessingQueueSize">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessor.#ctor(Phoenix.Framework.Network.INetworkService,System.Int32,System.Int32,System.Boolean)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketProcessor"/>.
-            </summary>
-            <param name="service">The network service.</param>
-            <param name="handlerExecutionTimeout">The handler execution timeout.</param>
-            <param name="workItemCountPerTask">The work item count to obtain per worker task iteration.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessor.CreateProcessingTasks(System.Int32)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessor.EnqueueForProcessing(Phoenix.Framework.Network.INetworkSession,Phoenix.Framework.Network.IPacketStream)">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessor.ClearProcessingQueue">
-            <inheritdoc />
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessor.Terminate">
-            <inheritdoc />
-        </member>
-        <member name="T:Phoenix.Framework.Network.PacketProcessorWorkItem">
-            <summary>
-            Work item for packet processor.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessorWorkItem.#ctor(System.TimeSpan,System.Action)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketProcessorWorkItem"/>.
-            </summary>
-            <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
-            <param name="workMethod">The worker method.</param>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketProcessorWorkItem.#ctor(System.Action)">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketProcessorWorkItem"/>.
-            </summary>
-            <param name="workMethod">The worker method.</param>
-        </member>
-        <member name="T:Phoenix.Framework.Network.PacketStream">
-            <summary>
-            Packet stream implementation.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean,System.Boolean,System.Byte[])">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
             </summary>
             <param name="opcode">The opcode.</param>
             <param name="encrypted">The encryption flag.</param>
             <param name="massive">The massive flag.</param>
             <param name="source">The source array.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean,System.Boolean,System.Byte[],System.Int32,System.Int32)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(System.UInt16,System.Boolean,System.Boolean,System.Byte[],System.Int32,System.Int32)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
             </summary>
             <param name="opcode">The opcode.</param>
             <param name="encrypted">The encryption flag.</param>
@@ -1202,57 +1056,381 @@
             <param name="offset">The offset.</param>
             <param name="count">The count of bytes.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.Lock">
+        <member name="M:Phoenix.Framework.Network.NetMsg.Lock">
             <summary>
             Switches the packet stream to read mode and seeks to its beginning.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.GetBytes">
+        <member name="M:Phoenix.Framework.Network.NetMsg.GetBytes">
             <summary>
             Legacy SSA GetBytes method.
             </summary>
             <returns></returns>
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(Phoenix.Framework.Network.NetMsgID,System.Boolean,System.Boolean)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
+            </summary>
+            <param name="msgID">The message id.</param>
+            <param name="encrypted">The encryption flag.</param>
+            <param name="massive">The massive flag.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(Phoenix.Framework.Network.NetMsgDirection,Phoenix.Framework.Network.NetMsgAppID,System.UInt16,System.Boolean,System.Boolean)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
+            </summary>
+            <param name="direction">The msg direction.</param>
+            <param name="appID">The app id.</param>
+            <param name="operation">The operation.</param>
+            <param name="encrypted">The encryption flag.</param>
+            <param name="massive">The massive flag.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(System.UInt16)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
             </summary>
             <param name="opcode">The opcode.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(System.UInt16,System.Boolean)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
             </summary>
             <param name="opcode">The opcode.</param>
             <param name="encrypted">The encryption flag.</param>
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.#ctor(System.UInt16,System.Boolean,System.Boolean)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.#ctor(System.UInt16,System.Boolean,System.Boolean)">
             <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.PacketStream"/>.
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsg"/>.
             </summary>
             <param name="opcode">The opcode.</param>
             <param name="encrypted">The encryption flag.</param>
             <param name="massive">The massive flag.</param>
         </member>
-        <member name="P:Phoenix.Framework.Network.PacketStream.Opcode">
+        <member name="P:Phoenix.Framework.Network.NetMsg.MsgID">
             <inheritdoc />
         </member>
-        <member name="P:Phoenix.Framework.Network.PacketStream.Encrypted">
+        <member name="P:Phoenix.Framework.Network.NetMsg.Encrypted">
             <inheritdoc />
         </member>
-        <member name="P:Phoenix.Framework.Network.PacketStream.Massive">
+        <member name="P:Phoenix.Framework.Network.NetMsg.Massive">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringASCII(System.Int32)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.ReadStringASCII(System.Int32)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringASCII(System.String,System.Int32)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.WriteStringASCII(System.String,System.Int32)">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.ReadStringUnicode">
+        <member name="M:Phoenix.Framework.Network.NetMsg.ReadStringUnicode">
             <inheritdoc />
         </member>
-        <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringUnicode(System.String)">
+        <member name="M:Phoenix.Framework.Network.NetMsg.WriteStringUnicode(System.String)">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgHandlerWorkItem">
+            <summary>
+            Net msg handler work item.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgHandlerWorkItem.#ctor(System.TimeSpan,System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgHandlerWorkItem"/>.
+            </summary>
+            <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgHandlerWorkItem.#ctor(System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgHandlerWorkItem"/>.
+            </summary>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgDirection">
+            <summary>
+            The network message direction.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgDirection.NoDir">
+            <summary>
+            The message has no direction.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgDirection.Req">
+            <summary>
+            The message is a request.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgDirection.Ack">
+            <summary>
+            The message is a reply.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgDirection.Any">
+            <summary>
+            The message can be both
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgAppID">
+            <summary>
+            The network message application ID.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgAppID.None">
+            <summary>
+            Daxters note: Used by SMC - Shard communication.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgAppID.NetEngine">
+            <summary>
+            The app is net engine (actually I could only see handshake protocol related
+            packets here, need to check).
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgAppID.Framework">
+            <summary>
+            The server framework.
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Network.NetMsgAppID.Game">
+            <summary>
+            Ingame.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgID">
+            <summary>
+            The network message identifier.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetMsgID.Value">
+            <summary>
+            The "opcode" in normal understanding (like 0xA102).
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetMsgID.Direction">
+            <summary>
+            Gets or sets the message direction.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetMsgID.AppID">
+            <summary>
+            Gets or sets the message application identity.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetMsgID.Operation">
+            <summary>
+            User-defined operation id.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.#ctor(Phoenix.Framework.Network.NetMsgDirection,Phoenix.Framework.Network.NetMsgAppID,System.UInt16)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgID"/>.
+            </summary>
+            <param name="direction">The message direction.</param>
+            <param name="appID">The application identifier.</param>
+            <param name="operation">The operation id.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.#ctor(System.UInt16)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgID"/>.
+            </summary>
+            <param name="value">The value.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.op_Equality(Phoenix.Framework.Network.NetMsgID,Phoenix.Framework.Network.NetMsgID)">
+            <summary>
+            Checks whether two net msg ids are equal.
+            </summary>
+            <param name="lhs">The first object (this).</param>
+            <param name="rhs">The second object.</param>
+            <returns>True if equal, otherwise false.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.op_Inequality(Phoenix.Framework.Network.NetMsgID,Phoenix.Framework.Network.NetMsgID)">
+            <summary>
+            Checks whether two net msg ids are equal.
+            </summary>
+            <param name="lhs">The first object (this) object.</param>
+            <param name="rhs">The second object.</param>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.Equals(System.Object)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.Equals(Phoenix.Framework.Network.NetMsgID)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgID.GetHashCode">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgManager">
+            <summary>
+            The net msg manager.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgManager.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgManager"/>.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetMsgManager.DefaultHandler">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgManager.GetHandler(Phoenix.Framework.Network.NetMsgID)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgManager.RegisterHandler(Phoenix.Framework.Network.NetMsgID,Phoenix.Framework.Network.INetMsgHandler)">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgProcessor">
+            <summary>
+            Packet processor.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetMsgProcessor.ProcessingQueueSize">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessor.#ctor(Phoenix.Framework.Network.INetService,System.Int32,System.Int32,System.Boolean)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgProcessor"/>.
+            </summary>
+            <param name="service">The network service.</param>
+            <param name="handlerExecutionTimeout">The handler execution timeout.</param>
+            <param name="workItemCountPerTask">The work item count to obtain per worker task iteration.</param>
+            <param name="autoFlushOutgoing">The flag indicating whether outgoing data will be forcebly
+            flushed right away.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessor.CreateProcessingTasks(System.Int32)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessor.EnqueueForProcessing(Phoenix.Framework.Network.INetSession,Phoenix.Framework.Network.INetMsg)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessor.ClearProcessingQueue">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessor.Terminate">
+            <inheritdoc />
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetMsgProcessorWorkItem">
+            <summary>
+            Work item for packet processor.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessorWorkItem.#ctor(System.TimeSpan,System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgProcessorWorkItem"/>.
+            </summary>
+            <param name="executionTimeout">The execution timeout, after which TimedOut is fired.</param>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetMsgProcessorWorkItem.#ctor(System.Action)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetMsgProcessorWorkItem"/>.
+            </summary>
+            <param name="workMethod">The worker method.</param>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetService">
+            <summary>
+            Network service class.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetService.Configure(Phoenix.Framework.Network.INetSessionManager,Phoenix.Framework.Network.INetMsgManager,Phoenix.Framework.Network.INetMsgProcessor)">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetService.SessionManager">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetService.MsgManager">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetService.MsgProcessor">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetService.Run">
+            <summary>
+            Starts the network service.
+            </summary>
+            <returns>The service startup result.</returns>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetSession">
+            <summary>
+            Base class for network sessions.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSession.#ctor(Phoenix.Framework.Network.INetService,Phoenix.Framework.Network.INetMsgDecoder,Phoenix.Framework.Network.INetMsgEncoder,System.UInt32,System.Net.Sockets.Socket)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetSession"/>.
+            </summary>
+            <param name="service">The service.</param>
+            <param name="msgDecoder">The msg decoder.</param>
+            <param name="msgEncoder">The msg encoder.</param>
+            <param name="id">The session id.</param>
+            <param name="socket">The socket.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSession.Service">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSession.MsgDecoder">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSession.MsgEncoder">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSession.UniqueId">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSession.Connection">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSession.Run">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSession.Terminate(Phoenix.Framework.Network.NetSessionTerminateCaller)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSession.SendMsg(Phoenix.Framework.Network.NetMsg,System.Boolean)">
+            <summary>
+            Queues / sends msg to the network (after encoding with <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>).
+            </summary>
+            <param name="msg">The msg.</param>
+            <param name="flush">The flush flag.</param>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSession.FlushOutgoingMsgs">
+            <summary>
+            Flushes all data pending at <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Network.NetSessionManager">
+            <summary>
+            Base for network session managers.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSessionManager.SessionStorageLock">
+            <summary>
+            Gets the object for session storage locking.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSessionManager.Sessions">
+            <summary>
+            Gets the session storage.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionManager.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetSessionManager"/>.
+            </summary>
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSessionManager.SessionCount">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionManager.CreateSession(Phoenix.Framework.Network.INetService,System.Net.Sockets.Socket)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionManager.StartSession(Phoenix.Framework.Network.INetSession)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionManager.TerminateSession(Phoenix.Framework.Network.INetSession)">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionManager.TerminateAll">
             <inheritdoc />
         </member>
         <member name="T:Phoenix.Framework.Network.SecurityAPI.LegacySecurity">

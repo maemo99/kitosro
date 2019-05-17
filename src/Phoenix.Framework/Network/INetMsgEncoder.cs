@@ -10,8 +10,8 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Prepares given packets for sending.
         /// </summary>
-        /// <param name="packet"></param>
-        void Encode(INetMsg packet);
+        /// <param name="msg"></param>
+        void Encode(INetMsg msg);
 
         /// <summary>
         /// Gets the encoded packets ready for raw net IO output.

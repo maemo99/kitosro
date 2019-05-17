@@ -18,13 +18,13 @@ namespace Phoenix.Framework.Network
         /// <param name="service">The service.</param>
         /// <param name="msgDecoder">The msg decoder.</param>
         /// <param name="msgEncoder">The msg encoder.</param>
-        /// <param name="id">The guid.</param>
+        /// <param name="id">The session id.</param>
         /// <param name="socket">The socket.</param>
         protected NetSession(
             INetService service,
             INetMsgDecoder msgDecoder,
             INetMsgEncoder msgEncoder,
-            Guid id,
+            uint id,
             Socket socket)
         {
             this.Service = service;
@@ -48,13 +48,13 @@ namespace Phoenix.Framework.Network
         public INetMsgEncoder MsgEncoder { get; private set; }
 
         /// <inheritdoc />
-        public Guid UniqueId { get; private set; }
+        public uint UniqueId { get; private set; }
 
         /// <inheritdoc />
         public INetConnection Connection { get; private set; }
 
         /// <inheritdoc />
-        public abstract Task<bool> Start();
+        public abstract Task<bool> Run();
 
         /// <inheritdoc />
         public virtual void Terminate(NetSessionTerminateCaller caller)
@@ -93,21 +93,21 @@ namespace Phoenix.Framework.Network
         }
 
         /// <summary>
-        /// Queues / sends packet to the network (after encoding with <see cref="INetMsgEncoder"/>).
+        /// Queues / sends msg to the network (after encoding with <see cref="INetMsgEncoder"/>).
         /// </summary>
-        /// <param name="packet">The packet.</param>
+        /// <param name="msg">The msg.</param>
         /// <param name="flush">The flush flag.</param>
-        public void SendPacket(NetMsg packet, bool flush = false)
+        public void SendMsg(NetMsg msg, bool flush = false)
         {
-            this.MsgEncoder.Encode(packet);
+            this.MsgEncoder.Encode(msg);
             if(flush)
-                this.FlushOutgoingPackets();
+                this.FlushOutgoingMsgs();
         }
 
         /// <summary>
         /// Flushes all data pending at <see cref="INetMsgEncoder"/>.
         /// </summary>
-        public void FlushOutgoingPackets()
+        public void FlushOutgoingMsgs()
         {
             IBinaryStream buffer = this.MsgEncoder.GetOutgoingBuffer();
             Memory<byte> memory = buffer.ReadArray<byte>(buffer.Length);

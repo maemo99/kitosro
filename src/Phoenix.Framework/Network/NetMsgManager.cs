@@ -1,35 +1,7 @@
 ﻿using System.Collections.Generic;
-using System.Linq;
 
 namespace Phoenix.Framework.Network
 {
-    /// <summary>
-    /// The message handler definition.
-    /// </summary>
-    public struct NetMsgHandlerDefinition
-    {
-        /// <summary>
-        /// Gets the message identifier.
-        /// </summary>
-        public NetMsgID MsgID { get; private set; }
-
-        /// <summary>
-        /// Gets the message handler.
-        /// </summary>
-        public INetMsgHandler MsgHandler { get; private set; }
-
-        /// <summary>
-        /// Initializes a new instance of <see cref="NetMsgHandlerDefinition"/>.
-        /// </summary>
-        /// <param name="msgID">The message identifier.</param>
-        /// <param name="msgHandler">The message handler.</param>
-        public NetMsgHandlerDefinition(NetMsgID msgID, INetMsgHandler msgHandler)
-        {
-            this.MsgID = msgID;
-            this.MsgHandler = msgHandler;
-        }
-
-    }
     /// <summary>
     /// The net msg manager.
     /// </summary>
@@ -37,8 +9,8 @@ namespace Phoenix.Framework.Network
     {
         #region Private & static
 
-        private readonly INetMsgHandler _defaultHandler;
-        private readonly List<NetMsgHandlerDefinition> _handlers;
+        private readonly IDictionary<NetMsgID, INetMsgHandler> _msgHandlerMap;
+
         #endregion
 
         #region Constructors
@@ -46,30 +18,29 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Initializes a new instance of <see cref="NetMsgManager"/>.
         /// </summary>
-        public NetMsgManager(INetMsgHandler defaultHandler)
+        public NetMsgManager()
         {
-            _defaultHandler = defaultHandler;
-            _handlers = new List<NetMsgHandlerDefinition>();
+            _msgHandlerMap = new Dictionary<NetMsgID, INetMsgHandler>();
         }
 
         #endregion
 
         #region INetMsgManager
 
+
+        /// <inheritdoc />
+        public INetMsgHandler DefaultHandler { get; set; }
+
         /// <inheritdoc />
         public INetMsgHandler GetHandler(NetMsgID msgID)
         {
-       _handlers.TryGetValue(msgID, out INetMsgHandler handler)
-                item.MsgID == msgID).MsgHandler;
-
-            return handler ?? _defaultHandler;
+            bool gotHandler = _msgHandlerMap.TryGetValue(msgID, out INetMsgHandler handler);
+            return (gotHandler) ? handler : this.DefaultHandler;
         }
 
         /// <inheritdoc />
         public void RegisterHandler(NetMsgID msgID, INetMsgHandler handler) =>
-            _handlers.Add(
-                new NetMsgHandlerDefinition(msgID, handler)
-                );
+            _msgHandlerMap[msgID] = handler;
 
         #endregion
     }

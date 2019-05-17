@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Net.Sockets;
 using System.Threading.Tasks;
 
 namespace Phoenix.Framework.Network
@@ -46,9 +47,12 @@ namespace Phoenix.Framework.Network
         public int SessionCount => _sessions.Count;
 
         /// <inheritdoc />
+        public abstract INetSession CreateSession(INetService service, Socket socket);
+
+        /// <inheritdoc />
         public async Task<bool> StartSession(INetSession session)
         {
-            bool started = await session.Start().
+            bool started = await session.Run().
                 ConfigureAwait(continueOnCapturedContext: false);
 
             if (started)
