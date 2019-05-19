@@ -703,7 +703,11 @@
             Clears the processing queue.
             </summary>
         </member>
-        <!-- Badly formed XML comment ignored for member "M:Phoenix.Framework.Network.INetMsgProcessor.Terminate" -->
+        <member name="M:Phoenix.Framework.Network.INetMsgProcessor.Terminate">
+            <summary>
+            Aborts all pending work and terminates the msg processor.
+            </summary>
+        </member>
         <member name="T:Phoenix.Framework.Network.INetService">
             <summary>
             Interface for network service.
@@ -739,17 +743,6 @@
             Starts the network service.
             </summary>
             <returns>The service startup result.</returns>
-        </member>
-        <member name="T:Phoenix.Framework.Network.INetServiceFactory`1">
-            <summary>
-            Interface for network service factory.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetServiceFactory`1.CreateService">
-            <summary>
-            Creates an network service.
-            </summary>
-            <returns>The network service.</returns>
         </member>
         <member name="T:Phoenix.Framework.Network.NetSessionTerminateCaller">
             <summary>
@@ -824,20 +817,6 @@
             <summary>
             Flushes all data pending at <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>.
             </summary>
-        </member>
-        <member name="T:Phoenix.Framework.Network.INetSessionFactory`1">
-            <summary>
-            Interface for a network session factory.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.INetSessionFactory`1.CreateSession(Phoenix.Framework.Network.INetService,System.Guid,System.Net.Sockets.Socket)">
-            <summary>
-            Creates a new instance of <see cref="T:Phoenix.Framework.Network.INetSession"/>.
-            </summary>
-            <param name="service">The service.</param>
-            <param name="id">The guid.</param>
-            <param name="socket">The socket.</param>
-            <returns>The session.</returns>
         </member>
         <member name="T:Phoenix.Framework.Network.INetSessionManager">
             <summary>

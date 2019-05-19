@@ -2,6 +2,7 @@
 using System;
 using System.Net.Sockets;
 using System.Threading.Tasks;
+using NLog;
 
 namespace Phoenix.Framework.Network
 {
@@ -10,6 +11,12 @@ namespace Phoenix.Framework.Network
     /// </summary>
     public abstract class NetSession : INetSession
     {
+        #region Private properties & static
+
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
+        #endregion
+
         #region Constructors
 
         /// <summary>
@@ -24,7 +31,7 @@ namespace Phoenix.Framework.Network
             INetService service,
             INetMsgDecoder msgDecoder,
             INetMsgEncoder msgEncoder,
-            uint id,
+            int id,
             Socket socket)
         {
             this.Service = service;
@@ -48,7 +55,7 @@ namespace Phoenix.Framework.Network
         public INetMsgEncoder MsgEncoder { get; private set; }
 
         /// <inheritdoc />
-        public uint UniqueId { get; private set; }
+        public int UniqueId { get; private set; }
 
         /// <inheritdoc />
         public INetConnection Connection { get; private set; }
@@ -63,7 +70,7 @@ namespace Phoenix.Framework.Network
             {
                 case NetSessionTerminateCaller.SessionManager:
                 {
-                    Console.WriteLine("NetworkSession - terminate called by session mgr.");
+                    Logger.Debug("Called by session mgr.");
                     this.Connection.Terminate();
 
                     //NOTE: This is the only valid case where we need to do all the cleanup. 
@@ -74,20 +81,20 @@ namespace Phoenix.Framework.Network
 
                 case NetSessionTerminateCaller.NetworkConnection:
                 {
-                    Console.WriteLine("NetworkSession - terminate called by NetworkConnection, making call from SessionManager.");
+                    Logger.Debug("Called by NetworkConnection, making call from SessionManager.");
                     this.Service.SessionManager.TerminateSession(this);
                 }
                     break;
 
                 case NetSessionTerminateCaller.NetworkSession:
                 {
-                    Console.WriteLine("NetworkSession - terminate called by session itself, making call from SessionManager.");
+                    Logger.Debug("Called by session itself, making call from SessionManager.");
                     this.Service.SessionManager.TerminateSession(this);
                 }
                     break;
 
                 default:
-                    throw new InvalidOperationException("NetworkSession - terminate called by unknown caller.");
+                    throw new InvalidOperationException("Terminate called by unknown caller.");
 
             }
         }

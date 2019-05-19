@@ -128,7 +128,8 @@ namespace Phoenix.Framework.Network
                     .ConfigureAwait(continueOnCapturedContext: false);
 
                 if (flush)
-                    await this.FlushOutgoing();
+                    await this.FlushOutgoing().
+                        ConfigureAwait(continueOnCapturedContext: false);
             }
             catch (Exception ex)
             {

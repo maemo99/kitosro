@@ -1,6 +1,7 @@
 ﻿using Phoenix.Framework.Network;
 using Phoenix.Framework.Network.SecurityAPI;
 using System.Net.Sockets;
+using System.Threading;
 
 namespace Phoenix.ServerSample1.Network
 {
@@ -8,7 +9,7 @@ namespace Phoenix.ServerSample1.Network
     {
         #region Private properties & statics
 
-        private volatile uint _lastSessionId;
+        private int _lastSessionId;
 
         #endregion
 
@@ -30,13 +31,13 @@ namespace Phoenix.ServerSample1.Network
             var msgEncoder = new LegacyNetMsgEncoder(security);
 
             //NOTE: This should be fine, don't think we want to randomize this.
-            uint sessionId = ++_lastSessionId;
+            Interlocked.Increment(ref _lastSessionId);
 
             var session = new SampleSession(
                 service,
                 msgDecoder,
                 msgEncoder,
-                sessionId,
+                _lastSessionId,
                 socket);
 
             return session;

@@ -47,7 +47,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Gets the unique session identifier.
         /// </summary>
-        uint UniqueId { get; }
+        int UniqueId { get; }
 
         /// <summary>
         /// Gets the network connection.
