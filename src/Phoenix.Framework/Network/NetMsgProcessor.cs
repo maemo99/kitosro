@@ -70,9 +70,10 @@ namespace Phoenix.Framework.Network
 
                         //Run work.
                         while (packetWorkItems.TryDequeue(out NetMsgHandlerWorkItem item))
-                            await item.Run();
+                            await item.Run().
+                                ConfigureAwait(continueOnCapturedContext: false);
 
-                        await Task.Delay(10);
+                        await Task.Delay(10).ConfigureAwait(continueOnCapturedContext: false);
                     }
                 });
 
@@ -94,8 +95,8 @@ namespace Phoenix.Framework.Network
                     bool success = handler.Execute(_service, session, msg);
                     if (!success)
                     {
-                        Console.WriteLine(
-                            "Failed to execute handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
+                        Logger.Info(
+                             "Failed to execute handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
                             msg.MsgID.Value, msg.Massive, msg.Encrypted,
                             msg.Length, (msg.Length - msg.Offset));
 
@@ -104,8 +105,7 @@ namespace Phoenix.Framework.Network
                     }
                     else
                     {
-                        Console.WriteLine(
-                            "Executed handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
+                        Logger.Info("Executed handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
                             msg.MsgID.Value, msg.Massive, msg.Encrypted,
                             msg.Length, (msg.Length - msg.Offset));
                     }

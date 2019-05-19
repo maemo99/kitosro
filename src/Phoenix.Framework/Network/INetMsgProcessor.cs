@@ -29,7 +29,7 @@
         void ClearProcessingQueue();
 
         /// <summary>
-        /// Aborts all pending work & terminates the msg processor.
+        /// Aborts all pending work and terminates the msg processor.
         /// </summary>
         void Terminate();
     }

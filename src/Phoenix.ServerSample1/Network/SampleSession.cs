@@ -3,16 +3,19 @@ using System;
 using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Threading.Tasks;
+using NLog;
 
 namespace Phoenix.ServerSample1.Network
 {
     class SampleSession : NetSession
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         public SampleSession(
             INetService service,
             INetMsgDecoder msgDecoder,
             INetMsgEncoder msgEncoder,
-            uint id,
+            int id,
             Socket socket) : 
             base(service, msgDecoder, msgEncoder, id, socket)
         {
@@ -44,7 +47,7 @@ namespace Phoenix.ServerSample1.Network
             if (caller == NetSessionTerminateCaller.SessionManager)
             {
                 //Cleanup etc
-                Console.WriteLine("SampleSession terminated (session mgr).");
+                Logger.Debug("Terminated (session mgr).");
             }
         }
 

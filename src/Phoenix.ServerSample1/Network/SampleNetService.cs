@@ -1,12 +1,15 @@
 ﻿using System;
 using System.Net;
 using System.Net.Sockets;
+using NLog;
 using Phoenix.Framework.Network;
 
 namespace Phoenix.ServerSample1.Network
 {
     class SampleNetService : NetService
     {
+        private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
+
         /// <summary>
         /// Since this is a server service it has a socket listener.
         /// </summary>
@@ -16,7 +19,7 @@ namespace Phoenix.ServerSample1.Network
         {
             public override bool Execute(SampleNetService service, SampleSession session, INetMsg msg)
             {
-                Console.WriteLine("Executing framework msg handler... Session id {0} 0x{1:X} Dir {2} AppID {3} Op {4}",
+                Logger.Debug("Executing framework msg handler... Session id {0} 0x{1:X} Dir {2} AppID {3} Op {4}",
                     session.UniqueId,
                     msg.MsgID.Value,
                     msg.MsgID.Direction, msg.MsgID.AppID, msg.MsgID.Operation);
@@ -61,7 +64,7 @@ namespace Phoenix.ServerSample1.Network
             INetSession session = this.SessionManager.CreateSession(this, client);
             this.SessionManager.StartSession(session);
 
-            Console.WriteLine("SampleNetService - session created & started.");
+            Logger.Debug("Session created & started.");
         }
 
         public new bool Run()
@@ -73,12 +76,12 @@ namespace Phoenix.ServerSample1.Network
 
             if (listenerStartupResult != SocketListenerStartupResult.Success)
             {
-                Console.WriteLine("Could not start the socket listener (Returned {0})",
+                Logger.Fatal("Could not start the socket listener (Returned {0})",
                     listenerStartupResult);
                 return false;
             }
 
-            Console.WriteLine("Socket listener started.");
+            Logger.Info("Socket listener started.");
 
             return true;
         }
