@@ -4,6 +4,7 @@ using System.IO.Pipelines;
 using System.Net.Sockets;
 using System.Threading;
 using System.Threading.Tasks;
+using Phoenix.Framework.Threading;
 
 namespace Phoenix.Framework.Network
 {
@@ -20,7 +21,7 @@ namespace Phoenix.Framework.Network
         private readonly Pipe _sendPipe;
         private CancellationTokenSource _cancellationTokenSource;
         private bool _terminated;
-        private volatile bool _flushingOutgoing;
+        private readonly ThreadSafeBool _flushingOutgoing;
         private bool _disposed;
 
 
@@ -39,7 +40,7 @@ namespace Phoenix.Framework.Network
 
             _cancellationTokenSource = new CancellationTokenSource();
             _terminated = false;
-            _flushingOutgoing = false;
+            _flushingOutgoing = new ThreadSafeBool(initialValue: false);
             _disposed = false;
         }
 
@@ -148,12 +149,12 @@ namespace Phoenix.Framework.Network
             //Check whether another flush operation is currently running.
             //Not really sure if this is hackish, or supposed to be this way... anyway, that solves the 
             //thread concurrent io exception.
-            if (_flushingOutgoing)
+            if (_flushingOutgoing.Value == true)
                 return;
 
             try
             {
-                _flushingOutgoing = true;
+                _flushingOutgoing.Value = true;
             
                 //FlushAsync flushes *all* buffers at once, no need to handle this.
                 FlushResult writerFlushResult = await _sendPipe.Writer.FlushAsync(_cancellationTokenSource.Token)
@@ -185,7 +186,7 @@ namespace Phoenix.Framework.Network
 
                 _sendPipe.Reader.AdvanceTo(endPosition, endPosition);
 
-                _flushingOutgoing = false;
+                _flushingOutgoing.Value = false;
             }
             catch (Exception ex)
             {

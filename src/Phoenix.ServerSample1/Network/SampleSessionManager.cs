@@ -5,6 +5,9 @@ using System.Threading;
 
 namespace Phoenix.ServerSample1.Network
 {
+    /// <summary>
+    /// Sample session manager implementation.
+    /// </summary>
     class SampleSessionManager : NetSessionManager
     {
         #region Private properties & statics
@@ -30,14 +33,16 @@ namespace Phoenix.ServerSample1.Network
             var msgDecoder = new LegacyNetMsgDecoder(security);
             var msgEncoder = new LegacyNetMsgEncoder(security);
 
-            //NOTE: This should be fine, don't think we want to randomize this.
-            Interlocked.Increment(ref _lastSessionId);
+            int sessionId = Interlocked.Increment(ref _lastSessionId);
+
+            if (sessionId == int.MaxValue)
+                sessionId = 0;
 
             var session = new SampleSession(
                 service,
                 msgDecoder,
                 msgEncoder,
-                _lastSessionId,
+                sessionId,
                 socket);
 
             return session;

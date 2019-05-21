@@ -1,8 +1,8 @@
-﻿using Phoenix.Framework.Collections;
+﻿using NLog;
+using Phoenix.Framework.Collections;
 using System;
 using System.Net.Sockets;
 using System.Threading.Tasks;
-using NLog;
 
 namespace Phoenix.Framework.Network
 {
@@ -120,7 +120,6 @@ namespace Phoenix.Framework.Network
             Memory<byte> memory = buffer.ReadArray<byte>(buffer.Length);
 
             this.Connection.SendData(memory, true);
-
         }
 
         #endregion

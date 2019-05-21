@@ -6,6 +6,9 @@ using Phoenix.Framework.Network;
 
 namespace Phoenix.ServerSample1.Network
 {
+    /// <summary>
+    /// Sample network service implementation.
+    /// </summary>
     class SampleNetService : NetService
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -19,11 +22,6 @@ namespace Phoenix.ServerSample1.Network
         {
             public override bool Execute(SampleNetService service, SampleSession session, INetMsg msg)
             {
-                Logger.Debug("Executing framework msg handler... Session id {0} 0x{1:X} Dir {2} AppID {3} Op {4}",
-                    session.UniqueId,
-                    msg.MsgID.Value,
-                    msg.MsgID.Direction, msg.MsgID.AppID, msg.MsgID.Operation);
-
                 return true;
             }
         }

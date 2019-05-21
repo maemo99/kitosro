@@ -103,7 +103,8 @@ namespace Phoenix.Framework.Threading
                 }, _cancellationTokenSource.Token);
                 _timeoutPollTask.ConfigureAwait(continueOnCapturedContext: false);
             }
-
+            
+            //Can be awaited by the caller.
             var task = Task.Run(() =>
             {
                 //Perform work.

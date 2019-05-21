@@ -1,12 +1,15 @@
-﻿using Phoenix.Framework.Network;
+﻿using NLog;
+using Phoenix.Framework.Network;
 using System;
 using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Threading.Tasks;
-using NLog;
 
 namespace Phoenix.ServerSample1.Network
 {
+    /// <summary>
+    /// Sample network session implementation.
+    /// </summary>
     class SampleSession : NetSession
     {
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
@@ -62,8 +65,6 @@ namespace Phoenix.ServerSample1.Network
             this.MsgDecoder.Decode(data);
 
             ConcurrentQueue<INetMsg> incoming = this.MsgDecoder.GetMsgs();
-            //Console.WriteLine("SampleSession queued {0} msgs for handling.", incoming.Count);
-
             while (incoming.TryDequeue(out INetMsg msg))
                 this.Service.MsgProcessor.EnqueueForProcessing(this, msg);
         }

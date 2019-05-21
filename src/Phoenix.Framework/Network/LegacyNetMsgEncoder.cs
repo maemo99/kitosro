@@ -41,6 +41,9 @@ namespace Phoenix.Framework.Network
                 }
             }
 
+
+            //We may want to move this to msg processor, because seeking to 0 offset makes
+            //it impossible to meter remain bytes that were not read (msg incompletely used thing).
             stream.SwitchMode(BinaryStreamMode.Read);
             stream.Seek(0, SeekOrigin.Begin);
 

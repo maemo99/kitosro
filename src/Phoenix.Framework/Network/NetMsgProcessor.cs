@@ -64,16 +64,21 @@ namespace Phoenix.Framework.Network
                 {
                     while (!_cancellationTokenSource.IsCancellationRequested)
                     {
-                        //Get work
-                        ConcurrentQueue<NetMsgHandlerWorkItem> packetWorkItems =
-                            _processingQueue.GetWork(_workItemCountPerTask);
+                        //Should improve performance a bit since we wont call that GetWork item if
+                        //there are no work items in queue.
+                        if (_processingQueue.Count > 0)
+                        {
+                            //Get work
+                            ConcurrentQueue<NetMsgHandlerWorkItem> packetWorkItems =
+                                _processingQueue.GetWork(_workItemCountPerTask);
 
-                        //Run work.
-                        while (packetWorkItems.TryDequeue(out NetMsgHandlerWorkItem item))
-                            await item.Run().
-                                ConfigureAwait(continueOnCapturedContext: false);
+                            //Run work.
+                            while (packetWorkItems.TryDequeue(out NetMsgHandlerWorkItem item))
+                                await item.Run().ConfigureAwait(continueOnCapturedContext: false);
+                        }
 
-                        await Task.Delay(10).ConfigureAwait(continueOnCapturedContext: false);
+                        await Task.Delay(10).
+                            ConfigureAwait(continueOnCapturedContext: false);
                     }
                 });
 
@@ -95,19 +100,22 @@ namespace Phoenix.Framework.Network
                     bool success = handler.Execute(_service, session, msg);
                     if (!success)
                     {
-                        Logger.Info(
-                             "Failed to execute handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
-                            msg.MsgID.Value, msg.Massive, msg.Encrypted,
-                            msg.Length, (msg.Length - msg.Offset));
+                        Logger.Error(
+                            "Exec fail [Dir {0}] [AppID {1}] [Op {2}] [Encrypted {3}] [Massive {4}] [Len {5}]",
+                            msg.MsgID.Direction, msg.MsgID.AppID, msg.MsgID.Operation,
+                            msg.Encrypted, msg.Massive,
+                            msg.Length);
 
                         //Drop connection
                         _service.SessionManager.TerminateSession(session);
                     }
                     else
                     {
-                        Logger.Info("Executed handler for opcode 0x{0:X}, massive {1}, encrypted {2}, len {3}, remain {4}",
-                            msg.MsgID.Value, msg.Massive, msg.Encrypted,
-                            msg.Length, (msg.Length - msg.Offset));
+                        Logger.Debug(
+                            "Exec [Dir {0}] [AppID {1}] [Op {2}] [Encrypted {3}] [Massive {4}] [Len {5}]",
+                            msg.MsgID.Direction, msg.MsgID.AppID, msg.MsgID.Operation,
+                            msg.Encrypted, msg.Massive,
+                            msg.Length);
                     }
 
                     //Flush enforcement if you are not willing to flush data manually @ each packet handler.

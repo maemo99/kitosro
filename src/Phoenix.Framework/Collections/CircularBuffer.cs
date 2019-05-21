@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Concurrent;
+using Phoenix.Framework.Threading;
 
 namespace Phoenix.Framework.Collections
 {
@@ -14,7 +15,7 @@ namespace Phoenix.Framework.Collections
         private readonly int _capacity;
         private ConcurrentQueue<T> _queue;
         private ConcurrentQueue<BufferAction> _actionQueue;
-        private volatile bool _takingSnapshot;
+        private readonly ThreadSafeBool _takingSnapshot;
         private bool _disposed;
 
         #endregion
@@ -30,7 +31,7 @@ namespace Phoenix.Framework.Collections
             _capacity = capacity;
             _queue = new ConcurrentQueue<T>();
             _actionQueue = new ConcurrentQueue<BufferAction>();
-            _takingSnapshot = false;
+            _takingSnapshot = new ThreadSafeBool(initialValue: false);
             _disposed = false;
         }
 
@@ -133,7 +134,7 @@ namespace Phoenix.Framework.Collections
         /// <inheritdoc />
         public void Push(in T obj)
         {
-            if (_takingSnapshot)
+            if (_takingSnapshot.Value == true)
             {
                 _actionQueue.Enqueue(
                     new BufferAction(BufferActionType.PushObject, obj)
@@ -152,7 +153,7 @@ namespace Phoenix.Framework.Collections
         /// <inheritdoc />
         public void Clear()
         {
-            if (_takingSnapshot)
+            if (_takingSnapshot.Value == true)
             {
                 _actionQueue.Enqueue(
                     new BufferAction(BufferActionType.Clear)
@@ -167,7 +168,7 @@ namespace Phoenix.Framework.Collections
         /// <inheritdoc />
         public T[] GetSnapshot()
         {
-            _takingSnapshot = true;
+            _takingSnapshot.Value = true;
 
             var result = new T[this.Count];
 
@@ -175,7 +176,7 @@ namespace Phoenix.Framework.Collections
             foreach (var obj in _queue)
                 result[index++] = obj;
 
-            _takingSnapshot = false;
+            _takingSnapshot.Value = false;
 
             foreach (var action in _actionQueue)
             {

@@ -1,7 +1,6 @@
-﻿using Phoenix.Framework.Network;
+﻿using NLog;
+using Phoenix.Framework.Network;
 using Phoenix.ServerSample1.Network;
-using System;
-using NLog;
 
 namespace Phoenix.ServerSample1.MsgHandlers
 {
@@ -14,11 +13,6 @@ namespace Phoenix.ServerSample1.MsgHandlers
 
         public override bool Execute(SampleNetService service, SampleSession session, INetMsg msg)
         {
-            Logger.Debug("Executing framework msg handler... Session id {0} 0x{1:X} Dir {2} AppID {3} Op {4}",
-                session.UniqueId,
-                msg.MsgID.Value,
-                msg.MsgID.Direction, msg.MsgID.AppID, msg.MsgID.Operation);
-
             //We already know that we are handling framework msg so only direction and 
             //operation id matters here.
             if (msg.MsgID.Direction == NetMsgDirection.NoDir)
@@ -30,7 +24,8 @@ namespace Phoenix.ServerSample1.MsgHandlers
                     reply.WriteStringASCII("GatewayServer");
                     reply.Write<byte>(0x00);
                     session.SendMsg(reply, true);
-                    Logger.Debug("FrameworkMsgHandler - module identity sent.");
+
+                    Logger.Debug("[FrameworkMsgHandler] Module identity sent.");
                 }
             }
             return true;

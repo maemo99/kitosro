@@ -12,6 +12,8 @@ namespace Phoenix.ServerSample1
 
         static void Main(string[] args)
         {
+            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
             ushort[] opcodes = new ushort[]
             {
                 0x7001
@@ -22,7 +24,7 @@ namespace Phoenix.ServerSample1
                 Logger.Info("MsgID 0x{0:X} -> Dir {1} App {2} Op {3}",
                     msgid.Value, msgid.Direction, msgid.AppID, msgid.Operation);
             }
-            Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+
             bool serviceInitialized = Global.InitializeService(new IPEndPoint(IPAddress.Any, 15779));
             Logger.Info("Service init result: {0}", serviceInitialized);
 

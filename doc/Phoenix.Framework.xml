@@ -1334,7 +1334,7 @@
             Base class for network sessions.
             </summary>
         </member>
-        <member name="M:Phoenix.Framework.Network.NetSession.#ctor(Phoenix.Framework.Network.INetService,Phoenix.Framework.Network.INetMsgDecoder,Phoenix.Framework.Network.INetMsgEncoder,System.UInt32,System.Net.Sockets.Socket)">
+        <member name="M:Phoenix.Framework.Network.NetSession.#ctor(Phoenix.Framework.Network.INetService,Phoenix.Framework.Network.INetMsgDecoder,Phoenix.Framework.Network.INetMsgEncoder,System.Int32,System.Net.Sockets.Socket)">
             <summary>
             Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetSession"/>.
             </summary>
