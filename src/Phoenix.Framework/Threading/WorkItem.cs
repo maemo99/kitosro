@@ -97,7 +97,7 @@ namespace Phoenix.Framework.Threading
                             break;
                         }
 
-                        await Task.Delay(TimeoutPollIntervalMs).
+                        await Task.Delay(TimeoutPollIntervalMs, _cancellationTokenSource.Token).
                             ConfigureAwait(continueOnCapturedContext: false);
                     }
                 }, _cancellationTokenSource.Token);

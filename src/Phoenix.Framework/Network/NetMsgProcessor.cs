@@ -64,7 +64,7 @@ namespace Phoenix.Framework.Network
                 {
                     while (!_cancellationTokenSource.IsCancellationRequested)
                     {
-                        //Should improve performance a bit since we wont call that GetWork item if
+                        //Should improve performance a bit since we wont call GetWork if
                         //there are no work items in queue.
                         if (_processingQueue.Count > 0)
                         {
@@ -77,7 +77,7 @@ namespace Phoenix.Framework.Network
                                 await item.Run().ConfigureAwait(continueOnCapturedContext: false);
                         }
 
-                        await Task.Delay(10).
+                        await Task.Delay(10, _cancellationTokenSource.Token).
                             ConfigureAwait(continueOnCapturedContext: false);
                     }
                 });

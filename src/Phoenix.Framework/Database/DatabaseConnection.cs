@@ -53,8 +53,8 @@ namespace Phoenix.Framework.Database
 
             try
             {
-               await _connection.OpenAsync(_cancellationTokenSource.Token)
-                    .ConfigureAwait(continueOnCapturedContext: false);
+                await _connection.OpenAsync(_cancellationTokenSource.Token)
+                     .ConfigureAwait(continueOnCapturedContext: false);
 
                 result = true;
             }
