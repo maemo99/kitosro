@@ -1382,27 +1382,6 @@
             Flushes all data pending at <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>.
             </summary>
         </member>
-        <member name="T:Phoenix.Framework.Network.NetSessionIDGenerator">
-            <summary>
-            Network session id generator using interlocked.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetSessionIDGenerator.#ctor">
-            <summary>
-            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetSessionIDGenerator"/>.
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetSessionIDGenerator.Generate">
-            <summary>
-            Gets the next session id.
-            </summary>
-            <returns>The session id.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Network.NetSessionIDGenerator.Reset">
-            <summary>
-            Resets the generator state.
-            </summary>
-        </member>
         <member name="T:Phoenix.Framework.Network.NetSessionManager">
             <summary>
             Base for network session managers.
@@ -1575,6 +1554,27 @@
         <member name="P:Phoenix.Framework.Threading.ThreadSafeBool.Value">
             <summary>
             Gets or sets the backed thread-safe value.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ThreadSafeIDGenerator">
+            <summary>
+            Network session id generator using interlocked.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ThreadSafeIDGenerator.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ThreadSafeIDGenerator"/>.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ThreadSafeIDGenerator.Generate">
+            <summary>
+            Gets the next session id.
+            </summary>
+            <returns>The session id.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ThreadSafeIDGenerator.Reset">
+            <summary>
+            Resets the generator state.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Threading.WorkItem">

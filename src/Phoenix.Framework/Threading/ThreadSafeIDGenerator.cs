@@ -1,18 +1,18 @@
 ﻿using System.Threading;
 
-namespace Phoenix.Framework.Network
+namespace Phoenix.Framework.Threading
 {
     /// <summary>
     /// Network session id generator using interlocked.
     /// </summary>
-    public class NetSessionIDGenerator
+    public class ThreadSafeIDGenerator
     {
         private int _lastSessionId;
 
         /// <summary>
-        /// Initializes a new instance of <see cref="NetSessionIDGenerator"/>.
+        /// Initializes a new instance of <see cref="ThreadSafeIDGenerator"/>.
         /// </summary>
-        public NetSessionIDGenerator()
+        public ThreadSafeIDGenerator()
         {
             _lastSessionId = 0;
         }

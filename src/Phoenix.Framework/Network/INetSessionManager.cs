@@ -1,5 +1,6 @@
 ﻿using System.Net.Sockets;
 using System.Threading.Tasks;
+using Phoenix.Framework.Threading;
 
 namespace Phoenix.Framework.Network
 {
@@ -16,7 +17,7 @@ namespace Phoenix.Framework.Network
         /// <summary>
         /// Gets the session ID generator.
         /// </summary>
-        NetSessionIDGenerator IDGenerator { get; }
+        ThreadSafeIDGenerator IDGenerator { get; }
 
         /// <summary>
         /// Creates a network session.

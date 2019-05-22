@@ -1,6 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net.Sockets;
 using System.Threading.Tasks;
+using Phoenix.Framework.Threading;
 
 namespace Phoenix.Framework.Network
 {
@@ -37,7 +38,7 @@ namespace Phoenix.Framework.Network
             _sessions = new List<INetSession>();
             _sessionStorageLock = new object();
 
-            this.IDGenerator = new NetSessionIDGenerator();
+            this.IDGenerator = new ThreadSafeIDGenerator();
         }
 
         #endregion
@@ -49,7 +50,7 @@ namespace Phoenix.Framework.Network
         public int SessionCount => _sessions.Count;
 
         /// <inheritdoc />
-        public NetSessionIDGenerator IDGenerator { get; private set; }
+        public ThreadSafeIDGenerator IDGenerator { get; private set; }
 
         /// <inheritdoc />
         public abstract INetSession CreateSession(INetService service, Socket socket);
