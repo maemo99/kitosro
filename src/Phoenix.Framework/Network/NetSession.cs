@@ -70,7 +70,6 @@ namespace Phoenix.Framework.Network
             {
                 case NetSessionTerminateCaller.SessionManager:
                 {
-                    Logger.Debug("Called by session mgr.");
                     this.Connection.Terminate();
 
                     //NOTE: This is the only valid case where we need to do all the cleanup. 
@@ -81,14 +80,12 @@ namespace Phoenix.Framework.Network
 
                 case NetSessionTerminateCaller.NetworkConnection:
                 {
-                    Logger.Debug("Called by NetworkConnection, making call from SessionManager.");
                     this.Service.SessionManager.TerminateSession(this);
                 }
                     break;
 
                 case NetSessionTerminateCaller.NetworkSession:
                 {
-                    Logger.Debug("Called by session itself, making call from SessionManager.");
                     this.Service.SessionManager.TerminateSession(this);
                 }
                     break;

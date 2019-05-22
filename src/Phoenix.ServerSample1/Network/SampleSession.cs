@@ -50,7 +50,7 @@ namespace Phoenix.ServerSample1.Network
             if (caller == NetSessionTerminateCaller.SessionManager)
             {
                 //Cleanup etc
-                Logger.Debug("Terminated (session mgr).");
+                Logger.Debug("Session terminated (session mgr).");
             }
         }
 

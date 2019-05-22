@@ -62,7 +62,7 @@ namespace Phoenix.ServerSample1.Network
             INetSession session = this.SessionManager.CreateSession(this, client);
             this.SessionManager.StartSession(session);
 
-            Logger.Debug("Session created & started.");
+            Logger.Debug("Session created & started. id {0}", session.UniqueId);
         }
 
         public new bool Run()

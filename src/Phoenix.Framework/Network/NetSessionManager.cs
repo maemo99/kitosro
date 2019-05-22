@@ -36,6 +36,8 @@ namespace Phoenix.Framework.Network
         {
             _sessions = new List<INetSession>();
             _sessionStorageLock = new object();
+
+            this.IDGenerator = new NetSessionIDGenerator();
         }
 
         #endregion
@@ -45,6 +47,9 @@ namespace Phoenix.Framework.Network
         /// <inheritdoc />
         // ReSharper disable once InconsistentlySynchronizedField
         public int SessionCount => _sessions.Count;
+
+        /// <inheritdoc />
+        public NetSessionIDGenerator IDGenerator { get; private set; }
 
         /// <inheritdoc />
         public abstract INetSession CreateSession(INetService service, Socket socket);
@@ -84,6 +89,9 @@ namespace Phoenix.Framework.Network
 
             lock (_sessionStorageLock)
                 _sessions.Clear();
+
+            //Reset the session ID generator.
+            this.IDGenerator.Reset();
         }
 
         #endregion

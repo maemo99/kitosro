@@ -14,6 +14,11 @@ namespace Phoenix.Framework.Network
         int SessionCount { get; }
 
         /// <summary>
+        /// Gets the session ID generator.
+        /// </summary>
+        NetSessionIDGenerator IDGenerator { get; }
+
+        /// <summary>
         /// Creates a network session.
         /// </summary>
         /// <param name="service">The associated network service.</param>

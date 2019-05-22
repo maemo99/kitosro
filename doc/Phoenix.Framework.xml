@@ -828,6 +828,11 @@
             Gets the count of currently active sessions.
             </summary>
         </member>
+        <member name="P:Phoenix.Framework.Network.INetSessionManager.IDGenerator">
+            <summary>
+            Gets the session ID generator.
+            </summary>
+        </member>
         <member name="M:Phoenix.Framework.Network.INetSessionManager.CreateSession(Phoenix.Framework.Network.INetService,System.Net.Sockets.Socket)">
             <summary>
             Creates a network session.
@@ -1377,6 +1382,27 @@
             Flushes all data pending at <see cref="T:Phoenix.Framework.Network.INetMsgEncoder"/>.
             </summary>
         </member>
+        <member name="T:Phoenix.Framework.Network.NetSessionIDGenerator">
+            <summary>
+            Network session id generator using interlocked.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionIDGenerator.#ctor">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Network.NetSessionIDGenerator"/>.
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionIDGenerator.Generate">
+            <summary>
+            Gets the next session id.
+            </summary>
+            <returns>The session id.</returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.NetSessionIDGenerator.Reset">
+            <summary>
+            Resets the generator state.
+            </summary>
+        </member>
         <member name="T:Phoenix.Framework.Network.NetSessionManager">
             <summary>
             Base for network session managers.
@@ -1398,6 +1424,9 @@
             </summary>
         </member>
         <member name="P:Phoenix.Framework.Network.NetSessionManager.SessionCount">
+            <inheritdoc />
+        </member>
+        <member name="P:Phoenix.Framework.Network.NetSessionManager.IDGenerator">
             <inheritdoc />
         </member>
         <member name="M:Phoenix.Framework.Network.NetSessionManager.CreateSession(Phoenix.Framework.Network.INetService,System.Net.Sockets.Socket)">
@@ -1430,6 +1459,21 @@
             Silently closes the socket without throwing any exceptions.
             </summary>
             <param name="socket">The socket.</param>
+        </member>
+        <member name="F:Phoenix.Framework.Security.Cryptography.Blowfish.KEY_SIZE_MAX">
+            <summary>
+            448 bit
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Security.Cryptography.Blowfish.KEY_SIZE_MIN">
+            <summary>
+            32 bit
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Security.Cryptography.Blowfish.N">
+            <summary>
+            SBox rounds
+            </summary>
         </member>
         <member name="T:Phoenix.Framework.Threading.WorkItemExecutionTimedOutEventHandler">
             <summary>
@@ -1514,6 +1558,23 @@
         <member name="M:Phoenix.Framework.Threading.IWorkQueue`1.Clear">
             <summary>
             Clears the queue.
+            </summary>
+        </member>
+        <member name="T:Phoenix.Framework.Threading.ThreadSafeBool">
+            <summary>
+            Thread-safe boolean implementation with backed value using interlocked CompareExchange.
+            See https://stackoverflow.com/a/49233660
+            </summary>
+        </member>
+        <member name="M:Phoenix.Framework.Threading.ThreadSafeBool.#ctor(System.Boolean)">
+            <summary>
+            Initializes a new instance of <see cref="T:Phoenix.Framework.Threading.ThreadSafeBool"/>.
+            </summary>
+            <param name="initialValue">The initial value.</param>
+        </member>
+        <member name="P:Phoenix.Framework.Threading.ThreadSafeBool.Value">
+            <summary>
+            Gets or sets the backed thread-safe value.
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Threading.WorkItem">
