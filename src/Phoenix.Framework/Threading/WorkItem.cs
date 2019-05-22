@@ -80,7 +80,7 @@ namespace Phoenix.Framework.Threading
             if(_task != null)
                 throw new InvalidOperationException("Task for this work item was already created.");
 
-            this.ExecutionStartTime = DateTime.Now;
+            this.ExecutionStartTime = DateTime.UtcNow;
 
             //Prepare the timeout poller if necessary.
             if (this.ExecutionTimeout != TimeSpan.MaxValue)
@@ -89,7 +89,7 @@ namespace Phoenix.Framework.Threading
                 {
                     while (!_cancellationTokenSource.IsCancellationRequested)
                     {
-                        var elapsed = (DateTime.Now - this.ExecutionStartTime);
+                        var elapsed = (DateTime.UtcNow - this.ExecutionStartTime);
                         if (elapsed > this.ExecutionTimeout)
                         {
                             this.Abort();
@@ -109,7 +109,7 @@ namespace Phoenix.Framework.Threading
             {
                 //Perform work.
                 _workMethod();
-                this.ExecutionEndTime = DateTime.Now;
+                this.ExecutionEndTime = DateTime.UtcNow;
                 this.Completed?.Invoke(this, null);
 
             }, _cancellationTokenSource.Token);
@@ -122,7 +122,7 @@ namespace Phoenix.Framework.Threading
         public void Abort()
         {
             _cancellationTokenSource.Cancel();
-            this.ExecutionEndTime = DateTime.Now;
+            this.ExecutionEndTime = DateTime.UtcNow;
         }
 
         #endregion

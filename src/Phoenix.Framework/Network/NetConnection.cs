@@ -99,8 +99,8 @@ namespace Phoenix.Framework.Network
 
                     this.DataReceived?.Invoke(this, buffer.Slice(0, recvCount));
                    
-                    this.LastActivity = DateTime.Now;
-                    this.LastDataProcessTime = DateTime.Now;
+                    this.LastActivity = DateTime.UtcNow;
+                    this.LastDataProcessTime = DateTime.UtcNow;
 
                     FlushResult result = await _recvPipe.Writer.FlushAsync(_cancellationTokenSource.Token)
                         .ConfigureAwait(continueOnCapturedContext: false);
@@ -137,7 +137,7 @@ namespace Phoenix.Framework.Network
                 this.Terminate(ConnectionTerminationReason.SendDataFailed, ex);
             }
 
-            this.LastActivity = DateTime.Now;
+            this.LastActivity = DateTime.UtcNow;
         }
 
         /// <inheritdoc />
@@ -181,7 +181,7 @@ namespace Phoenix.Framework.Network
 
                     buffer = buffer.Slice(startPosition, buffer.GetPosition(memory.Length, startPosition));
 
-                    this.LastActivity = DateTime.Now;
+                    this.LastActivity = DateTime.UtcNow;
                 }
 
                 _sendPipe.Reader.AdvanceTo(endPosition, endPosition);
