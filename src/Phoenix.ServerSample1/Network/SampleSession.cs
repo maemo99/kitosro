@@ -33,8 +33,7 @@ namespace Phoenix.ServerSample1.Network
             var handshake = this.MsgEncoder.GetOutgoingBuffer();
             var handshakeBytes = handshake.ReadArray<byte>(handshake.Length);
 
-            this.Connection.SendData(handshakeBytes, false);
-            this.Connection.FlushOutgoing();
+            this.Connection.SendData(handshakeBytes, true);
 
             //Start receiving data from the client socket.
             base.Connection.StartReceivingData();

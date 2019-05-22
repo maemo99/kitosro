@@ -1,8 +1,7 @@
-﻿using System;
+﻿using NLog;
+using Phoenix.Framework.Network;
 using System.Net;
 using System.Net.Sockets;
-using NLog;
-using Phoenix.Framework.Network;
 
 namespace Phoenix.ServerSample1.Network
 {
