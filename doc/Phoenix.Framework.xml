@@ -323,82 +323,43 @@
             </summary>
             <returns></returns>
         </member>
-        <member name="T:Phoenix.Framework.Database.IAsyncQuery">
+        <member name="T:Phoenix.Framework.Database.DatabaseConnection">
             <summary>
-            The async database query interface.
+            Database Connection class Supports multi database providers
             </summary>
         </member>
-        <member name="T:Phoenix.Framework.Database.DatabaseConnectionResult">
+        <member name="F:Phoenix.Framework.Database.DatabaseConnection.DbConnection">
             <summary>
-            The result of database connection establishment attempt.
+            
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.InvalidConnectionString">
+        <member name="P:Phoenix.Framework.Database.DatabaseConnection.IsConnected">
             <summary>
-            The connection string is invalid.
+            Check the database connection status
             </summary>
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.AuthenticationFailure">
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.Open">
             <summary>
-            Could not authenticate. Invalid credentials or the connection is not trusted (MSSQL).
+            Open a new database connection
             </summary>
+            <returns></returns>
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.ConnectionTimeout">
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.Execute(System.String)">
             <summary>
-            Failed due to connection timeout.
+            Execute Query
             </summary>
+            <param name="query"></param>
+            <returns></returns>
         </member>
-        <member name="F:Phoenix.Framework.Database.DatabaseConnectionResult.Success">
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.ChangeDatabase(System.String)">
             <summary>
-            Connection successfully established.
+            Change the current database
             </summary>
+            <param name="databaseName"></param>
         </member>
-        <member name="T:Phoenix.Framework.Database.DatabaseConnectionStateChangedEventHandler">
+        <member name="M:Phoenix.Framework.Database.DatabaseConnection.Close">
             <summary>
-            The database connection state changed event handler delegate.
-            </summary>
-            <param name="sender">The sender.</param>
-            <param name="e">The event args.</param>
-        </member>
-        <member name="T:Phoenix.Framework.Database.IDatabaseConnection">
-            <summary>
-            The database connection interface.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.IsConnected">
-            <summary>
-            Gets the flag indicating the database connection is established.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.ExecutingQueryCount">
-            <summary>
-            Gets the count of queries which are currently being executed.
-            </summary>
-        </member>
-        <member name="P:Phoenix.Framework.Database.IDatabaseConnection.ConnectionString">
-            <summary>
-            Gets the database connection string.
-            </summary>
-        </member>
-        <member name="E:Phoenix.Framework.Database.IDatabaseConnection.Connected">
-            <summary>
-            Fired once the database connection is established.
-            </summary>
-        </member>
-        <member name="E:Phoenix.Framework.Database.IDatabaseConnection.Disconnected">
-            <summary>
-            Fired once the database connection got dropped (for ex due to network conn drop).
-            </summary>
-        </member>
-        <member name="M:Phoenix.Framework.Database.IDatabaseConnection.Connect">
-            <summary>
-            Establishes connection to the database server.
-            </summary>
-            <returns>The connection establishment result.</returns>
-        </member>
-        <member name="M:Phoenix.Framework.Database.IDatabaseConnection.Disconnect">
-            <summary>
-            Drops the database server connection.
+            Close the database connection
             </summary>
         </member>
         <member name="T:Phoenix.Framework.Network.AsyncSocketListener">
@@ -672,6 +633,23 @@
             </summary>
             <param name="str"></param>
         </member>
+        <member name="M:Phoenix.Framework.Network.IPacketStream.GetBytes">
+            <summary>
+            Gets all the bytes inside the stream.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketStream.ToBinaryStream">
+            <summary>
+            Convert the packet into binary stream packet.
+            </summary>
+            <returns></returns>
+        </member>
+        <member name="M:Phoenix.Framework.Network.IPacketStream.ParseBinaryStream(System.Byte[])">
+            <summary>
+            Create the packet from the binary stream.
+            </summary>
+        </member>
         <member name="T:Phoenix.Framework.Network.SocketListenerStartupResult">
             <summary>
             Socket listener startup result.
@@ -845,6 +823,15 @@
         <member name="M:Phoenix.Framework.Network.PacketStream.WriteStringUnicode(System.String)">
             <inheritdoc />
         </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.GetBytes">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.ToBinaryStream">
+            <inheritdoc />
+        </member>
+        <member name="M:Phoenix.Framework.Network.PacketStream.ParseBinaryStream(System.Byte[])">
+            <inheritdoc />
+        </member>
         <member name="T:Phoenix.Framework.Network.SocketExtensions">
             <summary>
             Socket extensions.
@@ -855,6 +842,21 @@
             Silently closes the socket without throwing any exceptions.
             </summary>
             <param name="socket">The socket.</param>
+        </member>
+        <member name="F:Phoenix.Framework.Security.Cryptography.Blowfish.KEY_SIZE_MAX">
+            <summary>
+            448 bit
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Security.Cryptography.Blowfish.KEY_SIZE_MIN">
+            <summary>
+            32 bit
+            </summary>
+        </member>
+        <member name="F:Phoenix.Framework.Security.Cryptography.Blowfish.N">
+            <summary>
+            SBox rounds
+            </summary>
         </member>
         <member name="T:Phoenix.Framework.Threading.IManageableTask">
             <summary>
