@@ -1,11 +1,11 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
-using Phoenix.Framework.Collections;
+using Phoenix.Framework.Memory;
 
 namespace Phoenix.Framework.Tests
 {
     /// <summary>
-    /// Tests for <see cref="Phoenix.Framework.Collections.CircularBuffer{T}"/>.
+    /// Tests for <see cref="Phoenix.Framework.Memory.CircularBuffer{T}"/>.
     /// </summary>
     [TestClass]
     public class CircularBufferTests
