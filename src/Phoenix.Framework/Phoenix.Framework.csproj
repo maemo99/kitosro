@@ -6,12 +6,28 @@
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
-    <DocumentationFile>..\..\doc\Phoenix.Framework.xml</DocumentationFile>
+    <OutputPath>..\..\bin\Framework\$(Configuration)</OutputPath>
+    <OutputPath>..\..\bin\Framework\$(Configuration)</OutputPath>
+    <DocumentationFile>..\..\bin\Framework\$(Configuration)\Phoenix.Framework.xml</DocumentationFile>
+    <DefineConstants>TRACE;SSA_LEGACY</DefineConstants>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <OutputPath>..\..\bin\Framework\$(Configuration)</OutputPath>
+    <DocumentationFile>..\..\bin\Framework\$(Configuration)\Phoenix.Framework.xml</DocumentationFile>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="NLog" Version="4.6.3" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.6.0" />
     <PackageReference Include="System.IO.Pipelines" Version="4.5.3" />
     <PackageReference Include="System.Text.Encoding.CodePages" Version="4.5.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Framework.config">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>
