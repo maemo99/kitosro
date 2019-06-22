@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Buffers;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -25,6 +26,8 @@ namespace Phoenix.Framework.Network.Messaging
         public const ushort EncryptOffset = HeaderOffset + 2;
         public const ushort EncryptSize = HeaderSize - HeaderOffset;
         public const ushort EncryptMask = 0x8000;
+
+        private const int NS_IN_MS = 1000000;
 
         #endregion Const
 
@@ -110,8 +113,10 @@ namespace Phoenix.Framework.Network.Messaging
 
         internal Span<byte> GetBufferAt(int start, int length) => _memory.Span.Slice(start, length);
 
+        #region Read
+
         public bool TryRead<T>(out T value)
-           where T : unmanaged
+            where T : unmanaged
         {
             ushort size = (ushort)Unsafe.SizeOf<T>();
             if (_readPosition + size > this.Size)
@@ -144,6 +149,35 @@ namespace Phoenix.Framework.Network.Messaging
             return false;
         }
 
+        public bool TryRead(out DateTime value)
+        {
+            value = default;
+
+            if (!this.TryRead(out short year))
+                return false;
+
+            if (!this.TryRead(out short month))
+                return false;
+
+            if (!this.TryRead(out short day))
+                return false;
+
+            if (!this.TryRead(out short hour))
+                return false;
+
+            if (!this.TryRead(out short minute))
+                return false;
+
+            if (!this.TryRead(out short second))
+                return false;
+
+            if (!this.TryRead(out int nanosecond))
+                return false;
+
+            value = new DateTime(year, month, day, hour, minute, second, nanosecond / NS_IN_MS);
+            return true;
+        }
+
         public bool TryRead(out string value) => this.TryRead(out value, Encoding.ASCII);
 
         public bool TryRead(out string value, Encoding encoding)
@@ -171,6 +205,79 @@ namespace Phoenix.Framework.Network.Messaging
             return true;
         }
 
+        public bool TryReadModel<T>(out T model)
+            where T : IMessageModelReadable, new()
+        {
+            model = new T();
+            return model.TryRead(this);
+        }
+
+        public bool TryReadModelCollection<T>(ICollection<T> collection, MessageModelCountType counterType)
+            where T : IMessageModelReadable, new()
+        {
+            if (collection.IsReadOnly)
+                throw new MessageException("ReadOnly collections such as arrays are not supported.");
+
+            var count = this.ReadCounterByType(counterType);
+            for (int i = 0; i < count; i++)
+            {
+                if (!this.TryReadModel(out T obj))
+                    return false;
+
+                collection.Add(obj);
+            }
+            return true;
+        }
+
+        private int ReadCounterByType(MessageModelCountType modelCountType)
+        {
+            switch (modelCountType)
+            {
+                case MessageModelCountType.Byte:
+                    if (this.TryRead(out byte byteCount))
+                        return byteCount;
+                    break;
+
+                case MessageModelCountType.Short:
+                    if (this.TryRead(out short shortCount))
+                        return shortCount;
+                    break;
+
+                case MessageModelCountType.Int:
+                    if (!this.TryRead(out int intCount))
+                        return intCount;
+                    break;
+            }
+            return -1;
+        }
+
+        public bool TryReadModelEnumeration<T>(ICollection<T> collection)
+            where T : IMessageModelReadable, new()
+        {
+            //const byte ENUMERABLE_BEGIN = 0;
+            const byte ENUMERABLE_NEXT = 1;
+            //const byte ENUMERABLE_END = 2;
+
+            if (!this.TryRead(out byte moveNext))
+                return false;
+
+            while (moveNext == ENUMERABLE_NEXT)
+            {
+                if (!this.TryReadModel(out T obj))
+                    return false;
+
+                collection.Add(obj);
+
+                if (!this.TryRead(out moveNext))
+                    return false;
+            }
+            return true;
+        }
+
+        #endregion Read
+
+        #region Write
+
         public bool TryWrite<T>(T value) where T : unmanaged => this.TryWrite(ref value);
 
         public bool TryWrite<T>(ref T value)
@@ -183,6 +290,32 @@ namespace Phoenix.Framework.Network.Messaging
                 return true;
             }
             return false;
+        }
+
+        public bool TryWrite(DateTime value)
+        {
+            if (!this.TryWrite((short)value.Year))
+                return false;
+
+            if (!this.TryWrite((short)value.Month))
+                return false;
+
+            if (!this.TryWrite((short)value.Day))
+                return false;
+
+            if (!this.TryWrite((short)value.Hour))
+                return false;
+
+            if (!this.TryWrite((short)value.Minute))
+                return false;
+
+            if (!this.TryWrite((short)value.Second))
+                return false;
+
+            if (!this.TryWrite(value.Millisecond * NS_IN_MS))
+                return false;
+
+            return true;
         }
 
         public bool TryWrite(string value) => this.TryWrite(value, Encoding.ASCII);
@@ -219,6 +352,71 @@ namespace Phoenix.Framework.Network.Messaging
             }
             return false;
         }
+
+        public bool TryWriteModel<T>(T model)
+            where T : IMessageModelWriteable
+        {
+            if (model == null)
+                return false;
+
+            return model.TryWrite(this);
+        }
+
+        public bool TryWriteModelCollection<T>(IReadOnlyCollection<T> collection, MessageModelCountType countType = MessageModelCountType.Byte)
+           where T : IMessageModelWriteable
+        {
+            if (!this.TryWriteModelCount(collection.Count, countType))
+                return false;
+
+            foreach (var obj in collection)
+            {
+                if (!this.TryWriteModel(obj))
+                    return false;
+            }
+            return true;
+        }
+
+        private bool TryWriteModelCount(int modelCount, MessageModelCountType countType)
+        {
+            switch (countType)
+            {
+                case MessageModelCountType.Byte:
+                    return this.TryWrite((byte)modelCount);
+
+                case MessageModelCountType.Short:
+                    return this.TryWrite((short)modelCount);
+
+                case MessageModelCountType.Int:
+                    return this.TryWrite(modelCount);
+            }
+            return false;
+        }
+
+        public bool TryWriteModelEnumeration<T>(IEnumerable<T> enumerable)
+            where T : IMessageModelWriteable
+        {
+            //const byte ENUMERABLE_BEGIN = 0;
+            const byte ENUMERABLE_NEXT = 1;
+            const byte ENUMERABLE_END = 2;
+
+            //if (!this.TryWrite(ENUMERABLE_BEGIN))
+            //    return false;
+
+            foreach (var model in enumerable)
+            {
+                if (!this.TryWrite(ENUMERABLE_NEXT))
+                    return false;
+
+                if (!this.TryWriteModel(model))
+                    return false;
+            }
+            if (!this.TryWrite(ENUMERABLE_END))
+                return false;
+
+            return true;
+        }
+
+        #endregion Write
 
         #region IDisposeable
 

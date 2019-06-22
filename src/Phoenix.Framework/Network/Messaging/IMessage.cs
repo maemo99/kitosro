@@ -2,7 +2,7 @@
 
 namespace Phoenix.Framework.Network.Messaging
 {
-    public interface IMessage : IDisposable, ICloneable
+    public interface IMessage : IMessageReader, IMessageWriter, IDisposable, ICloneable
     {
         MessageID ID { get; set; }
 
