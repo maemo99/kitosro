@@ -10,3 +10,7 @@ plans upgrading any time in near future... and I doubt there will be any good re
 Official discord server: [Click here](https://discord.gg/jp7zVdp)
 
 Twitch channel: [Click here](https://www.twitch.tv/cherno0x2f/)
+
+# License
+This code has been licensed under the DON'T BE A DICK PUBLIC LICENSE. 
+Read the complete license file for further information on how to avoid being a dick.
