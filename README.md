@@ -13,4 +13,4 @@ Twitch channel: [Click here](https://www.twitch.tv/cherno0x2f/)
 
 # License
 This code has been licensed under the DON'T BE A DICK PUBLIC LICENSE. 
-Read the complete license file for further information on how to avoid being a dick.
+Read the [complete license](LICENSE) for further information on how to avoid being a dick.
