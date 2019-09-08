@@ -93,35 +93,40 @@ namespace Phoenix.Framework.Network.Messaging.Protocol
 
                     _decodeMsgSizeBufferOffset += sizeBytesTransferred;
                     if (_decodeMsgSizeBufferOffset < Unsafe.SizeOf<MessageSize>())
-                        break; // we need more data...
+                    {
+                        break; // we need more data
+                    }
 
                     var msgSize = (MessageSize)(_decodeMsgSizeBuffer[1] << 8 | _decodeMsgSizeBuffer[0]);
                     if (msgSize.Encrypted && this.HasEncodingOption(MessageEncodeOption.Encryption))
+                    {
                         _decodeMsgRemain = Blowfish.GetOutputLength(msgSize.DataSize + Message.EncryptSize) + Message.EncryptOffset;
+                    }
                     else
                         _decodeMsgRemain = msgSize.DataSize + Message.HeaderSize;
 
                     if ((uint)_decodeMsgRemain > Message.BufferSize)
+                    {
                         return ProtocolDecodeResult.InvalidSize;
+                    }
 
                     _decodeMsg = MessagePool.Rent();
                     _decodeMsgOffset = 0;
 
                     _decodeMsgSizeBufferOffset = 0;
                 }
-
                 var dataBytesTransferred = Math.Min(_decodeMsgRemain, bytesTransferred);
                 segment.Slice(segmentOffset, dataBytesTransferred).CopyTo(_decodeMsg.Memory.Span.Slice(_decodeMsgOffset));
-
                 _decodeMsgOffset += dataBytesTransferred;
                 _decodeMsgRemain -= dataBytesTransferred;
                 if (_decodeMsgRemain == 0)
                 {
                     if (_decodeMsg.Encrypted && this.HasEncodingOption(MessageEncodeOption.Encryption))
+                    {
                         this.Blowfish.Decode(_decodeMsg.GetBufferAt(Message.EncryptOffset), _decodeMsg.GetBufferAt(Message.EncryptOffset), _decodeMsgOffset - Message.EncryptOffset);
-
-                    //if (Logger.IsTraceEnabled)
-                    //    Logger.Trace($"{nameof(TryDecode)}: {_decodeMsg.ID} [{_decodeMsg.Size} byte]\n{_decodeMsg.HexDump()}");
+                    }
+                    if (Logger.IsTraceEnabled)
+                        Logger.Trace($"{nameof(TryDecode)}: {_decodeMsg.ID} [{_decodeMsg.Size} byte]\n{_decodeMsg.ToString().Substring(0, 512)}");
 
                     var result = this.ValidateSignature(_decodeMsg);
                     if (result != ProtocolDecodeResult.Success)

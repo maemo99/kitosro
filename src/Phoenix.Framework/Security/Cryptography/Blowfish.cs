@@ -494,8 +494,9 @@ namespace Phoenix.Framework.Security.Cryptography
 
             var outputLength = GetOutputLength(length);
             if (output.Length < outputLength)
+            {
                 throw new ArgumentOutOfRangeException(nameof(output), "output too small");
-
+            }
             return this.Transform(TransformMode.Decode, input, output, length);
         }
 

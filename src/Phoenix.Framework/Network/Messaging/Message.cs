@@ -23,7 +23,7 @@ namespace Phoenix.Framework.Network.Messaging
         public const ushort DataOffset = HeaderOffset + HeaderSize;
 
         public const ushort EncryptOffset = HeaderOffset + 2;
-        public const ushort EncryptSize = HeaderSize - HeaderOffset;
+        public const ushort EncryptSize = HeaderSize - EncryptOffset;
         public const ushort EncryptMask = 0x8000;
 
         #endregion Const
@@ -244,6 +244,11 @@ namespace Phoenix.Framework.Network.Messaging
 
                 this.Disposed = true;
             }
+        }
+
+        public override string ToString()
+        {
+            return BitConverter.ToString(this._memory.ToArray());
         }
 
         // Use C# destructor syntax for finalization code.

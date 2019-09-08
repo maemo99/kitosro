@@ -65,7 +65,9 @@ namespace Phoenix.Framework.Network.Messaging.Protocol
         internal override MessageResult HandleReq(Message msg)
         {
             if (this.State != MessageProtocolState.WaitChallenge)
+            {
                 return MessageResult.Error;
+            }
 
             this.KeyExchange.ReadSetup(msg);
             this.KeyExchange.ReadChallenge(msg);
@@ -91,7 +93,9 @@ namespace Phoenix.Framework.Network.Messaging.Protocol
         internal override MessageResult HandleAck(Message msg)
         {
             if (this.State != MessageProtocolState.WaitAccept)
+            {
                 return MessageResult.Error;
+            }
 
             this.State = MessageProtocolState.Completed;
             return MessageResult.Success;
@@ -104,6 +108,8 @@ namespace Phoenix.Framework.Network.Messaging.Protocol
                 var expectedSequence = this.Sequence.Next();
                 if (msg.Sequence != expectedSequence)
                 {
+                    Logger.Trace($"Expected Sequence {expectedSequence}, but got {msg.Sequence}");
+                    Logger.Trace($"Decoded Message is: {msg.ToString()}");
                     Logger.Error($"Invalid sequence on {msg.ID}");
                     return ProtocolDecodeResult.InvalidSequence;
                 }
