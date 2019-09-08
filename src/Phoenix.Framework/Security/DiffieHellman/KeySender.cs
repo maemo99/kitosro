@@ -19,7 +19,9 @@ namespace Phoenix.Framework.Security.DiffieHellman
 
             _random.NextBytes(_key);
             if (Logger.IsTraceEnabled)
+            {
                 Logger.Trace($"Key: {BitConverter.ToString(_key)}");
+            }
 
             this.SetupLocal(generator, prime);
         }
@@ -35,7 +37,9 @@ namespace Phoenix.Framework.Security.DiffieHellman
         internal override void ReadSetup(Message msg)
         {
             if (!msg.TryRead(out uint remotePublic))
+            {
                 throw new KeyExchangeException("Failed to read public.");
+            }
 
             this.SetupRemote(remotePublic);
         }
@@ -43,15 +47,23 @@ namespace Phoenix.Framework.Security.DiffieHellman
         internal override void ReadChallenge(Message msg)
         {
             if (!msg.TryRead<byte>(_remoteChallenge))
+            {
                 throw new KeyExchangeException("Failed to read challenge.");
+            }
+
+            _blowfish.Decode(_remoteChallenge, _remoteChallenge);
 
             if (Logger.IsTraceEnabled)
+            {
                 Logger.Trace($"RemoteChallenge: {BitConverter.ToString(_remoteChallenge)}");
+            }
 
             for (int i = 0; i < sizeof(ulong); i++)
             {
                 if (_localChallenge[i] != _remoteChallenge[i])
+                {
                     throw new KeyExchangeException("Invalid signature.");
+                }
             }
             _hasCompleted = true;
         }

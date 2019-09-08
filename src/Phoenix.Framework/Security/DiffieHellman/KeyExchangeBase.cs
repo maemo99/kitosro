@@ -5,6 +5,8 @@ using Phoenix.Framework.Network.Messaging;
 using Phoenix.Framework.Security.Cryptography;
 
 using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
 
 namespace Phoenix.Framework.Security.DiffieHellman
 {
@@ -13,7 +15,7 @@ namespace Phoenix.Framework.Security.DiffieHellman
         private static readonly Logger Logger = LogManager.GetCurrentClassLogger();
 
         private protected readonly Random _random;
-        private readonly Blowfish _blowfish;
+        protected readonly Blowfish _blowfish;
 
         private protected uint _prime;
         private protected uint _generator;
@@ -25,8 +27,8 @@ namespace Phoenix.Framework.Security.DiffieHellman
         private protected readonly byte[] _key;
 
         private readonly byte[] _blowfishKey;
-        private protected readonly byte[] _localChallenge;
-        private protected readonly byte[] _remoteChallenge;
+        private protected byte[] _localChallenge;
+        private protected byte[] _remoteChallenge;
 
         private bool _hasLocalSetup;
         private bool _hasRemoteSetup;
@@ -38,7 +40,7 @@ namespace Phoenix.Framework.Security.DiffieHellman
                 throw new KeyExchangeException("Key exchange has not yet been completed.");
 
             _key.CopyTo(key);
-            KeyExchangeHelper.KeyTransformValue(key, _commonSecret, (byte)(_commonSecret & 0x03));
+            KeyExchangeHelper.KeyTransformValue(key, _commonSecret, 0x03);
 
             if (Logger.IsTraceEnabled)
                 Logger.Trace($"SecureKey: {BitConverter.ToString(key.ToArray())}");
@@ -90,14 +92,22 @@ namespace Phoenix.Framework.Security.DiffieHellman
 
             _commonSecret = KeyExchangeHelper.G_pow_X_mod_P(_remotePublic, _private, _prime);
 
-            KeyExchangeHelper.KeyTransformValue(_blowfishKey, _commonSecret, (byte)(_commonSecret & 0x03));
-            _blowfish.Initialize(_blowfishKey);
-
-            KeyExchangeHelper.KeyTransformValue(_localChallenge, _commonSecret, (byte)(_commonSecret & 0x07));
-            _blowfish.Encode(_localChallenge, _localChallenge);
+            Span<byte> key = stackalloc byte[sizeof(ulong)];
+            if (this is KeySender)
+            {
+                this.CalculateKey(key, ref _localPublic, ref _remotePublic);
+                _blowfish.Initialize(key);
+                this.CalculateChallenge(_localChallenge, ref _remotePublic, ref _localPublic);
+            }
+            else if (this is KeyRecipent)
+            {
+                this.CalculateKey(key, ref _remotePublic, ref _localPublic);
+                _blowfish.Initialize(key);
+                this.CalculateChallenge(_localChallenge, ref _localPublic, ref _remotePublic);
+            }
 
             _hasRemoteSetup = true;
-
+            
             if (Logger.IsTraceEnabled)
             {
                 Logger.Trace($"RemotePublic: {_remotePublic}");
@@ -105,6 +115,7 @@ namespace Phoenix.Framework.Security.DiffieHellman
                 Logger.Trace($"BlowfishKey: {BitConverter.ToString(_blowfishKey)}");
                 Logger.Trace($"LocalChallange: {BitConverter.ToString(_localChallenge)}");
             }
+
         }
 
         public abstract void WriteSetup(Message msg);
@@ -113,9 +124,33 @@ namespace Phoenix.Framework.Security.DiffieHellman
 
         internal virtual void WriteChallenge(Message msgAck)
         {
+            if (this is KeySender)
+            {
+                Span<byte> key = stackalloc byte[sizeof(ulong)];
+                this.CalculateKey(key, ref _localPublic, ref _remotePublic);
+                _blowfish.Initialize(key);
+
+                this.CalculateChallenge(_localChallenge, ref _localPublic, ref _remotePublic);
+            }
+
+            _blowfish.Encode(_localChallenge, _localChallenge);
             msgAck.TryWrite<byte>(_localChallenge);
         }
 
+        internal void CalculateChallenge(Span<byte> key, ref uint secret1, ref uint secret2)
+        {
+            MemoryMarshal.Write(key.Slice(0), ref secret1);
+            MemoryMarshal.Write(key.Slice(4), ref secret2);
+            KeyExchangeHelper.KeyTransformValue(key, _commonSecret, (byte)(secret1 & 7));
+        }
+
+        internal void CalculateKey(Span<byte> key, ref uint secret1, ref uint secret2)
+        {
+            MemoryMarshal.Write(key.Slice(0), ref secret1);
+            MemoryMarshal.Write(key.Slice(4), ref secret2);
+            KeyExchangeHelper.KeyTransformValue(key, _commonSecret, (byte)(_commonSecret & 3));
+        }
+               
         internal abstract void ReadChallenge(Message msg);
     }
 }

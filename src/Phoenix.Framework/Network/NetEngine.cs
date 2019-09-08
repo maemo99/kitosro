@@ -175,7 +175,9 @@ namespace Phoenix.Framework.Network
 
                 // process decoded messages
                 while (session.Decoder.TryTake(out Message msg))
+                {
                     _messageProcessor.Process(session, msg);
+                }
 
                 this.Receive(session);
             }
